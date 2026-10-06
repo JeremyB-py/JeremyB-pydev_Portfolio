@@ -13,16 +13,11 @@ site/public/docs/
 site/public/media/
 site/public/projects/
 
-# Multi-agent workspace (local consent / session flags)
-.cursor/allow-mcp
-.cursor/allow-pentest-mcp
-.cursor/.subagent-active
-.cursor/hooks/__pycache__/
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Agent scripts: npm deps and Playwright CLI workspace files
+# Local scripts: npm deps and Playwright CLI workspace files
 scripts/node_modules/
 scripts/.playwright/
 scripts/.claude/
