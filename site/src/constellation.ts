@@ -1,4 +1,5 @@
 import { alphaOf, glowSprite, sprite, stamp } from './canvasSprites';
+import { devStats } from './devStats';
 import { heatColor } from './emberSparks';
 
 export type OrbitTier = 'featured' | 'outer' | 'archive';
@@ -1938,6 +1939,12 @@ export function initConstellation(
   });
   themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
+  function publishDevStats(): void {
+    if (!import.meta.env.DEV) return;
+    const rate = frozen() ? 'paused' : mirrorMode() === 'orbit' ? 'half rate' : 'every frame';
+    devStats.set('map', `${dpr}x · ${rate}`);
+  }
+
   const freezeObs = new MutationObserver(() => {
     if (renderDpr() !== dpr) {
       syncSize();
@@ -1945,6 +1952,7 @@ export function initConstellation(
     }
     if (frozen()) stop();
     else start();
+    publishDevStats();
   });
   freezeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mirror'] });
 
@@ -1976,6 +1984,7 @@ export function initConstellation(
   refreshTheme();
   drawFrame();
   start();
+  publishDevStats();
 
   return () => {
     stop();

@@ -27,6 +27,8 @@
  *   site's own animations underneath.
  */
 
+import { devStats } from './devStats';
+
 const REPO_URL = 'https://github.com/JeremyB-py/JeremyB-pydev_Portfolio';
 
 /** Opening / closing length (s) */
@@ -519,6 +521,10 @@ function runMirror(cfg: MirrorConfig): void {
     // The rim's own neon (traces the trigger's outline while opening).
     strokeNeon(c, opening ? neonPaths(cfg.shape, aperture, apertureRadius, tSec) : rimNeon, neon, Math.min(1, e * 3));
 
+    if (import.meta.env.DEV) {
+      devStats.set('mirror', `${cfg.kind} · scale ${quality.toFixed(2)} · neon trim ${neonTrim} · ${levels.length} reflections`);
+    }
+
     if (!arrivedAt && !closingAt && p >= PANEL_AT) {
       arrivedAt = now;
       root.classList.add('is-arrived');
@@ -586,6 +592,7 @@ function runMirror(cfg: MirrorConfig): void {
   }
 
   function teardown(): void {
+    if (import.meta.env.DEV) devStats.delete('mirror');
     cancelAnimationFrame(rafId);
     rafId = 0;
     resizeObs.disconnect();

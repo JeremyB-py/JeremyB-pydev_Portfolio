@@ -250,3 +250,5 @@ async function main(): Promise<void> {
 }
 
 void main();
+
+if (import.meta.env.DEV) void import('./devFpsMeter').then((m) => m.startFpsMeter());

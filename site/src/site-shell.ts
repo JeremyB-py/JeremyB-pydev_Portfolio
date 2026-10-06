@@ -18,6 +18,8 @@ themeObs.observe(document.documentElement, { attributes: true, attributeFilter: 
 
 initGamePlayers();
 
+if (import.meta.env.DEV) void import('./devFpsMeter').then((m) => m.startFpsMeter());
+
 const toggle = document.getElementById('nav-toggle');
 const nav = document.getElementById('site-nav');
 if (toggle && nav) {
