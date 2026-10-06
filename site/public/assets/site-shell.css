@@ -138,6 +138,8 @@ a:focus-visible {
 :root,
 [data-theme='nebula'] {
   --color-bg: #04070f;
+  /* Neon strands on the infinity mirror's rim (src/mirror.ts) */
+  --mirror-neon: #38bdf8, #a78bfa, #f472b6;
   --color-bg-gradient:
     radial-gradient(ellipse 110% 75% at 18% 12%, rgba(99, 102, 241, 0.16), transparent 58%),
     radial-gradient(ellipse 95% 70% at 88% 18%, rgba(56, 189, 248, 0.14), transparent 55%),
@@ -162,6 +164,8 @@ a:focus-visible {
 
 [data-theme='matrix'] {
   --color-bg: #020805;
+  /* Neon strands on the infinity mirror's rim (src/mirror.ts) */
+  --mirror-neon: #22c55e, #4ade80, #a3e635;
   --color-bg-gradient: radial-gradient(ellipse 100% 60% at 50% 0%, rgba(34, 197, 94, 0.08), transparent 55%),
     linear-gradient(180deg, #020805 0%, #051a0d 100%);
   --color-surface: rgba(6, 26, 14, 0.85);
@@ -182,6 +186,8 @@ a:focus-visible {
 /* Ember — warm charcoal + copper glow */
 [data-theme='ember'] {
   --color-bg: #120d0a;
+  /* Neon strands on the infinity mirror's rim (src/mirror.ts) */
+  --mirror-neon: #f97316, #fbbf24, #ef4444;
   --color-bg-gradient:
     radial-gradient(ellipse 100% 55% at 50% 0%, rgba(255, 138, 61, 0.1), transparent 60%),
     radial-gradient(ellipse 70% 45% at 10% 92%, rgba(234, 88, 12, 0.1), transparent 60%),
@@ -203,6 +209,8 @@ a:focus-visible {
 
 /* Paper — refined notebook: warm ruled paper, ballpoint-blue ink, graphite pencil */
 [data-theme='paper'] {
+  /* Ink strands on the infinity mirror's rim (src/mirror.ts) */
+  --mirror-neon: #1e40af, #b91c1c, #15803d;
   --paper-rules: repeating-linear-gradient(
     transparent 0,
     transparent calc(1.6rem - 1px),

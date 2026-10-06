@@ -1,0 +1,1148 @@
+/**
+ * "This portfolio" easter egg: the site turns into an infinity mirror. A picture of the site is
+ * redrawn inside itself, each reflection smaller and darker, with neon strands in the theme's
+ * colors weaving around the rim of every reflection; the tunnel drifts toward the viewer one
+ * reflection at a time, and an info panel arrives from the far end.
+ *
+ * Two shapes share one renderer:
+ * - page:  opened from the project card. A rectangular mirror over the viewport; the picture is a
+ *          canvas snapshot of the visible page (backdrop, DOM boxes and text, the map's last frame).
+ * - orbit: opened from the constellation's center hub. An elliptical mirror over the map; the
+ *          picture is the live constellation over the theme's sky, so every reflection spins.
+ *
+ * Geometry: the rim is `rim` (a box; an ellipse is inscribed in it). Reflection k is the picture
+ * scaled by s = c^(k - phi) about the eye, and covers the inside of reflection k - 1's rim.
+ * phi runs 0 -> 1 and wraps; at phi = 1 every reflection sits where the next one started, so the
+ * drift loops seamlessly.
+ *
+ * Performance (the cost is pixels, so every step avoids painting them twice):
+ * - rect: reflections come straight from the static page snapshot, each drawn only as the band
+ *   the next one leaves visible (four strips), so every pixel is painted about once, unclipped.
+ * - ellipse: sky + tint are pre-masked once; each frame adds the live map with source-atop and
+ *   every reflection is one scaled drawImage plus a darkening fill.
+ * - Neon strand paths are built once per frame at the rim and re-stroked per reflection with a
+ *   scale transform; deep reflections get only the core pass.
+ * - Reflections hidden behind the info panel are skipped, the render scale is capped and steps
+ *   down if frames run slow, and `data-mirror` on <html> idles (page) or halves (orbit) the
+ *   site's own animations underneath.
+ */
+
+const REPO_URL = 'https://github.com/JeremyB-py/JeremyB-pydev_Portfolio';
+
+/** Opening / closing length (s) */
+const OPEN_SEC = 1.6;
+const CLOSE_SEC = 0.55;
+/** Seconds for the tunnel to drift forward by one reflection */
+const LEVEL_SEC = 7;
+/** Opening progress at which the info panel starts to arrive */
+const PANEL_AT = 0.72;
+/** The panel is opaque enough to skip reflections behind it once it has faded in (ms) */
+const PANEL_SETTLE_MS = 600;
+/** Reflections dimmer than this are left to the dark glass behind them */
+const MIN_LIGHT = 0.03;
+const MAX_REFLECTIONS = 40;
+/** Dark glass behind the reflections */
+const GLASS = '#02040b';
+const GLASS_RGB: RGB = { r: 2, g: 4, b: 11 };
+/** Render scale (device px per CSS px): capped, then stepped down while frames run slow */
+const MAX_QUALITY = 1.5;
+const MIN_QUALITY = 0.75;
+/** Each step never keeps more than this much of the previous scale */
+const QUALITY_MAX_STEP = 0.85;
+/** Average frame time that counts as slow (~45 fps), and the frame time a step aims for */
+const SLOW_FRAME_MS = 22;
+const TARGET_FRAME_MS = 16.7;
+/** Frames skipped after opening (import, snapshot), then frames averaged per judgement */
+const QUALITY_SKIP_FRAMES = 5;
+const QUALITY_WINDOW_FRAMES = 10;
+/** Pictures are shown at <= 1x, so they never need more px per CSS px than this */
+const MAX_PICTURE_SCALE = 1.25;
+/**
+ * Neon detail by depth: the wide glow pass dominates the cost, so only the nearest reflections
+ * get it; then body + core, then the core alone.
+ */
+const NEON_FULL_DEPTH = 1.5;
+const NEON_BODY_DEPTH = 3;
+
+interface Pt {
+  x: number;
+  y: number;
+}
+
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface RGB {
+  r: number;
+  g: number;
+  b: number;
+}
+
+type ShapeKind = 'rect' | 'ellipse';
+
+interface MirrorConfig {
+  kind: 'page' | 'orbit';
+  shape: ShapeKind;
+  /** Overlay parent: document.body (fixed, viewport) or the constellation wrapper */
+  host: HTMLElement;
+  /** Focus returns here on close */
+  trigger: HTMLElement;
+  /** Scale from one reflection to the next */
+  c: number;
+  /** Brightness kept per reflection */
+  b: number;
+  /** How dark the area outside the mirror gets */
+  dim: number;
+  /** Rect corner radius at the rim */
+  radius: number;
+  /** Where the mirror opens from and closes back into (overlay coords, read every frame) */
+  origin(): Box;
+  originRadius: number;
+  /** Resting vanishing point (overlay coords) */
+  eye(w: number, h: number): Pt;
+  /** The mirror's rim for a vanishing point */
+  rim(eye: Pt, w: number, h: number): Box;
+  /**
+   * This frame's picture and the region it covers (overlay coords); reflections are that box
+   * scaled about the eye. An ellipse picture must be transparent outside the rim scaled by 1 / c.
+   */
+  picture(eye: Pt, rim: Box, w: number, h: number): { source: HTMLCanvasElement; box: Box };
+  /** The overlay was resized */
+  resize?(w: number, h: number): void;
+  dispose?(): void;
+}
+
+/** Only one mirror at a time */
+let openMirror: { close(): void } | null = null;
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const smoothstep = (a: number, b: number, t: number) => {
+  const x = clamp01((t - a) / (b - a));
+  return x * x * (3 - 2 * x);
+};
+const center = (b: Box): Pt => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+
+function parseHex(hex: string): RGB | null {
+  const m = hex.trim().match(/^#([0-9a-f]{6})$/i);
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+function mixRgb(a: RGB, b: RGB, t: number): RGB {
+  return { r: lerp(a.r, b.r, t), g: lerp(a.g, b.g, t), b: lerp(a.b, b.b, t) };
+}
+
+const rgba = (c: RGB, a: number) => `rgba(${c.r | 0},${c.g | 0},${c.b | 0},${a.toFixed(3)})`;
+
+function isTransparent(color: string): boolean {
+  return color === 'transparent' || /^rgba\(.*,\s*0\)$/.test(color);
+}
+
+function lerpBox(a: Box, b: Box, t: number): Box {
+  return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t) };
+}
+
+function scaleBox(b: Box, eye: Pt, s: number): Box {
+  return { x: eye.x + (b.x - eye.x) * s, y: eye.y + (b.y - eye.y) * s, w: b.w * s, h: b.h * s };
+}
+
+function intersect(a: Box, b: Box): Box | null {
+  const x = Math.max(a.x, b.x);
+  const y = Math.max(a.y, b.y);
+  const r = Math.min(a.x + a.w, b.x + b.w);
+  const btm = Math.min(a.y + a.h, b.y + b.h);
+  return r > x && btm > y ? { x, y, w: r - x, h: btm - y } : null;
+}
+
+function inside(inner: Box, outer: Box): boolean {
+  return inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.w <= outer.x + outer.w && inner.y + inner.h <= outer.y + outer.h;
+}
+
+function tracePath(ctx: CanvasRenderingContext2D, shape: ShapeKind, b: Box, radius: number): void {
+  ctx.beginPath();
+  if (shape === 'ellipse') {
+    ctx.ellipse(b.x + b.w / 2, b.y + b.h / 2, Math.max(0.5, b.w / 2), Math.max(0.5, b.h / 2), 0, 0, Math.PI * 2);
+  } else {
+    ctx.roundRect(b.x, b.y, b.w, b.h, Math.min(radius, b.w / 2, b.h / 2));
+  }
+}
+
+// ---- Neon strands ----
+
+/** Closed outline sampled as [x, y, nx, ny] per point, with outward unit normals. */
+function sampleOutline(shape: ShapeKind, b: Box, radius: number, n: number): Float32Array {
+  const out = new Float32Array(n * 4);
+  if (shape === 'ellipse') {
+    const rx = b.w / 2;
+    const ry = b.h / 2;
+    const cx = b.x + rx;
+    const cy = b.y + ry;
+    for (let i = 0; i < n; i++) {
+      const t = (i / n) * Math.PI * 2;
+      const cos = Math.cos(t);
+      const sin = Math.sin(t);
+      const nx = ry * cos;
+      const ny = rx * sin;
+      const len = Math.hypot(nx, ny) || 1;
+      out.set([cx + rx * cos, cy + ry * sin, nx / len, ny / len], i * 4);
+    }
+    return out;
+  }
+  // Rounded rect walked by arc length, so normals turn smoothly through the corners.
+  const r = Math.max(4, Math.min(radius, b.w / 2, b.h / 2));
+  const lw = b.w - 2 * r;
+  const lh = b.h - 2 * r;
+  const arc = (Math.PI / 2) * r;
+  const segs: Array<[len: number, at: (d: number) => [number, number, number, number]]> = [
+    [lw, (d) => [b.x + r + d, b.y, 0, -1]],
+    [arc, (d) => corner(b.x + b.w - r, b.y + r, -Math.PI / 2 + d / r)],
+    [lh, (d) => [b.x + b.w, b.y + r + d, 1, 0]],
+    [arc, (d) => corner(b.x + b.w - r, b.y + b.h - r, d / r)],
+    [lw, (d) => [b.x + b.w - r - d, b.y + b.h, 0, 1]],
+    [arc, (d) => corner(b.x + r, b.y + b.h - r, Math.PI / 2 + d / r)],
+    [lh, (d) => [b.x, b.y + b.h - r - d, -1, 0]],
+    [arc, (d) => corner(b.x + r, b.y + r, Math.PI + d / r)],
+  ];
+  function corner(cx: number, cy: number, a: number): [number, number, number, number] {
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    return [cx + r * cos, cy + r * sin, cos, sin];
+  }
+  const total = 2 * lw + 2 * lh + 4 * arc;
+  let seg = 0;
+  let segStart = 0;
+  for (let i = 0; i < n; i++) {
+    const d = (i / n) * total;
+    while (seg < segs.length - 1 && d > segStart + segs[seg][0]) {
+      segStart += segs[seg][0];
+      seg++;
+    }
+    out.set(segs[seg][1](d - segStart), i * 4);
+  }
+  return out;
+}
+
+/** Each strand weaves around the outline; whole-number wave counts keep the loop seamless. */
+const STRANDS = [
+  { k1: 5, k2: 2, w1: 0.9, w2: -0.35, ph: 0, amp: 1 },
+  { k1: 7, k2: 3, w1: -0.7, w2: 0.5, ph: 2.1, amp: 0.85 },
+  { k1: 4, k2: 9, w1: 1.15, w2: -0.6, ph: 4.2, amp: 0.7 },
+];
+
+interface NeonStyle {
+  colors: RGB[];
+  /** Light themes (Paper) draw ink strokes; dark themes add glowing light */
+  light: boolean;
+}
+
+function neonStyle(): NeonStyle {
+  const css = getComputedStyle(document.documentElement);
+  const colors = css
+    .getPropertyValue('--mirror-neon')
+    .split(',')
+    .map(parseHex)
+    .filter((c): c is RGB => c !== null);
+  const bg = parseHex(css.getPropertyValue('--color-bg')) ?? GLASS_RGB;
+  const accent = parseHex(css.getPropertyValue('--color-accent')) ?? { r: 56, g: 189, b: 248 };
+  return {
+    colors: colors.length > 0 ? colors : [accent],
+    light: (0.2126 * bg.r + 0.7152 * bg.g + 0.0722 * bg.b) / 255 > 0.5,
+  };
+}
+
+/** One Path2D per strand around the outline at time t (s). */
+function neonPaths(shape: ShapeKind, b: Box, radius: number, t: number): Path2D[] {
+  const perimeter = shape === 'ellipse' ? Math.PI * (b.w + b.h) * 0.5 : 2 * (b.w + b.h);
+  const n = Math.round(Math.min(360, Math.max(96, perimeter / 7)));
+  const pts = sampleOutline(shape, b, radius, n);
+  const amp = Math.min(16, 0.035 * Math.min(b.w, b.h));
+  return STRANDS.map((st) => {
+    const p = new Path2D();
+    for (let i = 0; i <= n; i++) {
+      const j = (i % n) * 4;
+      const u = (i / n) * Math.PI * 2;
+      const d = amp * st.amp * (0.7 * Math.sin(st.k1 * u + st.w1 * t + st.ph) + 0.3 * Math.sin(st.k2 * u + st.w2 * t + 1.7 * st.ph));
+      const x = pts[j] + pts[j + 2] * d;
+      const y = pts[j + 1] + pts[j + 3] * d;
+      if (i === 0) p.moveTo(x, y);
+      else p.lineTo(x, y);
+    }
+    return p;
+  });
+}
+
+/** Glow, body and hot core passes; overlapping strands add up like light. */
+/** `skip` drops passes from the outside in: 0 = glow + body + core, 1 = body + core, 2 = core. */
+function strokeNeon(ctx: CanvasRenderingContext2D, paths: Path2D[], style: NeonStyle, alpha: number, skip = 0): void {
+  if (alpha < 0.01) return;
+  const all: Array<[width: number, a: number, whiten: number]> = style.light
+    ? [
+        [3, 0.22, 0],
+        [1.3, 0.9, 0],
+      ]
+    : [
+        [10, 0.16, 0],
+        [3.6, 0.5, 0],
+        [1.4, 0.9, 0.3],
+      ];
+  const passes = all.slice(Math.min(skip, all.length - 1));
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  if (!style.light) ctx.globalCompositeOperation = 'lighter';
+  for (const [width, a, whiten] of passes) {
+    ctx.lineWidth = width;
+    paths.forEach((p, i) => {
+      ctx.strokeStyle = rgba(mixRgb(style.colors[i % style.colors.length], { r: 255, g: 255, b: 255 }, whiten), a * alpha);
+      ctx.stroke(p);
+    });
+  }
+  ctx.restore();
+}
+
+// ---- Overlay: canvas, info panel, focus, open/close choreography ----
+
+/** The page mirror gets the full panel; the round one stays compact so the tunnel shows. */
+function panelHtml(kind: MirrorConfig['kind']): string {
+  const body =
+    kind === 'page'
+      ? `<p id="mirror-lead" class="mirror__lead">You're already looking at it. A few things under the hood:</p>
+      <ul class="mirror__facts">
+        <li>Vite and TypeScript, no UI framework</li>
+        <li>Hand-written Canvas 2D for the constellation and theme effects</li>
+        <li>Project pages generated from Markdown at build time</li>
+        <li>This mirror: the site redrawn inside itself, every frame</li>
+      </ul>`
+      : `<p id="mirror-lead" class="mirror__lead">You're already looking at it. The map, this mirror and the rest of the
+        site are hand-built with TypeScript and Canvas 2D.</p>`;
+  return `
+    <div class="mirror__panel">
+      <p class="mirror__kicker">You are here</p>
+      <h2 id="mirror-title" class="mirror__title">This portfolio</h2>
+      ${body}
+      <div class="mirror__actions">
+        <a class="btn" href="${REPO_URL}" target="_blank" rel="noopener noreferrer">View the source</a>
+        <button type="button" class="btn btn--ghost" data-mirror-close>
+          Step back out <kbd class="mirror__key">Esc</kbd>
+        </button>
+      </div>
+    </div>`;
+}
+
+function runMirror(cfg: MirrorConfig): void {
+  openMirror?.close();
+  const reduced = reducedMotion();
+
+  const root = document.createElement('div');
+  root.className = `mirror mirror--${cfg.kind}`;
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-modal', 'true');
+  root.setAttribute('aria-labelledby', 'mirror-title');
+  root.setAttribute('aria-describedby', 'mirror-lead');
+  root.tabIndex = -1;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'mirror__canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  root.append(canvas);
+  root.insertAdjacentHTML('beforeend', panelHtml(cfg.kind));
+  const panel = root.querySelector<HTMLElement>('.mirror__panel');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const c = ctx;
+  const neon = neonStyle();
+  document.documentElement.setAttribute('data-mirror', cfg.kind);
+
+  let w = 0;
+  let h = 0;
+  /** Extra neon passes dropped on reflected rims once resolution can't go lower */
+  let neonTrim = 0;
+  let quality = Math.min(window.devicePixelRatio || 1, MAX_QUALITY);
+  // Start where the last opening of this mirror settled (per tab session).
+  const detailKey = `mirror-detail:${cfg.kind}`;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(detailKey) ?? 'null') as { quality: number; neonTrim: number } | null;
+    if (saved) {
+      quality = Math.min(quality, Math.max(MIN_QUALITY, saved.quality));
+      neonTrim = Math.min(2, Math.max(0, saved.neonTrim));
+    }
+  } catch {
+    /* storage unavailable: start at full detail */
+  }
+  /**
+   * Size the canvas to the overlay at the current quality. `cfg.resize` (which may re-snapshot
+   * the page) runs only when the overlay's size changed, not on a quality step.
+   */
+  function syncSize(force = false): boolean {
+    const resized = root.clientWidth !== w || root.clientHeight !== h;
+    if (!force && !resized) return false;
+    w = root.clientWidth;
+    h = root.clientHeight;
+    canvas.width = Math.max(1, Math.floor(w * quality));
+    canvas.height = Math.max(1, Math.floor(h * quality));
+    if (resized) cfg.resize?.(w, h);
+    return true;
+  }
+
+  const t0 = performance.now();
+  let closingAt = 0;
+  let rafId = 0;
+  let arrivedAt = 0;
+  let panelBox: Box | null = null;
+
+  /** 0..1 opening progress (runs backward while closing) */
+  function progress(now: number): number {
+    if (reduced) return 1;
+    if (closingAt) return 1 - clamp01((now - closingAt) / 1000 / CLOSE_SEC);
+    return clamp01((now - t0) / 1000 / OPEN_SEC);
+  }
+
+  /** Snap to the device pixel grid so neighbouring strips and reflections share exact edges. */
+  const snap = (v: number) => Math.round(v * quality) / quality;
+  const snapBox = (bx: Box): Box => {
+    const x = snap(bx.x);
+    const y = snap(bx.y);
+    return { x, y, w: snap(bx.x + bx.w) - x, h: snap(bx.y + bx.h) - y };
+  };
+
+  /** Draw part of a reflection: dest (overlay coords) maps back through scale s about the eye. */
+  function strip(src: HTMLCanvasElement, box: Box, eye: Pt, s: number, d: Box): void {
+    if (d.w <= 0 || d.h <= 0) return;
+    const k = src.width / box.w;
+    const sx = (eye.x + (d.x - eye.x) / s - box.x) * k;
+    const sy = (eye.y + (d.y - eye.y) / s - box.y) * k;
+    c.drawImage(src, sx, sy, (d.w / s) * k, (d.h / s) * k, d.x, d.y, d.w, d.h);
+  }
+
+  function draw(now: number): void {
+    const p = progress(now);
+    const e = easeInOut(p);
+    const tSec = reduced ? 0 : now / 1000;
+    const phi = reduced ? 0 : ((now - t0) / 1000 / LEVEL_SEC) % 1;
+    const from = cfg.origin();
+    const rest = cfg.eye(w, h);
+    const fromC = center(from);
+    const eye = { x: lerp(fromC.x, rest.x, e), y: lerp(fromC.y, rest.y, e) };
+    const rim = cfg.rim(eye, w, h);
+    const aperture = lerpBox(from, rim, e);
+    const apertureRadius = lerp(cfg.originRadius, cfg.radius, e);
+    const opening = e < 0.999;
+    const { c: k, b } = cfg;
+
+    c.setTransform(quality, 0, 0, quality, 0, 0);
+    c.clearRect(0, 0, w, h);
+    c.fillStyle = rgba({ r: 2, g: 4, b: 12 }, cfg.dim * e);
+    c.fillRect(0, 0, w, h);
+    if (e <= 0.001) return;
+
+    const { source, box } = cfg.picture(eye, rim, w, h);
+    /* Crossfade from the trigger into the mirror so it never flashes black */
+    const reveal = smoothstep(0, 0.35, p);
+    const skipBehind = panelBox && arrivedAt && now - arrivedAt > PANEL_SETTLE_MS ? panelBox : null;
+    const isRect = cfg.shape === 'rect';
+    /** Rect mirrors need no clip once open: everything is drawn inside these bounds */
+    const bounds = isRect ? intersect(rim, aperture) : null;
+
+    c.save();
+    if (!isRect || opening) {
+      tracePath(c, cfg.shape, aperture, apertureRadius);
+      c.clip();
+    }
+    c.globalAlpha = reveal;
+    c.fillStyle = GLASS;
+    if (bounds) c.fillRect(bounds.x, bounds.y, bounds.w, bounds.h);
+    else c.fill();
+
+    // Reflections, outermost first. Each covers the inside of the previous one's rim.
+    const levels: Array<{ s: number; depth: number; light: number }> = [];
+    const levelAt = (i: number) => {
+      const depth = i - phi;
+      const s = k ** depth;
+      return { depth, s, light: b ** depth, dest: snapBox(scaleBox(box, eye, s)) };
+    };
+    const hidden = (l: ReturnType<typeof levelAt>) => !!skipBehind && inside(l.dest, skipBehind);
+    for (let i = 1, l = levelAt(1); i <= MAX_REFLECTIONS; i++) {
+      if (l.light < MIN_LIGHT || l.dest.w < 3 || hidden(l)) break;
+      const next = levelAt(i + 1);
+      levels.push(l);
+      if (isRect && bounds) {
+        // Only the band around the next reflection (left as glass when the panel hides it).
+        const o = intersect(l.dest, bounds);
+        const nextDrawn = next.light >= MIN_LIGHT && next.dest.w >= 3;
+        const hole = o && (nextDrawn || hidden(next)) ? intersect(next.dest, o) : null;
+        if (o) {
+          c.globalAlpha = l.light * reveal;
+          if (!hole) strip(source, box, eye, l.s, o);
+          else {
+            strip(source, box, eye, l.s, { x: o.x, y: o.y, w: o.w, h: hole.y - o.y });
+            strip(source, box, eye, l.s, { x: o.x, y: hole.y + hole.h, w: o.w, h: o.y + o.h - hole.y - hole.h });
+            strip(source, box, eye, l.s, { x: o.x, y: hole.y, w: hole.x - o.x, h: hole.h });
+            strip(source, box, eye, l.s, { x: hole.x + hole.w, y: hole.y, w: o.x + o.w - hole.x - hole.w, h: hole.h });
+          }
+        }
+      } else {
+        c.globalAlpha = reveal;
+        c.drawImage(source, l.dest.x, l.dest.y, l.dest.w, l.dest.h);
+        c.globalAlpha = reveal * (1 - l.light);
+        c.fillStyle = GLASS;
+        tracePath(c, 'ellipse', scaleBox(rim, eye, l.s / k), 0);
+        c.fill();
+      }
+      l = next;
+    }
+
+    // Reflected rims: the rim's strands re-stroked at each depth, fading in as they leave the
+    // rim so the drift loop has no seam. Depth 0 (the rim itself) is drawn below. They always lie
+    // inside the rim, so once open they skip the clip (stroking under a clip mask is costly).
+    if (!opening) c.restore();
+    const rimNeon = neonPaths(cfg.shape, rim, cfg.radius, tSec);
+    for (const l of levels) {
+      const alpha = l.light * reveal * smoothstep(0, 0.3, l.depth);
+      if (alpha < 0.01) continue;
+      c.save();
+      c.translate(eye.x, eye.y);
+      c.scale(l.s, l.s);
+      c.translate(-eye.x, -eye.y);
+      strokeNeon(c, rimNeon, neon, alpha, (l.depth < NEON_FULL_DEPTH ? 0 : l.depth < NEON_BODY_DEPTH ? 1 : 2) + neonTrim);
+      c.restore();
+    }
+    if (opening) c.restore();
+    c.globalAlpha = 1;
+
+    // The rim's own neon (traces the trigger's outline while opening).
+    strokeNeon(c, opening ? neonPaths(cfg.shape, aperture, apertureRadius, tSec) : rimNeon, neon, Math.min(1, e * 3));
+
+    if (!arrivedAt && !closingAt && p >= PANEL_AT) {
+      arrivedAt = now;
+      root.classList.add('is-arrived');
+      // Layout box (ignores the arrival transform), in overlay coords.
+      panelBox = panel ? { x: panel.offsetLeft, y: panel.offsetTop, w: panel.offsetWidth, h: panel.offsetHeight } : null;
+    }
+  }
+
+  // Adaptive detail: if frames average slower than ~45 fps, render fewer pixels (one step aims
+  // straight for ~60 fps, since cost tracks pixel count), then at the lowest resolution drop the
+  // glow passes from the reflected rims. Never steps back up within one opening.
+  let lastFrame = 0;
+  let frames = 0;
+  let windowMs = 0;
+  let windowFrames = 0;
+  function adaptQuality(now: number): void {
+    const dt = lastFrame ? Math.min(now - lastFrame, 100) : 0;
+    lastFrame = now;
+    if (++frames <= QUALITY_SKIP_FRAMES) return;
+    windowMs += dt;
+    if (++windowFrames < QUALITY_WINDOW_FRAMES) return;
+    const avg = windowMs / windowFrames;
+    windowMs = 0;
+    windowFrames = 0;
+    if (avg <= SLOW_FRAME_MS) return;
+    if (quality > MIN_QUALITY) {
+      const next = quality * Math.min(QUALITY_MAX_STEP, Math.sqrt(TARGET_FRAME_MS / avg));
+      quality = Math.max(MIN_QUALITY, next);
+      syncSize(true);
+    } else if (neonTrim < 2) {
+      neonTrim++;
+    } else {
+      return;
+    }
+    try {
+      sessionStorage.setItem(detailKey, JSON.stringify({ quality, neonTrim }));
+    } catch {
+      /* not remembered */
+    }
+  }
+
+  function tick(now: number): void {
+    rafId = 0;
+    adaptQuality(now);
+    draw(now);
+    if (closingAt && progress(now) <= 0) {
+      teardown();
+      return;
+    }
+    if (!reduced) rafId = requestAnimationFrame(tick);
+  }
+
+  function close(): void {
+    if (closingAt) return;
+    root.classList.remove('is-arrived');
+    panelBox = null;
+    if (reduced) {
+      teardown();
+      return;
+    }
+    const now = performance.now();
+    // Closing partway through opening: start the outro from the current progress.
+    closingAt = now - (1 - progress(now)) * CLOSE_SEC * 1000;
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }
+
+  function teardown(): void {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+    resizeObs.disconnect();
+    document.removeEventListener('keydown', onKeyDown, true);
+    document.documentElement.removeAttribute('data-mirror');
+    cfg.dispose?.();
+    root.remove();
+    if (openMirror === handle) openMirror = null;
+    cfg.trigger.focus({ preventScroll: true });
+  }
+
+  function focusables(): HTMLElement[] {
+    return Array.from(root.querySelectorAll<HTMLElement>('a[href], button'));
+  }
+
+  function onKeyDown(e: KeyboardEvent): void {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const items = focusables();
+      const i = items.indexOf(document.activeElement as HTMLElement);
+      const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i + 1) % items.length;
+      e.preventDefault();
+      items[next]?.focus();
+      return;
+    }
+    // The page is frozen under the page mirror: keep scroll keys from moving it.
+    const scrollKeys = [' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'];
+    if (cfg.kind === 'page' && scrollKeys.includes(e.key) && e.target === root) e.preventDefault();
+  }
+
+  root.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    if (t.closest('[data-mirror-close]') || !t.closest('.mirror__panel')) close();
+  });
+  if (cfg.kind === 'page') {
+    const block = (e: Event) => e.preventDefault();
+    root.addEventListener('wheel', block, { passive: false });
+    root.addEventListener('touchmove', block, { passive: false });
+  }
+  document.addEventListener('keydown', onKeyDown, true);
+
+  const resizeObs = new ResizeObserver(() => {
+    if (!syncSize()) return;
+    if (panelBox && panel) panelBox = { x: panel.offsetLeft, y: panel.offsetTop, w: panel.offsetWidth, h: panel.offsetHeight };
+    if (reduced) draw(performance.now());
+  });
+
+  const handle = { close };
+  openMirror = handle;
+  cfg.host.append(root);
+  syncSize();
+  resizeObs.observe(root);
+  root.focus({ preventScroll: true });
+  if (reduced) {
+    arrivedAt = performance.now();
+    root.classList.add('is-arrived');
+    draw(performance.now());
+  } else {
+    rafId = requestAnimationFrame(tick);
+  }
+}
+
+// ---- Theme backdrop ----
+
+/** Split on commas that are not inside parentheses. */
+function splitTopLevel(s: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '(') depth++;
+    else if (s[i] === ')') depth--;
+    else if (s[i] === ',' && depth === 0) {
+      out.push(s.slice(start, i));
+      start = i + 1;
+    }
+  }
+  out.push(s.slice(start));
+  return out.map((x) => x.trim()).filter(Boolean);
+}
+
+/** CSS fades `transparent` stops in premultiplied color; canvas would fade through black. */
+function zeroAlpha(color: string): string {
+  const m = color.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/);
+  if (m) return `rgba(${m[1]},${m[2]},${m[3]},0)`;
+  const rgb = parseHex(color);
+  return rgb ? rgba(rgb, 0) : 'rgba(0,0,0,0)';
+}
+
+function addStops(g: CanvasGradient, stops: string[]): void {
+  const parsed = stops.map((st) => {
+    const m = st.match(/^(.*?)\s+([\d.]+)%$/);
+    return { color: (m ? m[1] : st).trim(), at: m ? parseFloat(m[2]) / 100 : NaN };
+  });
+  parsed.forEach((stop, i) => {
+    if (Number.isNaN(stop.at)) stop.at = parsed.length > 1 ? i / (parsed.length - 1) : 0;
+    if (stop.color === 'transparent') stop.color = zeroAlpha(parsed[i - 1]?.color ?? parsed[i + 1]?.color ?? '#000');
+    g.addColorStop(clamp01(stop.at), stop.color);
+  });
+}
+
+/** One background layer: `linear-gradient(<deg>, ...)` or `radial-gradient(ellipse W% H% at X% Y%, ...)`. */
+function paintGradient(ctx: CanvasRenderingContext2D, layer: string, w: number, h: number): void {
+  const m = layer.match(/^(linear|radial)-gradient\((.*)\)$/s);
+  if (!m) return;
+  const parts = splitTopLevel(m[2]);
+  if (m[1] === 'linear') {
+    const deg = /^-?[\d.]+deg$/.test(parts[0]) ? parseFloat(parts.shift()!) : 180;
+    const a = (deg * Math.PI) / 180;
+    const dx = Math.sin(a);
+    const dy = -Math.cos(a);
+    const half = (Math.abs(w * dx) + Math.abs(h * dy)) / 2;
+    const g = ctx.createLinearGradient(w / 2 - dx * half, h / 2 - dy * half, w / 2 + dx * half, h / 2 + dy * half);
+    addStops(g, parts);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    return;
+  }
+  const shape = parts[0]?.match(/^ellipse\s+([\d.]+)%\s+([\d.]+)%\s+at\s+([\d.]+)%\s+([\d.]+)%$/);
+  if (!shape) return;
+  parts.shift();
+  const [rx, ry, cx, cy] = [(w * +shape[1]) / 100, (h * +shape[2]) / 100, (w * +shape[3]) / 100, (h * +shape[4]) / 100];
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  addStops(g, parts);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(rx, ry);
+  ctx.fillStyle = g;
+  ctx.fillRect(-cx / rx, -cy / ry, w / rx, h / ry);
+  ctx.restore();
+}
+
+/**
+ * The theme's fixed sky (body::before) at viewport size: background color, the
+ * --color-bg-gradient layers and the screen-blended cloud texture.
+ */
+class Backdrop {
+  readonly canvas = document.createElement('canvas');
+  /** Called after a repaint that happened on its own (the cloud texture finished decoding) */
+  onChange?: () => void;
+  private clouds: HTMLImageElement | null = null;
+  private scale = 1;
+
+  constructor() {
+    const bg = getComputedStyle(document.body, '::before').backgroundImage;
+    const url = bg.match(/url\(["']?([^"')]+)["']?\)/)?.[1];
+    if (!url) return;
+    const img = new Image();
+    img.src = url;
+    img
+      .decode()
+      .then(() => {
+        this.clouds = img;
+        this.paint();
+        this.onChange?.();
+      })
+      .catch(() => {});
+  }
+
+  resize(w: number, h: number, scale: number): void {
+    this.scale = scale;
+    this.canvas.width = Math.max(1, Math.floor(w * scale));
+    this.canvas.height = Math.max(1, Math.floor(h * scale));
+    this.paint();
+  }
+
+  private paint(): void {
+    const ctx = this.canvas.getContext('2d');
+    if (!ctx) return;
+    const s = this.scale;
+    const w = this.canvas.width / s;
+    const h = this.canvas.height / s;
+    ctx.setTransform(s, 0, 0, s, 0, 0);
+    const css = getComputedStyle(document.documentElement);
+    ctx.fillStyle = css.getPropertyValue('--color-bg').trim() || GLASS;
+    ctx.fillRect(0, 0, w, h);
+    // CSS lists the top layer first
+    for (const layer of splitTopLevel(css.getPropertyValue('--color-bg-gradient')).reverse()) {
+      paintGradient(ctx, layer, w, h);
+    }
+    const img = this.clouds;
+    if (img) {
+      const k = Math.max(w / img.naturalWidth, h / img.naturalHeight); // background-size: cover
+      const iw = img.naturalWidth * k;
+      const ih = img.naturalHeight * k;
+      ctx.globalCompositeOperation = 'screen';
+      ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+}
+
+
+// ---- Page mirror (project card) ----
+
+/**
+ * The visible page painted into one canvas: the theme backdrop, element boxes, the map's last
+ * frame and text. Static while the mirror is open (the site's animations pause underneath).
+ */
+class PageSnapshot {
+  private sky = new Backdrop();
+  private boxes = document.createElement('canvas');
+  private text = document.createElement('canvas');
+  /** Sticky / fixed subtrees (the site header): boxes and text above the scrolling page */
+  private top = document.createElement('canvas');
+  readonly picture = document.createElement('canvas');
+  private scale = 1;
+
+  constructor(private constellation: HTMLCanvasElement | null) {
+    this.sky.onChange = () => this.compose();
+  }
+
+  capture(w: number, h: number): void {
+    this.scale = Math.min(window.devicePixelRatio || 1, MAX_PICTURE_SCALE);
+    for (const cv of [this.boxes, this.text, this.top, this.picture]) {
+      cv.width = Math.max(1, Math.floor(w * this.scale));
+      cv.height = Math.max(1, Math.floor(h * this.scale));
+    }
+    this.sky.resize(w, h, this.scale);
+    this.paintDom(w, h);
+    this.compose();
+  }
+
+  private ctxOf(cv: HTMLCanvasElement): CanvasRenderingContext2D | null {
+    const ctx = cv.getContext('2d');
+    ctx?.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    return ctx;
+  }
+
+  private paintDom(w: number, h: number): void {
+    const boxes = this.ctxOf(this.boxes);
+    const text = this.ctxOf(this.text);
+    const top = this.ctxOf(this.top);
+    const root = document.querySelector('.site-wrap');
+    if (!boxes || !text || !top || !root) return;
+    for (const ctx of [boxes, text, top]) ctx.clearRect(0, 0, w, h);
+
+    const styles = new Map<Element, CSSStyleDeclaration>();
+    const style = (el: Element) => {
+      let cs = styles.get(el);
+      if (!cs) {
+        cs = getComputedStyle(el);
+        styles.set(el, cs);
+      }
+      return cs;
+    };
+    const opacities = new Map<Element, number>();
+    const opacity = (el: Element | null): number => {
+      if (!el || el === document.documentElement) return 1;
+      let o = opacities.get(el);
+      if (o === undefined) {
+        o = parseFloat(style(el).opacity) * opacity(el.parentElement);
+        opacities.set(el, o);
+      }
+      return o;
+    };
+    const layered = new Map<Element, boolean>();
+    const inTopLayer = (el: Element | null): boolean => {
+      if (!el || el === root) return false;
+      let v = layered.get(el);
+      if (v === undefined) {
+        const pos = style(el).position;
+        v = pos === 'sticky' || pos === 'fixed' || inTopLayer(el.parentElement);
+        layered.set(el, v);
+      }
+      return v;
+    };
+    const onScreen = (r: DOMRect) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < h && r.right > 0 && r.left < w;
+
+    /** Frosted (backdrop-filter) top-layer boxes: the page under them is blurred out of sight */
+    const frosted: DOMRect[] = [];
+    for (const el of root.querySelectorAll('*')) {
+      if (el.closest('svg, canvas, .sr-only')) continue;
+      const r = el.getBoundingClientRect();
+      if (!onScreen(r)) continue;
+      const cs = style(el);
+      const alpha = opacity(el);
+      if (cs.visibility === 'hidden' || alpha < 0.02) continue;
+      const b: CanvasRenderingContext2D = inTopLayer(el) ? top : boxes;
+      if (b === top && cs.getPropertyValue('backdrop-filter') !== 'none') frosted.push(r);
+      b.globalAlpha = alpha;
+
+      const radius = (v: string) =>
+        Math.min(v.endsWith('%') ? (Math.min(r.width, r.height) * parseFloat(v)) / 100 : parseFloat(v) || 0, r.width / 2, r.height / 2);
+      const rad = radius(cs.borderTopLeftRadius);
+      const textClip = cs.backgroundClip === 'text' || cs.getPropertyValue('-webkit-background-clip') === 'text';
+      if (!textClip && !isTransparent(cs.backgroundColor)) {
+        b.fillStyle = cs.backgroundColor;
+        b.beginPath();
+        b.roundRect(r.x, r.y, r.width, r.height, rad);
+        b.fill();
+      }
+
+      const sides = [
+        { w: parseFloat(cs.borderTopWidth), c: cs.borderTopColor },
+        { w: parseFloat(cs.borderRightWidth), c: cs.borderRightColor },
+        { w: parseFloat(cs.borderBottomWidth), c: cs.borderBottomColor },
+        { w: parseFloat(cs.borderLeftWidth), c: cs.borderLeftColor },
+      ];
+      const uniform = sides.every((s) => s.w === sides[0].w && s.c === sides[0].c);
+      if (uniform && sides[0].w > 0 && !isTransparent(sides[0].c)) {
+        const bw = sides[0].w;
+        b.strokeStyle = sides[0].c;
+        b.lineWidth = bw;
+        b.beginPath();
+        b.roundRect(r.x + bw / 2, r.y + bw / 2, r.width - bw, r.height - bw, Math.max(0, rad - bw / 2));
+        b.stroke();
+      } else if (!uniform) {
+        const [t, rt, bt, lt] = sides;
+        const strip = (s: { w: number; c: string }, x: number, y: number, sw: number, sh: number) => {
+          if (s.w <= 0 || isTransparent(s.c)) return;
+          b.fillStyle = s.c;
+          b.fillRect(x, y, sw, sh);
+        };
+        strip(t, r.x, r.y, r.width, t.w);
+        strip(rt, r.right - rt.w, r.y, rt.w, r.height);
+        strip(bt, r.x, r.bottom - bt.w, r.width, bt.w);
+        strip(lt, r.x, r.y, lt.w, r.height);
+      }
+
+      if (el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0) {
+        b.drawImage(el, r.x, r.y, r.width, r.height);
+      }
+    }
+    boxes.globalAlpha = 1;
+    top.globalAlpha = 1;
+
+    // Text, word by word at its laid-out position.
+    const css = getComputedStyle(document.documentElement);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      const data = node.nodeValue ?? '';
+      if (!parent || !data.trim() || parent.closest('svg, canvas, script, style, .sr-only')) continue;
+      const cs = style(parent);
+      const alpha = opacity(parent);
+      if (cs.visibility === 'hidden' || alpha < 0.02) continue;
+      const t = inTopLayer(parent) ? top : text;
+
+      t.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      t.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+      t.globalAlpha = alpha;
+      const pr = parent.getBoundingClientRect();
+      if (isTransparent(cs.color)) {
+        // Gradient headings (background-clip: text): approximate the theme's text -> accent sweep.
+        const g = t.createLinearGradient(pr.left, pr.top, pr.right, pr.bottom);
+        g.addColorStop(0, css.getPropertyValue('--color-text').trim() || '#fff');
+        g.addColorStop(1, css.getPropertyValue('--color-accent').trim() || '#fff');
+        t.fillStyle = g;
+      } else {
+        t.fillStyle = cs.color;
+      }
+      const m = t.measureText('Hg');
+      const asc = m.fontBoundingBoxAscent;
+      const desc = m.fontBoundingBoxDescent;
+      const transform = cs.textTransform;
+
+      for (const word of data.matchAll(/\S+/g)) {
+        const start = word.index ?? 0;
+        range.setStart(node, start);
+        range.setEnd(node, start + word[0].length);
+        const r = range.getClientRects()[0];
+        if (!r || !onScreen(r)) continue;
+        const str =
+          transform === 'uppercase'
+            ? word[0].toUpperCase()
+            : transform === 'lowercase'
+              ? word[0].toLowerCase()
+              : word[0];
+        t.fillText(str, r.left, r.top + (r.height - (asc + desc)) / 2 + asc);
+      }
+    }
+    for (const ctx of [text, top]) {
+      ctx.globalAlpha = 1;
+      ctx.letterSpacing = '0px';
+    }
+    for (const ctx of [boxes, text]) {
+      ctx.globalCompositeOperation = 'destination-out';
+      for (const r of frosted) ctx.fillRect(r.x, r.y, r.width, r.height);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+
+
+  /** Flatten the layers into the picture. */
+  private compose(): void {
+    const ctx = this.ctxOf(this.picture);
+    if (!ctx) return;
+    const w = this.picture.width / this.scale;
+    const h = this.picture.height / this.scale;
+    ctx.drawImage(this.sky.canvas, 0, 0, w, h);
+    ctx.drawImage(this.boxes, 0, 0, w, h);
+    const map = this.constellation;
+    const r = map?.getBoundingClientRect();
+    if (map && r && map.width > 0 && r.bottom > 0 && r.top < h) ctx.drawImage(map, r.x, r.y, r.width, r.height);
+    ctx.drawImage(this.text, 0, 0, w, h);
+    ctx.drawImage(this.top, 0, 0, w, h);
+  }
+}
+
+/**
+ * Open the page mirror from a project card. The card's outline lights up, opens into a mirror
+ * over the page, and the page recedes into itself.
+ */
+/** The rim sits at this fraction of the viewport */
+const PAGE_RIM = 0.84;
+/**
+ * Scale from one reflection to the next: every other step of a true PAGE_RIM mirror, so half as
+ * many copies. The page is fitted inside rim / c, so each copy shows more of its edges.
+ */
+const PAGE_SCALE = PAGE_RIM * PAGE_RIM;
+
+export function openPageMirror(card: HTMLElement, trigger: HTMLElement): void {
+  const snapshot = new PageSnapshot(document.getElementById('constellation-canvas') as HTMLCanvasElement | null);
+  const cardBox = (): Box => {
+    const r = card.getBoundingClientRect();
+    return { x: r.x, y: r.y, w: r.width, h: r.height };
+  };
+
+  runMirror({
+    kind: 'page',
+    shape: 'rect',
+    host: document.body,
+    trigger,
+    c: PAGE_SCALE,
+    b: 0.68,
+    dim: 0.55,
+    radius: 14,
+    origin: cardBox,
+    originRadius: 10,
+    eye: (w, h) => ({ x: w / 2, y: h / 2 }),
+    rim: (eye, w, h) => scaleBox({ x: 0, y: 0, w, h }, eye, PAGE_RIM),
+    picture: (eye, rim) => ({ source: snapshot.picture, box: scaleBox(rim, eye, 1 / PAGE_SCALE) }),
+    resize: (w, h) => snapshot.capture(w, h),
+  });
+}
+
+// ---- Orbit mirror (constellation hub) ----
+
+export interface OrbitMirrorSource {
+  /** Hub position (canvas CSS px) */
+  center(): Pt;
+  /** Hub radius (CSS px) */
+  radius: number;
+  /** Count of map frames drawn so far (the picture is only recomposed when it changes) */
+  frame(): number;
+}
+
+/**
+ * Open the elliptical mirror from the constellation's center hub: it grows out of the hub to
+ * cover the map, and the live map repeats inside it.
+ */
+/**
+ * Each reflection only shows its outer band (the next one covers the middle), so the reflected
+ * map is fitted inside the rim / c and c is low enough that the bands fall on the galaxy's stars.
+ */
+const ORBIT_SCALE = 0.6;
+
+export function openOrbitMirror(canvas: HTMLCanvasElement, src: OrbitMirrorSource): void {
+  const host = canvas.parentElement;
+  if (!host) return;
+  /* The map canvas is transparent: reflect it over the sky and the map's surface tint. That
+     backdrop only changes on scroll / resize, so it is masked to the ellipse once and reused. */
+  const sky = new Backdrop();
+  const surface = getComputedStyle(host).backgroundColor;
+  const r0 = src.radius;
+  const backdrop = document.createElement('canvas');
+  const picture = document.createElement('canvas');
+  let backdropKey = '';
+  let pictureKey = '';
+  sky.onChange = () => (backdropKey = '');
+
+  /** Picture coords -> the map fitted to cover the picture box, scaled about the eye. */
+  function fitMap(ctx: CanvasRenderingContext2D, box: Box, eye: Pt, s: number, w: number, h: number): void {
+    const f = Math.max(box.w / w, box.h / h);
+    ctx.setTransform(s, 0, 0, s, -box.x * s, -box.y * s);
+    ctx.translate(eye.x, eye.y);
+    ctx.scale(f, f);
+    ctx.translate(-eye.x, -eye.y);
+  }
+
+  function paintBackdrop(box: Box, rim: Box, eye: Pt, map: DOMRect, s: number, w: number, h: number): void {
+    const ctx = backdrop.getContext('2d');
+    if (!ctx) return;
+    backdrop.width = picture.width = Math.max(1, Math.ceil(box.w * s));
+    backdrop.height = picture.height = Math.max(1, Math.ceil(box.h * s));
+    ctx.setTransform(s, 0, 0, s, -box.x * s, -box.y * s);
+    tracePath(ctx, 'ellipse', scaleBox(rim, eye, 1 / ORBIT_SCALE), 0);
+    ctx.clip();
+    ctx.fillStyle = GLASS;
+    ctx.fillRect(box.x, box.y, box.w, box.h);
+    fitMap(ctx, box, eye, s, w, h);
+    // The sky behind the map (shifted on screen if the map is partly scrolled out of view).
+    const sx = Math.min(Math.max(map.x, 0), Math.max(0, sky.canvas.width - w));
+    const sy = Math.min(Math.max(map.y, 0), Math.max(0, sky.canvas.height - h));
+    ctx.drawImage(sky.canvas, sx, sy, w, h, 0, 0, w, h);
+    if (!isTransparent(surface)) {
+      ctx.fillStyle = surface;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+
+  runMirror({
+    kind: 'orbit',
+    shape: 'ellipse',
+    host,
+    trigger: canvas,
+    c: ORBIT_SCALE,
+    b: 0.78,
+    dim: 0.35,
+    radius: 0,
+    origin() {
+      const p = src.center();
+      return { x: p.x - r0, y: p.y - r0, w: r0 * 2, h: r0 * 2 };
+    },
+    originRadius: 0,
+    eye: () => src.center(),
+    rim(eye, w, h) {
+      // As large as the map allows around the hub, leaving room for the glow.
+      const margin = Math.max(14, 0.03 * Math.min(w, h));
+      const rx = Math.max(r0, Math.min(eye.x, w - eye.x) - margin);
+      const ry = Math.max(r0, Math.min(eye.y, h - eye.y) - margin);
+      return { x: eye.x - rx, y: eye.y - ry, w: rx * 2, h: ry * 2 };
+    },
+    picture(eye, rim, w, h) {
+      const box = scaleBox(rim, eye, 1 / ORBIT_SCALE);
+      const s = Math.min(window.devicePixelRatio || 1, 1);
+      const map = canvas.getBoundingClientRect();
+      const key = [box.x, box.y, box.w, box.h, map.x, map.y].map(Math.round).join();
+      if (key !== backdropKey) {
+        backdropKey = key;
+        paintBackdrop(box, rim, eye, map, s, w, h);
+      }
+      // The map redraws at half rate under the mirror: skip frames where nothing changed.
+      const frameKey = `${key}:${src.frame()}`;
+      const ctx = frameKey !== pictureKey ? picture.getContext('2d') : null;
+      pictureKey = frameKey;
+      if (ctx) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = 'copy';
+        ctx.drawImage(backdrop, 0, 0);
+        // The live map, kept inside the ellipse by the backdrop's alpha.
+        ctx.globalCompositeOperation = 'source-atop';
+        fitMap(ctx, box, eye, s, w, h);
+        ctx.drawImage(canvas, 0, 0, w, h);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      return { source: picture, box };
+    },
+    resize() {
+      sky.resize(document.documentElement.clientWidth, window.innerHeight, 1);
+    },
+  });
+}

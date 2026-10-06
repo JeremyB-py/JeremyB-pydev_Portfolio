@@ -1,11 +1,17 @@
 import './styles/base.css';
 import './styles/themes.css';
 import './styles/sections.css';
+import './styles/mirror.css';
 
 import { getCurrentTheme, initTheme } from './themes';
 import { initScrollReveal } from './scrollReveal';
-import { syncThemeFx } from './themeFx';
-import { initConstellation, type OrbitTier, type ProjectForMap } from './constellation';
+import { stopThemeFx, syncThemeFx } from './themeFx';
+import {
+  initConstellation,
+  type ConstellationHubDetail,
+  type OrbitTier,
+  type ProjectForMap,
+} from './constellation';
 
 interface ProjectJson {
   id: string;
@@ -24,6 +30,11 @@ interface ProjectJson {
   orbitTier?: OrbitTier;
   orbitGroup?: string | null;
   sortOrder?: number;
+  /**
+   * This site: the card opens the infinity mirror (src/mirror.ts) instead of navigating, and the
+   * project stays off the constellation, whose center hub opens the mirror instead.
+   */
+  mirror?: boolean;
 }
 
 function sortProjects(projects: ProjectJson[]): ProjectJson[] {
@@ -88,7 +99,9 @@ function renderProjects(projects: ProjectJson[]): void {
       const liveLabel = (p.liveUrlLabel ?? 'Visit site').trim() || 'Visit site';
       const play = sitePathHref(p.playPath ?? '');
       const playLabel = (p.playLabel ?? 'Play').trim() || 'Play';
-      const viewProject = `<a class="project-card__primary" href="${escapeHtml(pageHref)}">View project</a>`;
+      const viewProject = p.mirror
+        ? `<a class="project-card__primary" href="${escapeHtml(pageHref)}" data-mirror>Step inside</a>`
+        : `<a class="project-card__primary" href="${escapeHtml(pageHref)}">View project</a>`;
       const playLink = play ? `<a href="${escapeHtml(play)}">${escapeHtml(playLabel)}</a>` : '';
       const liveLink = live
         ? `<a href="${escapeHtml(live)}" target="_blank" rel="noopener noreferrer">${escapeHtml(liveLabel)}</a>`
@@ -99,7 +112,7 @@ function renderProjects(projects: ProjectJson[]): void {
         ? `<a href="${escapeHtml(githubUrl)}" target="_blank" rel="noopener noreferrer">View on GitHub</a>`
         : '';
       return `
-    <article class="project-card" id="project-${escapeHtml(domId)}">
+    <article class="project-card${p.mirror ? ' project-card--mirror' : ''}" id="project-${escapeHtml(domId)}">
       <h3 class="project-card__title">${escapeHtml(p.title)}</h3>
       <p class="project-card__summary">${escapeHtml(p.summary)}</p>
       <div class="project-card__tags" aria-label="Technologies">
@@ -116,6 +129,26 @@ function renderProjects(projects: ProjectJson[]): void {
   `;
     })
     .join('');
+}
+
+/**
+ * The mirror card's "Step inside" link and the constellation's center hub open the infinity
+ * mirror. Modified clicks (new tab, etc.) and no-JS visitors still reach the project page.
+ */
+function initMirrorEntryPoints(canvas: HTMLCanvasElement | null): void {
+  document.getElementById('projects-root')?.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-mirror]');
+    const card = link?.closest<HTMLElement>('.project-card');
+    if (!link || !card) return;
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    void import('./mirror').then((m) => m.openPageMirror(card, link));
+  });
+
+  canvas?.addEventListener('constellation:hub', (e) => {
+    const detail = (e as CustomEvent<ConstellationHubDetail>).detail;
+    void import('./mirror').then((m) => m.openOrbitMirror(canvas, detail));
+  });
 }
 
 function escapeHtml(s: string): string {
@@ -165,6 +198,17 @@ function observeThemeEffects(): void {
   sync();
   const obs = new MutationObserver(sync);
   obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // The page mirror (src/mirror.ts) covers the site: no background effect while it is open.
+  let paused = false;
+  const mirrorObs = new MutationObserver(() => {
+    const cover = document.documentElement.getAttribute('data-mirror') === 'page';
+    if (cover === paused) return;
+    paused = cover;
+    if (cover) stopThemeFx();
+    else syncThemeFx(getCurrentTheme());
+  });
+  mirrorObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mirror'] });
 }
 
 async function main(): Promise<void> {
@@ -179,7 +223,8 @@ async function main(): Promise<void> {
     const projects = sortProjects(await loadProjects());
     renderProjects(projects);
 
-    const mapData: ProjectForMap[] = projects.map((p, index) => ({
+    const hasMirror = projects.some((p) => p.mirror);
+    const mapData: ProjectForMap[] = projects.filter((p) => !p.mirror).map((p, index) => ({
       id: safeProjectDomId(p.id, index),
       slug: (p.slug ?? p.id).replace(/[^a-zA-Z0-9_-]/g, '') || `project-${index}`,
       title: p.title,
@@ -189,8 +234,11 @@ async function main(): Promise<void> {
       orbitGroup: p.orbitGroup ?? null,
     }));
     const canvas = document.getElementById('constellation-canvas') as HTMLCanvasElement | null;
+    if (hasMirror) initMirrorEntryPoints(canvas);
     if (canvas) {
-      initConstellation(canvas, mapData, import.meta.env.BASE_URL);
+      initConstellation(canvas, mapData, import.meta.env.BASE_URL, {
+        hubHint: hasMirror ? 'You are here.' : undefined,
+      });
     }
   } catch (e) {
     console.error(e);

@@ -1,0 +1,139 @@
+/* Infinity mirror easter egg (src/mirror.ts). Home page only; not part of site-shell.css. */
+.mirror {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  outline: none;
+  cursor: zoom-out;
+}
+
+/* The page mirror covers the site: pause the full-screen twinkle layer under it */
+html[data-mirror='page']::after {
+  animation-play-state: paused;
+}
+
+/* Round mirror: covers just the constellation map */
+.mirror--orbit {
+  position: absolute;
+  z-index: 2;
+}
+
+.mirror__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Arrives from the far end of the tunnel once the mirror has opened */
+.mirror__panel {
+  position: relative;
+  width: min(26rem, 100%);
+  padding: 1.25rem 1.4rem 1.15rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-surface-border);
+  background: color-mix(in srgb, var(--color-bg) 90%, transparent);
+  box-shadow:
+    0 0 48px color-mix(in srgb, var(--color-accent) 22%, transparent),
+    var(--shadow-soft);
+  color: var(--color-text);
+  cursor: auto;
+  opacity: 0;
+  transform: scale(0.55);
+  filter: blur(6px);
+  transition:
+    opacity 0.45s ease,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.5s ease;
+}
+
+.mirror.is-arrived .mirror__panel {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.mirror--orbit .mirror__panel {
+  width: min(22rem, 100%);
+  padding: 1rem 1.15rem 0.95rem;
+}
+
+.mirror__kicker {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.mirror__title {
+  margin: 0 0 0.4rem;
+  font-size: 1.35rem;
+}
+
+.mirror__lead {
+  margin: 0 0 0.8rem;
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+}
+
+.mirror__facts {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0 0 1.1rem;
+  padding-left: 1.1rem;
+  font-size: 0.88rem;
+}
+
+.mirror__facts li::marker {
+  color: var(--color-accent);
+}
+
+.mirror__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.mirror__actions .btn {
+  padding: 0.55rem 1rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.mirror__key {
+  margin-left: 0.45rem;
+  padding: 0 0.3rem;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+/* Phones: dock the round mirror's panel at the bottom so the tunnel stays in view */
+@media (max-width: 40rem) {
+  .mirror--orbit {
+    place-items: end center;
+  }
+}
+
+@media (hover: none) {
+  .mirror__key {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirror__panel {
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}

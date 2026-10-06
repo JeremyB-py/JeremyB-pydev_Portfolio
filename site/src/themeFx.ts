@@ -73,6 +73,19 @@ export function startMatrixRain(canvas: HTMLCanvasElement): (() => void) | void 
 
 let cleanup: (() => void) | undefined;
 
+/** Stop the running effect and clear its canvas (e.g. while something covers the page). */
+export function stopThemeFx(): void {
+  if (cleanup) {
+    cleanup();
+    cleanup = undefined;
+  }
+  const canvas = document.getElementById('theme-fx') as HTMLCanvasElement | null;
+  if (canvas) {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}
+
 export function syncThemeFx(theme: string): void {
   const canvas = document.getElementById('theme-fx') as HTMLCanvasElement | null;
   if (!canvas) return;

@@ -13,6 +13,29 @@ export interface ProjectForMap {
   orbitGroup?: string | null;
 }
 
+export interface ConstellationOptions {
+  /**
+   * Makes the center hub (Jeremy B.) interactive: hover / select shows this hint, and opening it
+   * fires `constellation:hub` on the canvas instead of navigating.
+   */
+  hubHint?: string;
+}
+
+/** Detail of the `constellation:hub` event */
+export interface ConstellationHubDetail {
+  /** Hub position (canvas CSS px) */
+  center(): { x: number; y: number };
+  /** Hub radius (CSS px) */
+  radius: number;
+  /** Count of frames drawn so far */
+  frame(): number;
+}
+
+/** Keyboard / touch selection value for the hub (star indices are >= 0, none = -1) */
+const HUB_SEL = -2;
+const HUB_HIT_R = 30;
+const HUB_R = 21;
+
 const OUTER_ORBIT_MUL = 1.22;
 const ARCHIVE_NODE_SCALE = 0.65;
 const OUTER_NODE_SCALE = 0.85;
@@ -993,7 +1016,8 @@ interface ThemeCache {
 export function initConstellation(
   canvas: HTMLCanvasElement,
   projects: ProjectForMap[],
-  baseUrl: string
+  baseUrl: string,
+  options: ConstellationOptions = {}
 ): () => void {
   const ctx = canvas.getContext('2d');
   if (!ctx || projects.length === 0) return () => {};
@@ -1015,6 +1039,10 @@ export function initConstellation(
   /** Star chosen by keyboard or a first touch tap (-1 = none) */
   let selectedIdx = -1;
   let hoveredArchiveHub = false;
+  /** Mouse over the interactive center hub */
+  let hoveredHub = false;
+  let framesDrawn = 0;
+  const hubHint = options.hubHint;
   /** Last mouse position (canvas CSS px) while the mouse is over the canvas; re-picked every frame */
   let pointer: { x: number; y: number } | null = null;
   let lastPointerType = 'mouse';
@@ -1037,7 +1065,7 @@ export function initConstellation(
   function syncSize(): void {
     const wrap = canvas.parentElement;
     const w = wrap?.clientWidth ?? 800;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = renderDpr();
     wCss = w;
     /* ~20% shorter than prior full-width map */
     hCss = Math.max(448, Math.round(w * 0.768));
@@ -1061,6 +1089,7 @@ export function initConstellation(
       .map((s, i) => ({ i, order: projects.indexOf(s.project) }))
       .sort((x, y) => x.order - y.order)
       .map((x) => x.i);
+    if (hubHint) keyOrder.unshift(HUB_SEL);
     skillSats = buildSkillSats(stars, rand);
     /* 100+ more mini-stars than prior pass; still tiny specks */
     const bgCount = reducedMotion ? 180 : 280;
@@ -1121,24 +1150,32 @@ export function initConstellation(
     return dx * dx + dy * dy <= ARCHIVE_HUB_HIT_R * ARCHIVE_HUB_HIT_R;
   }
 
+  function pickHub(x: number, y: number): boolean {
+    return !!hubHint && Math.hypot(x - hub.x, y - hub.y) <= HUB_HIT_R;
+  }
+
   /** Re-evaluate mouse hover against current positions (nodes drift under a still cursor). */
   function updatePointerHover(): void {
     const prevHub = hoveredArchiveHub;
     const prevIdx = pointerHoverIdx;
+    const prevCenter = hoveredHub;
     if (pointer) {
       pointerHoverIdx = pickStar(pointer.x, pointer.y);
-      hoveredArchiveHub = pointerHoverIdx < 0 && pickArchiveHub(pointer.x, pointer.y);
+      hoveredHub = pointerHoverIdx < 0 && pickHub(pointer.x, pointer.y);
+      hoveredArchiveHub = pointerHoverIdx < 0 && !hoveredHub && pickArchiveHub(pointer.x, pointer.y);
     } else {
       pointerHoverIdx = -1;
+      hoveredHub = false;
       hoveredArchiveHub = false;
     }
-    if (prevIdx !== pointerHoverIdx || prevHub !== hoveredArchiveHub) {
+    if (prevIdx !== pointerHoverIdx || prevHub !== hoveredArchiveHub || prevCenter !== hoveredHub) {
       canvas.style.cursor =
-        pointerHoverIdx >= 0 ? 'pointer' : hoveredArchiveHub ? 'help' : 'crosshair';
+        pointerHoverIdx >= 0 || hoveredHub ? 'pointer' : hoveredArchiveHub ? 'help' : 'crosshair';
     }
   }
 
   function drawFrame(time?: number): void {
+    framesDrawn++;
     const now = time ?? performance.now();
     const w = canvas.width / dpr;
     const h = canvas.height / dpr;
@@ -1332,7 +1369,8 @@ export function initConstellation(
 
     // Hub — galaxy center; paper = ink; matrix = [JB.py] label (no circle)
     const hubPulse = reducedMotion ? 1 : 0.92 + 0.08 * Math.sin(animT * 0.7);
-    const hubR = 21 * hubPulse;
+    const hubR = HUB_R * hubPulse;
+    const hubHi = hoveredHub || selectedIdx === HUB_SEL;
     if (isMatrix) {
       const hubFs = Math.max(20, Math.min(34, 22 * hubPulse));
       c.fillStyle = accent;
@@ -1374,6 +1412,24 @@ export function initConstellation(
         textGlow(c, 'Jeremy B.', `14px ${uiFont}`, 14, accent, 9, hub.x, hub.y + 27, 0.55 + 0.45 * Math.sin(animT * 0.65), dpr);
       }
       c.fillText('Jeremy B.', hub.x, hub.y + 32);
+    }
+
+    if (hubHi && hubHint) {
+      c.globalAlpha = 1;
+      c.fillStyle = withAlpha(muted, isPaper ? 0.88 : 0.82);
+      setFont(isMatrix ? `11px ${monoFont}` : `11px ${uiFont}`);
+      c.textAlign = 'center';
+      c.textBaseline = 'alphabetic';
+      c.fillText(hubHint, hub.x, hub.y + (isMatrix ? 30 : 48));
+      if (keyboardFocus && selectedIdx === HUB_SEL) {
+        c.strokeStyle = accent;
+        c.lineWidth = 2;
+        c.setLineDash([4, 3]);
+        c.beginPath();
+        c.arc(hub.x, hub.y, HUB_R + 9, 0, Math.PI * 2);
+        c.stroke();
+        c.setLineDash([]);
+      }
     }
 
     // Archives sub-hub: orbit ring + label (moons orbit this point, not Jeremy B.)
@@ -1733,11 +1789,23 @@ export function initConstellation(
   // ---- Loop control: run only while visible on screen and the tab is shown ----
   let rafId = 0;
   let inView = true;
-  const shouldRun = () => !reducedMotion && inView && !document.hidden;
+  /**
+   * `data-mirror` on <html> while the infinity mirror (src/mirror.ts) is open: "page" covers the
+   * whole site, so the map idles; "orbit" reflects this canvas, so it redraws at half rate.
+   */
+  const mirrorMode = () => document.documentElement.getAttribute('data-mirror');
+  /** The orbit mirror covers the map and reflects it at <= 1x: render 1x while it is open */
+  function renderDpr(): number {
+    return mirrorMode() === 'orbit' ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+  }
+  const frozen = () => mirrorMode() === 'page';
+  let skipFrame = false;
+  const shouldRun = () => !reducedMotion && inView && !document.hidden && !frozen();
 
   function tick(t: number): void {
     rafId = 0;
-    drawFrame(t);
+    skipFrame = mirrorMode() === 'orbit' && !skipFrame;
+    if (!skipFrame) drawFrame(t);
     if (shouldRun()) rafId = requestAnimationFrame(tick);
   }
 
@@ -1759,6 +1827,15 @@ export function initConstellation(
 
   // ---- Input: mouse hover/click, touch tap-to-select then tap-to-open, keyboard ----
   function openProject(idx: number): void {
+    if (idx === HUB_SEL) {
+      const detail: ConstellationHubDetail = {
+        center: () => ({ x: hub.x, y: hub.y }),
+        radius: HUB_R,
+        frame: () => framesDrawn,
+      };
+      canvas.dispatchEvent(new CustomEvent<ConstellationHubDetail>('constellation:hub', { detail }));
+      return;
+    }
     const s = stars[idx];
     if (!s) return;
     window.location.assign(`${baseUrl}projects/${encodeURIComponent(s.project.slug)}/`);
@@ -1766,7 +1843,12 @@ export function initConstellation(
 
   function announce(idx: number): void {
     if (!statusEl) return;
-    statusEl.textContent = idx >= 0 ? `${stars[idx].project.title}. Press Enter to open.` : '';
+    statusEl.textContent =
+      idx === HUB_SEL
+        ? `Jeremy B. ${hubHint ?? ''} Press Enter to look closer.`
+        : idx >= 0
+          ? `${stars[idx].project.title}. Press Enter to open.`
+          : '';
   }
 
   function onPointerMove(e: PointerEvent): void {
@@ -1787,13 +1869,14 @@ export function initConstellation(
   }
 
   function onClick(e: MouseEvent): void {
-    const idx = pickStar(e.offsetX, e.offsetY);
+    let idx = pickStar(e.offsetX, e.offsetY);
+    if (idx < 0 && pickHub(e.offsetX, e.offsetY)) idx = HUB_SEL;
     if (lastPointerType === 'mouse') {
-      if (idx >= 0) openProject(idx);
+      if (idx !== -1) openProject(idx);
       return;
     }
     // Touch / pen: first tap shows the project's skills, second tap on the same star opens it.
-    if (idx >= 0 && idx === selectedIdx) {
+    if (idx !== -1 && idx === selectedIdx) {
       openProject(idx);
       return;
     }
@@ -1810,7 +1893,7 @@ export function initConstellation(
       next = keyOrder[(pos + 1) % keyOrder.length];
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
       next = keyOrder[(pos <= 0 ? keyOrder.length : pos) - 1];
-    } else if (e.key === 'Enter' && selectedIdx >= 0) {
+    } else if (e.key === 'Enter' && selectedIdx !== -1) {
       e.preventDefault();
       openProject(selectedIdx);
       return;
@@ -1855,6 +1938,16 @@ export function initConstellation(
   });
   themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
+  const freezeObs = new MutationObserver(() => {
+    if (renderDpr() !== dpr) {
+      syncSize();
+      drawFrame();
+    }
+    if (frozen()) stop();
+    else start();
+  });
+  freezeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mirror'] });
+
   const viewObs = new IntersectionObserver(
     ([entry]) => {
       inView = entry.isIntersecting;
@@ -1872,8 +1965,7 @@ export function initConstellation(
     resizeRaf = requestAnimationFrame(() => {
       resizeRaf = 0;
       const w = canvas.parentElement?.clientWidth ?? 800;
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (w === wCss && nextDpr === dpr) return;
+      if (w === wCss && renderDpr() === dpr) return;
       syncSize();
       redrawStatic();
     });
@@ -1889,6 +1981,7 @@ export function initConstellation(
     stop();
     cancelAnimationFrame(resizeRaf);
     themeObs.disconnect();
+    freezeObs.disconnect();
     viewObs.disconnect();
     resizeObs.disconnect();
     document.removeEventListener('visibilitychange', onVisibility);
