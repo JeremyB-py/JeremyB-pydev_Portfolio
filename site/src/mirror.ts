@@ -373,10 +373,10 @@ function panelHtml(kind: MirrorConfig['kind']): string {
         <li>Vite + TypeScript, no UI framework</li>
         <li>Constellation map and theme effects drawn with Canvas 2D</li>
         <li>Case studies written in Markdown, built into static pages by a Node script on every deploy</li>
-        <li>The recursion: the page redrawn inside itself, every frame</li>
+        <li>The recursion: one snapshot of the page, drawn inside itself at every depth</li>
       </ul>`
-      : `<p id="mirror-lead" class="mirror__lead">You found me. This is the site you're on, redrawn inside itself every
-        frame. All hand-built with TypeScript and Canvas 2D.</p>`;
+      : `<p id="mirror-lead" class="mirror__lead">You found me. Each frame paints one reflection, then pastes the
+        previous frame inside it to make the rest. All hand-built with TypeScript and Canvas 2D.</p>`;
   return `
     <div class="mirror__panel">
       <p class="mirror__kicker">Intentional infinite recursion</p>
