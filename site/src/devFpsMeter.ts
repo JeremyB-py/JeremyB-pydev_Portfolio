@@ -5,7 +5,7 @@
  * Reads requestAnimationFrame timestamps: the browser fires one callback per frame it actually
  * presents, so the gaps between callbacks are the real frame times, including canvas raster and
  * compositing work that a JS profiler doesn't see.
- * - fps:      frames in the last second
+ * - fps:      frames per second over the last second (or since load / returning to the tab)
  * - avg / p95 / max: frame times over the last 2 s (p95 and max show hitches an average hides)
  * - hitches:  frames over 50 ms in the last 10 s
  * - refresh:  the display's refresh rate, from the fastest steady frame times seen this session
@@ -15,6 +15,8 @@ import { devStats } from './devStats';
 
 const STORAGE_KEY = 'dev-fps-meter';
 const HITCH_MS = 50;
+/** A gap longer than this is a pause (hidden tab, debugger), not a slow frame */
+const PAUSE_MS = 250;
 
 export function startFpsMeter(): void {
   const el = document.createElement('div');
@@ -64,10 +66,21 @@ export function startFpsMeter(): void {
   let lastPaint = 0;
   /** Fastest 10th-percentile frame time seen: one vsync, even if the current load is heavy */
   let bestInterval = Infinity;
+  /** Start of the current measurement (load, or returning to the tab) */
+  let since = performance.now();
+
+  // Hidden tabs get no frames: start over on return instead of reading the gap as one frame.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    frames.length = 0;
+    last = 0;
+    since = performance.now();
+  });
 
   function render(now: number): void {
     const inWindow = (ms: number) => frames.filter(([t]) => now - t <= ms).map(([, dt]) => dt);
-    const fps = inWindow(1000).length;
+    const span = Math.min(1000, now - since);
+    const fps = span > 0 ? Math.round((inWindow(span).length * 1000) / span) : 0;
     const recent = inWindow(2000).sort((a, b) => a - b);
     const pick = (q: number) => recent[Math.min(recent.length - 1, Math.floor(q * recent.length))] ?? 0;
     const avg = recent.reduce((a, b) => a + b, 0) / (recent.length || 1);
@@ -86,7 +99,9 @@ export function startFpsMeter(): void {
   }
 
   function tick(now: number): void {
-    if (last) frames.push([now, now - last]);
+    const dt = now - last;
+    if (last && dt < PAUSE_MS) frames.push([now, dt]);
+    else if (last) since = now;
     last = now;
     while (frames.length && now - frames[0][0] > 10_000) frames.shift();
     // Update the text 4x a second: cheap, and readable.
