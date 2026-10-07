@@ -489,21 +489,25 @@ function runMirror(cfg: MirrorConfig): void {
 
   // Ellipse mirrors render by feedback: each frame draws only the outermost reflection and pastes
   // the previous frame, shrunk by c and dimmed by b, into its porthole. Every deeper reflection
-  // (and its rim's neon) comes from that one copy, so the cost doesn't grow with depth, and each
-  // copy shrinks the last by only c, so nothing aliases. Deeper reflections trail by a frame per
-  // level, like light between mirrors.
+  // comes from that one copy, so the cost doesn't grow with depth, and each copy shrinks the last
+  // by only c, so nothing aliases. Deeper reflections trail by a frame per level, like light
+  // between mirrors. The rims' neon runs in a second chain of its own (renderRings).
   const feedback = [document.createElement('canvas'), document.createElement('canvas')];
+  const ringFeedback = [document.createElement('canvas'), document.createElement('canvas')];
   let feedbackIndex = 0;
   let feedbackKey = '';
 
-  function renderFeedback(picture: HTMLCanvasElement, box: Box, eye: Pt, rim: Box, phi: number, rimNeon: Path2D[]): HTMLCanvasElement {
-    const { c: k, b } = cfg;
+  /** Last drift phase drawn: when phi drops below it, the drift has looped */
+  let lastPhi = -1;
+
+  function renderFeedback(picture: HTMLCanvasElement, box: Box, eye: Pt, phi: number): HTMLCanvasElement {
+    const k = cfg.c;
     const bw = Math.max(1, Math.ceil(box.w * quality));
     const bh = Math.max(1, Math.ceil(box.h * quality));
     const key = `${bw}x${bh}@${box.x.toFixed(1)},${box.y.toFixed(1)}`;
     if (key !== feedbackKey) {
       // New geometry: start over (the reflections refill within a few frames).
-      for (const cv of feedback) {
+      for (const cv of [...feedback, ...ringFeedback]) {
         cv.width = bw;
         cv.height = bh;
       }
@@ -517,35 +521,69 @@ function runMirror(cfg: MirrorConfig): void {
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.clearRect(0, 0, bw, bh);
     x.setTransform(quality, 0, 0, quality, -box.x * quality, -box.y * quality);
-    const depth = 1 - phi;
-    const s1 = k ** depth;
-    const light1 = b ** depth;
-    // Deeper reflections: the previous frame shrunk into the rim, over dark glass, dimmed by b.
-    x.fillStyle = GLASS;
-    tracePath(x, 'ellipse', rim, 0);
-    x.fill();
-    x.globalAlpha = b;
+    const s1 = k ** (1 - phi);
+    // Deeper reflections: the previous frame shrunk into the rim. At full strength: dimming here
+    // would round down a little on every pass, so a reflection's brightness would depend on how
+    // many copies deep it is, and every reflection would brighten at once when the drift loops.
+    // The depth darkening is applied once on screen instead (draw).
     const inner = scaleBox(box, eye, k);
     x.drawImage(prev, inner.x, inner.y, inner.w, inner.h);
     // The outermost reflection: the picture's ring at scale s1 (it covers everything outside its
-    // porthole, rim * s1), darkened for its depth.
-    x.globalAlpha = 1;
+    // porthole, rim * s1).
     const outer = scaleBox(box, eye, s1);
     x.drawImage(picture, outer.x, outer.y, outer.w, outer.h);
-    x.globalAlpha = 1 - light1;
-    x.beginPath();
-    const ro = scaleBox(rim, eye, s1 / k);
-    const ri = scaleBox(rim, eye, s1);
-    x.ellipse(eye.x, eye.y, ro.w / 2, ro.h / 2, 0, 0, Math.PI * 2);
-    x.ellipse(eye.x, eye.y, ri.w / 2, ri.h / 2, 0, 0, Math.PI * 2);
-    x.fill('evenodd');
-    // Its rim's neon at full strength: deeper rings are copies of this one, so fading it here would
-    // fade them all at once. The handover to the mirror's own rim happens on screen (draw).
-    x.globalAlpha = 1;
+    return cur;
+  }
+
+  /**
+   * The rims' neon, as its own feedback chain on a transparent buffer (same geometry, shrunk by c
+   * each frame) so nothing opaque ever covers a ring's glow. Full strength, like the reflections:
+   * depth darkening is applied on screen. Deeper rings are copies of the outermost one, so fading
+   * it would fade them all at once. When the drift loops, last frame's outer ring, shrunk, already
+   * is the new outer ring, so it isn't stroked again (both would double it: a flash down every
+   * ring).
+   */
+  /**
+   * Depth darkening over the rim ellipse: brightness (r / rim)^(ln b / ln c) toward the dark
+   * glass. Where a reflection's rim sits (r = rim * c^depth) that is exactly b^depth, and it
+   * depends only on the radius, so it doesn't change when the drift loops.
+   */
+  function fadeByDepth(x: CanvasRenderingContext2D, eye: Pt, rim: Box): void {
+    const r = rim.w / 2;
+    x.save();
     x.translate(eye.x, eye.y);
-    x.scale(s1, s1);
-    x.translate(-eye.x, -eye.y);
-    strokeNeon(x, rimNeon, neon, light1, neonTrim);
+    x.scale(1, rim.h / rim.w); // the rim ellipse becomes a circle of radius r
+    const g = x.createRadialGradient(0, 0, 0, 0, 0, r);
+    const gamma = Math.log(cfg.b) / Math.log(cfg.c);
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      g.addColorStop(t, rgba(GLASS_RGB, 1 - t ** gamma));
+    }
+    x.fillStyle = g;
+    x.beginPath();
+    x.arc(0, 0, r, 0, Math.PI * 2);
+    x.fill();
+    x.restore();
+  }
+
+  function renderRings(box: Box, eye: Pt, phi: number, rimNeon: Path2D[], fresh: boolean): HTMLCanvasElement {
+    const k = cfg.c;
+    const prev = ringFeedback[feedbackIndex ^ 1];
+    const cur = ringFeedback[feedbackIndex];
+    const x = cur.getContext('2d');
+    if (!x) return cur;
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, cur.width, cur.height);
+    x.setTransform(quality, 0, 0, quality, -box.x * quality, -box.y * quality);
+    const inner = scaleBox(box, eye, k);
+    x.drawImage(prev, inner.x, inner.y, inner.w, inner.h);
+    if (fresh) {
+      const s1 = k ** (1 - phi);
+      x.translate(eye.x, eye.y);
+      x.scale(s1, s1);
+      x.translate(-eye.x, -eye.y);
+      strokeNeon(x, rimNeon, neon, 1, neonTrim);
+    }
     return cur;
   }
 
@@ -585,9 +623,18 @@ function runMirror(cfg: MirrorConfig): void {
 
     if (!isRect) {
       const rimNeon = neonPaths(cfg.shape, rim, cfg.radius, tSec);
+      const looped = phi < lastPhi;
+      lastPhi = phi;
       // Reduced motion draws once: run the feedback until the deeper reflections are filled in.
-      let tunnel = renderFeedback(source, box, eye, rim, phi, rimNeon);
-      for (let i = reduced ? 12 : 0; i > 0; i--) tunnel = renderFeedback(source, box, eye, rim, phi, rimNeon);
+      let tunnel: HTMLCanvasElement;
+      let rings: HTMLCanvasElement;
+      let i = reduced ? 12 : 0;
+      do {
+        tunnel = renderFeedback(source, box, eye, phi);
+        rings = renderRings(box, eye, phi, rimNeon, !looped || i > 0);
+      } while (i-- > 0);
+      // The reflections end at the rim (the buffer runs past it: the next frame's copy needs that
+      // part). The rings aren't clipped once open, so the arriving ring reaches the rim whole.
       c.save();
       tracePath(c, 'ellipse', aperture, 0);
       c.clip();
@@ -595,14 +642,25 @@ function runMirror(cfg: MirrorConfig): void {
       c.fillStyle = GLASS;
       c.fill();
       c.drawImage(tunnel, box.x, box.y, box.w, box.h);
+      if (!opening) {
+        c.restore();
+        c.save();
+      }
+      c.globalAlpha = reveal;
+      if (!neon.light) c.globalCompositeOperation = 'lighter';
+      c.drawImage(rings, box.x, box.y, box.w, box.h);
+      c.globalCompositeOperation = 'source-over';
+      // Depth darkening, applied once here rather than per feedback copy.
+      c.globalAlpha = reveal;
+      fadeByDepth(c, eye, rim);
       c.restore();
       c.globalAlpha = 1;
       // The rim's own neon (traces the trigger's outline while opening). As the outermost ring
-      // drifts out to meet it, the rim dims to half and the ring takes over; they coincide when
-      // the drift loops. Not to zero: the arriving ring is half outside the clip at the rim, so
-      // that left a visible dip.
-      const handover = 0.5 + 0.5 * smoothstep(0, 0.3, 1 - phi);
-      strokeNeon(c, opening ? neonPaths(cfg.shape, aperture, apertureRadius, tSec) : rimNeon, neon, opening ? Math.min(1, e * 3) : handover);
+      // drifts out to meet it, the rim fades out and the ring takes its place: at the loop the ring
+      // is exactly the rim (same strands, same spot, full strength), so brightness matches.
+      // Same detail as the rings (neonTrim), or the ring taking over would be dimmer than the rim.
+      const handover = smoothstep(0, 0.3, 1 - phi);
+      strokeNeon(c, opening ? neonPaths(cfg.shape, aperture, apertureRadius, tSec) : rimNeon, neon, opening ? Math.min(1, e * 3) : handover, neonTrim);
       if (import.meta.env.DEV) devStats.set('mirror', `${cfg.kind} · scale ${quality.toFixed(2)} · neon trim ${neonTrim} · feedback`);
       arrive(now, p);
       return;
