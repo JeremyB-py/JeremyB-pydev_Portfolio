@@ -18,9 +18,10 @@
  * Performance (the cost is pixels, so every step avoids painting them twice):
  * - rect: reflections come straight from the static page snapshot, each drawn only as the band
  *   the next one leaves visible (four strips), so every pixel is painted about once, unclipped.
- * - ellipse: sky + tint are pre-masked once; each frame adds the live map with source-atop and
- *   every reflection is one scaled drawImage plus a darkening fill. Once open, the mirror draws
- *   only when the map has drawn a new frame.
+ * - ellipse: feedback. Each frame draws only the outermost reflection (sky + tint pre-masked
+ *   to a ring once, the live map added with source-atop, at the map's own resolution) and
+ *   pastes the previous frame, shrunk, into its porthole, so cost doesn't grow with depth. Once
+ *   open, the mirror draws only when the map has drawn a new frame.
  * - Each reflection draws from a halved copy of the picture near its own size (MipChain): cheaper,
  *   and thin lines don't shimmer as the scale drifts.
  * - Neon strand paths are built once per frame at the rim and re-stroked per reflection with a
@@ -119,7 +120,8 @@ interface MirrorConfig {
   rim(eye: Pt, w: number, h: number): Box;
   /**
    * This frame's picture and the region it covers (overlay coords); reflections are that box
-   * scaled about the eye. An ellipse picture must be transparent outside the rim scaled by 1 / c.
+   * scaled about the eye. An ellipse picture is a ring: opaque between the rim and the rim
+   * scaled by 1 / c, transparent elsewhere (the feedback fills its middle).
    */
   picture(eye: Pt, rim: Box, w: number, h: number): { source: HTMLCanvasElement; box: Box; version: number };
   /**
@@ -269,7 +271,8 @@ function neonStyle(): NeonStyle {
 /** One Path2D per strand around the outline at time t (s). */
 function neonPaths(shape: ShapeKind, b: Box, radius: number, t: number): Path2D[] {
   const perimeter = shape === 'ellipse' ? Math.PI * (b.w + b.h) * 0.5 : 2 * (b.w + b.h);
-  const n = Math.round(Math.min(360, Math.max(96, perimeter / 7)));
+  // ~20 points per wave even on the largest rim; more only costs stroking time
+  const n = Math.round(Math.min(180, Math.max(72, perimeter / 14)));
   const pts = sampleOutline(shape, b, radius, n);
   const amp = Math.min(16, 0.035 * Math.min(b.w, b.h));
   return STRANDS.map((st) => {
@@ -328,33 +331,34 @@ class MipChain {
   private levels: HTMLCanvasElement[] = [];
   private pool: HTMLCanvasElement[] = [];
 
-  build(src: HTMLCanvasElement): void {
+  /** A new picture: copies are rebuilt lazily, only as far down as a visible reflection asks. */
+  reset(src: HTMLCanvasElement): void {
     this.levels = [src];
-    let prev = src;
-    for (let i = 0; prev.width >= 128 && prev.height >= 128 && i < 4; i++) {
-      const next = (this.pool[i] ??= document.createElement('canvas'));
-      const w = Math.floor(prev.width / 2);
-      const h = Math.floor(prev.height / 2);
-      if (next.width !== w || next.height !== h) {
-        next.width = w;
-        next.height = h;
-      }
-      const ctx = next.getContext('2d');
-      if (!ctx) break;
-      // Bilinear at exactly half size averages each 2x2 block: a box filter, no 'high' needed.
-      ctx.globalCompositeOperation = 'copy';
-      ctx.drawImage(prev, 0, 0, w, h);
-      this.levels.push(next);
-      prev = next;
-    }
   }
 
   /** The smallest copy at least `deviceWidth` px wide (or the full picture). */
   pick(deviceWidth: number): HTMLCanvasElement {
-    for (let i = this.levels.length - 1; i > 0; i--) {
-      if (this.levels[i].width >= deviceWidth) return this.levels[i];
+    for (let i = 0; ; i++) {
+      const cur = this.levels[i];
+      const half = Math.floor(cur.width / 2);
+      if (half < deviceWidth || half < 64 || i >= 4) return cur;
+      this.levels[i + 1] ??= this.halve(cur, i);
     }
-    return this.levels[0];
+  }
+
+  private halve(prev: HTMLCanvasElement, i: number): HTMLCanvasElement {
+    const next = (this.pool[i] ??= document.createElement('canvas'));
+    const w = Math.floor(prev.width / 2);
+    const h = Math.floor(prev.height / 2);
+    if (next.width !== w || next.height !== h) {
+      next.width = w;
+      next.height = h;
+    } else {
+      next.getContext('2d')?.clearRect(0, 0, w, h);
+    }
+    // Bilinear at exactly half size averages each 2x2 block: a box filter.
+    next.getContext('2d')?.drawImage(prev, 0, 0, w, h);
+    return next;
   }
 }
 
@@ -483,6 +487,68 @@ function runMirror(cfg: MirrorConfig): void {
     c.restore();
   }
 
+  // Ellipse mirrors render by feedback: each frame draws only the outermost reflection and pastes
+  // the previous frame, shrunk by c and dimmed by b, into its porthole. Every deeper reflection
+  // (and its rim's neon) comes from that one copy, so the cost doesn't grow with depth, and each
+  // copy shrinks the last by only c, so nothing aliases. Deeper reflections trail by a frame per
+  // level, like light between mirrors.
+  const feedback = [document.createElement('canvas'), document.createElement('canvas')];
+  let feedbackIndex = 0;
+  let feedbackKey = '';
+
+  function renderFeedback(picture: HTMLCanvasElement, box: Box, eye: Pt, rim: Box, phi: number, rimNeon: Path2D[]): HTMLCanvasElement {
+    const { c: k, b } = cfg;
+    const bw = Math.max(1, Math.ceil(box.w * quality));
+    const bh = Math.max(1, Math.ceil(box.h * quality));
+    const key = `${bw}x${bh}@${box.x.toFixed(1)},${box.y.toFixed(1)}`;
+    if (key !== feedbackKey) {
+      // New geometry: start over (the reflections refill within a few frames).
+      for (const cv of feedback) {
+        cv.width = bw;
+        cv.height = bh;
+      }
+      feedbackKey = key;
+    }
+    const prev = feedback[feedbackIndex];
+    feedbackIndex ^= 1;
+    const cur = feedback[feedbackIndex];
+    const x = cur.getContext('2d');
+    if (!x) return cur;
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, bw, bh);
+    x.setTransform(quality, 0, 0, quality, -box.x * quality, -box.y * quality);
+    const depth = 1 - phi;
+    const s1 = k ** depth;
+    const light1 = b ** depth;
+    // Deeper reflections: the previous frame shrunk into the rim, over dark glass, dimmed by b.
+    x.fillStyle = GLASS;
+    tracePath(x, 'ellipse', rim, 0);
+    x.fill();
+    x.globalAlpha = b;
+    const inner = scaleBox(box, eye, k);
+    x.drawImage(prev, inner.x, inner.y, inner.w, inner.h);
+    // The outermost reflection: the picture's ring at scale s1 (it covers everything outside its
+    // porthole, rim * s1), darkened for its depth.
+    x.globalAlpha = 1;
+    const outer = scaleBox(box, eye, s1);
+    x.drawImage(picture, outer.x, outer.y, outer.w, outer.h);
+    x.globalAlpha = 1 - light1;
+    x.beginPath();
+    const ro = scaleBox(rim, eye, s1 / k);
+    const ri = scaleBox(rim, eye, s1);
+    x.ellipse(eye.x, eye.y, ro.w / 2, ro.h / 2, 0, 0, Math.PI * 2);
+    x.ellipse(eye.x, eye.y, ri.w / 2, ri.h / 2, 0, 0, Math.PI * 2);
+    x.fill('evenodd');
+    // Its rim's neon at full strength: deeper rings are copies of this one, so fading it here would
+    // fade them all at once. The handover to the mirror's own rim happens on screen (draw).
+    x.globalAlpha = 1;
+    x.translate(eye.x, eye.y);
+    x.scale(s1, s1);
+    x.translate(-eye.x, -eye.y);
+    strokeNeon(x, rimNeon, neon, light1, neonTrim);
+    return cur;
+  }
+
   function draw(now: number): void {
     const p = progress(now);
     const e = easeInOut(p);
@@ -506,7 +572,7 @@ function runMirror(cfg: MirrorConfig): void {
 
     const { source, box, version } = cfg.picture(eye, rim, w, h);
     if (source !== mipSource || version !== mipVersion) {
-      mips.build(source);
+      mips.reset(source);
       mipSource = source;
       mipVersion = version;
     }
@@ -517,8 +583,33 @@ function runMirror(cfg: MirrorConfig): void {
     /** Rect mirrors need no clip once open: everything is drawn inside these bounds */
     const bounds = isRect ? intersect(rim, aperture) : null;
 
+    if (!isRect) {
+      const rimNeon = neonPaths(cfg.shape, rim, cfg.radius, tSec);
+      // Reduced motion draws once: run the feedback until the deeper reflections are filled in.
+      let tunnel = renderFeedback(source, box, eye, rim, phi, rimNeon);
+      for (let i = reduced ? 12 : 0; i > 0; i--) tunnel = renderFeedback(source, box, eye, rim, phi, rimNeon);
+      c.save();
+      tracePath(c, 'ellipse', aperture, 0);
+      c.clip();
+      c.globalAlpha = reveal;
+      c.fillStyle = GLASS;
+      c.fill();
+      c.drawImage(tunnel, box.x, box.y, box.w, box.h);
+      c.restore();
+      c.globalAlpha = 1;
+      // The rim's own neon (traces the trigger's outline while opening). As the outermost ring
+      // drifts out to meet it, the rim dims to half and the ring takes over; they coincide when
+      // the drift loops. Not to zero: the arriving ring is half outside the clip at the rim, so
+      // that left a visible dip.
+      const handover = 0.5 + 0.5 * smoothstep(0, 0.3, 1 - phi);
+      strokeNeon(c, opening ? neonPaths(cfg.shape, aperture, apertureRadius, tSec) : rimNeon, neon, opening ? Math.min(1, e * 3) : handover);
+      if (import.meta.env.DEV) devStats.set('mirror', `${cfg.kind} · scale ${quality.toFixed(2)} · neon trim ${neonTrim} · feedback`);
+      arrive(now, p);
+      return;
+    }
+
     c.save();
-    if (!isRect || opening) {
+    if (opening) {
       tracePath(c, cfg.shape, aperture, apertureRadius);
       c.clip();
     }
@@ -539,7 +630,7 @@ function runMirror(cfg: MirrorConfig): void {
       if (l.light < MIN_LIGHT || l.dest.w < 3 || hidden(l)) break;
       const next = levelAt(i + 1);
       levels.push(l);
-      if (isRect && bounds) {
+      if (bounds) {
         // Only the band around the next reflection (left as glass when the panel hides it).
         const o = intersect(l.dest, bounds);
         const nextDrawn = next.light >= MIN_LIGHT && next.dest.w >= 3;
@@ -566,13 +657,6 @@ function runMirror(cfg: MirrorConfig): void {
           if (hole) c.rect(hole.x, hole.y, hole.w, hole.h);
           c.fill('evenodd');
         }
-      } else {
-        c.globalAlpha = reveal;
-        c.drawImage(mips.pick(l.dest.w * quality), l.dest.x, l.dest.y, l.dest.w, l.dest.h);
-        c.globalAlpha = reveal * (1 - l.light);
-        c.fillStyle = GLASS;
-        tracePath(c, 'ellipse', scaleBox(rim, eye, l.s / k), 0);
-        c.fill();
       }
       l = next;
     }
@@ -607,12 +691,16 @@ function runMirror(cfg: MirrorConfig): void {
       devStats.set('mirror', `${cfg.kind} · scale ${quality.toFixed(2)} · neon trim ${neonTrim} · ${levels.length} reflections`);
     }
 
-    if (!arrivedAt && !closingAt && p >= 1 && now - t0 >= OPEN_SEC * 1000 + PANEL_DELAY_MS) {
-      arrivedAt = now;
-      root.classList.add('is-arrived');
-      // Layout box (ignores the arrival transform), in overlay coords.
-      panelBox = panel ? { x: panel.offsetLeft, y: panel.offsetTop, w: panel.offsetWidth, h: panel.offsetHeight } : null;
-    }
+    arrive(now, p);
+  }
+
+  /** The info panel arrives once the opening has finished and the effect has had a moment. */
+  function arrive(now: number, p: number): void {
+    if (arrivedAt || closingAt || p < 1 || now - t0 < OPEN_SEC * 1000 + PANEL_DELAY_MS) return;
+    arrivedAt = now;
+    root.classList.add('is-arrived');
+    // Layout box (ignores the arrival transform), in overlay coords.
+    panelBox = panel ? { x: panel.offsetLeft, y: panel.offsetTop, w: panel.offsetWidth, h: panel.offsetHeight } : null;
   }
 
   // Adaptive detail: if frames average slower than ~45 fps, render fewer pixels (one step aims
@@ -1152,8 +1240,13 @@ export async function openOrbitMirror(canvas: HTMLCanvasElement, src: OrbitMirro
     backdrop.width = picture.width = Math.max(1, Math.ceil(box.w * s));
     backdrop.height = picture.height = Math.max(1, Math.ceil(box.h * s));
     ctx.setTransform(s, 0, 0, s, -box.x * s, -box.y * s);
-    tracePath(ctx, 'ellipse', scaleBox(rim, eye, 1 / ORBIT_SCALE), 0);
-    ctx.clip();
+    // A ring: the outermost reflection only shows between its own rim and the porthole it
+    // leaves for the deeper ones (filled by feedback, see runMirror).
+    const outer = scaleBox(rim, eye, 1 / ORBIT_SCALE);
+    ctx.beginPath();
+    ctx.ellipse(eye.x, eye.y, outer.w / 2, outer.h / 2, 0, 0, Math.PI * 2);
+    ctx.ellipse(eye.x, eye.y, rim.w / 2, rim.h / 2, 0, 0, Math.PI * 2);
+    ctx.clip('evenodd');
     ctx.fillStyle = GLASS;
     ctx.fillRect(box.x, box.y, box.w, box.h);
     fitMap(ctx, box, eye, s, w, h);
@@ -1198,7 +1291,9 @@ export async function openOrbitMirror(canvas: HTMLCanvasElement, src: OrbitMirro
     },
     picture(eye, rim, w, h) {
       const box = scaleBox(rim, eye, 1 / ORBIT_SCALE);
-      const s = Math.min(window.devicePixelRatio || 1, 1);
+      // The map is a 1x canvas stretched to cover the box (fitMap): a picture finer than that
+      // holds no more detail, only more pixels to composite and halve every frame.
+      const s = Math.min(window.devicePixelRatio || 1, 1) / Math.max(1, Math.max(box.w / w, box.h / h));
       const map = canvas.getBoundingClientRect();
       const key = [box.x, box.y, box.w, box.h, map.x, map.y].map(Math.round).join();
       if (key !== backdropKey) {
