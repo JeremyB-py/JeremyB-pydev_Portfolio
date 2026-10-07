@@ -101,7 +101,7 @@ function renderProjects(projects: ProjectJson[]): void {
       const play = sitePathHref(p.playPath ?? '');
       const playLabel = (p.playLabel ?? 'Play').trim() || 'Play';
       const viewProject = p.mirror
-        ? `<a class="project-card__primary" href="${escapeHtml(pageHref)}" data-mirror>Step inside</a>`
+        ? `<a class="project-card__primary" href="${escapeHtml(pageHref)}" data-mirror>Look closer</a>`
         : `<a class="project-card__primary" href="${escapeHtml(pageHref)}">View project</a>`;
       const playLink = play ? `<a href="${escapeHtml(play)}">${escapeHtml(playLabel)}</a>` : '';
       const liveLink = live
@@ -133,7 +133,7 @@ function renderProjects(projects: ProjectJson[]): void {
 }
 
 /**
- * The mirror card's "Step inside" link and the constellation's center hub open the infinity
+ * The mirror card's "Look closer" link and the constellation's center hub open the infinity
  * mirror. Modified clicks (new tab, etc.) and no-JS visitors still reach the project page.
  */
 function initMirrorEntryPoints(canvas: HTMLCanvasElement | null): void {
@@ -239,7 +239,7 @@ async function main(): Promise<void> {
     if (hasMirror) initMirrorEntryPoints(canvas);
     if (canvas) {
       initConstellation(canvas, mapData, import.meta.env.BASE_URL, {
-        hubHint: hasMirror ? 'You are here.' : undefined,
+        hubHint: hasMirror ? 'Mind the recursion.' : undefined,
       });
     }
   } catch (e) {

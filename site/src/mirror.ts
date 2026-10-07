@@ -41,8 +41,11 @@ const OPEN_SEC = 1.6;
 const CLOSE_SEC = 0.55;
 /** Seconds for the tunnel to drift forward by one reflection */
 const LEVEL_SEC = 7;
-/** Opening progress at which the info panel starts to arrive */
-const PANEL_AT = 0.72;
+/**
+ * The info panel waits this long after the opening finishes, so the effect lands as an easter
+ * egg before it is explained (ms). Under reduced motion it shows straight away.
+ */
+const PANEL_DELAY_MS = 400;
 /** The panel is opaque enough to skip reflections behind it once it has faded in (ms) */
 const PANEL_SETTLE_MS = 600;
 /** Reflections dimmer than this are left to the dark glass behind them */
@@ -361,22 +364,22 @@ class MipChain {
 function panelHtml(kind: MirrorConfig['kind']): string {
   const body =
     kind === 'page'
-      ? `<p id="mirror-lead" class="mirror__lead">You're already looking at it. A few things under the hood:</p>
+      ? `<p id="mirror-lead" class="mirror__lead">You found the easter egg. Here's what's going on behind it:</p>
       <ul class="mirror__facts">
-        <li>Vite and TypeScript, no UI framework</li>
-        <li>Hand-written Canvas 2D for the constellation and theme effects</li>
-        <li>Project pages generated from Markdown at build time</li>
-        <li>This mirror: the site redrawn inside itself, every frame</li>
+        <li>Vite + TypeScript, no UI framework</li>
+        <li>Constellation map and theme effects drawn with Canvas 2D</li>
+        <li>Case studies written in Markdown, built into static pages by a Node script on every deploy</li>
+        <li>The recursion: the page redrawn inside itself, every frame</li>
       </ul>`
-      : `<p id="mirror-lead" class="mirror__lead">You're already looking at it. The map, this mirror and the rest of the
-        site are hand-built with TypeScript and Canvas 2D.</p>`;
+      : `<p id="mirror-lead" class="mirror__lead">You found me. This is the site you're on, redrawn inside itself every
+        frame. All hand-built with TypeScript and Canvas 2D.</p>`;
   return `
     <div class="mirror__panel">
-      <p class="mirror__kicker">You are here</p>
-      <h2 id="mirror-title" class="mirror__title">This portfolio</h2>
+      <p class="mirror__kicker">Intentional infinite recursion</p>
+      <h2 id="mirror-title" class="mirror__title">This site</h2>
       ${body}
       <div class="mirror__actions">
-        <a class="btn" href="${REPO_URL}" target="_blank" rel="noopener noreferrer">View the source</a>
+        <a class="btn" href="${REPO_URL}" target="_blank" rel="noopener noreferrer">See the code</a>
         <button type="button" class="btn btn--ghost" data-mirror-close>
           Step back out <kbd class="mirror__key">Esc</kbd>
         </button>
@@ -604,7 +607,7 @@ function runMirror(cfg: MirrorConfig): void {
       devStats.set('mirror', `${cfg.kind} · scale ${quality.toFixed(2)} · neon trim ${neonTrim} · ${levels.length} reflections`);
     }
 
-    if (!arrivedAt && !closingAt && p >= PANEL_AT) {
+    if (!arrivedAt && !closingAt && p >= 1 && now - t0 >= OPEN_SEC * 1000 + PANEL_DELAY_MS) {
       arrivedAt = now;
       root.classList.add('is-arrived');
       // Layout box (ignores the arrival transform), in overlay coords.

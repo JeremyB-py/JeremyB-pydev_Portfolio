@@ -42,19 +42,25 @@ html[data-mirror='page']::after {
     var(--shadow-soft);
   color: var(--color-text);
   cursor: auto;
+  /* Hidden (not just transparent) until it arrives, so Tab can't reach invisible buttons;
+     it stays visible while fading out. */
+  visibility: hidden;
   opacity: 0;
   transform: scale(0.55);
   filter: blur(6px);
   transition:
     opacity 0.45s ease,
     transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
-    filter 0.5s ease;
+    filter 0.5s ease,
+    visibility 0s linear 0.45s;
 }
 
 .mirror.is-arrived .mirror__panel {
+  visibility: visible;
   opacity: 1;
   transform: none;
   filter: none;
+  transition-delay: 0s;
 }
 
 .mirror--orbit .mirror__panel {
