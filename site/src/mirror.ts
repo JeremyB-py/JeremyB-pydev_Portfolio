@@ -1067,9 +1067,44 @@ export interface OrbitMirrorSource {
   frame(): number;
 }
 
+let centering = false;
+/**
+ * The eye lands this far above the middle of the visible area, so the map sits a little high:
+ * its bottom edge clears the bottom of the screen and the text above it slips under the header
+ * instead of showing half a line.
+ */
+const CENTER_RAISE_PX = 15;
+
+/**
+ * Scroll so the map's eye (overlay coords `eyeY`) sits mid-way down the area below the sticky
+ * header, unless the whole map is already in view; resolves once the scroll has settled.
+ */
+async function centerMap(map: HTMLElement, eyeY: number): Promise<void> {
+  const r = map.getBoundingClientRect();
+  const top = Math.max(0, document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0);
+  if (r.top >= top && r.bottom <= window.innerHeight) return;
+  const target = window.scrollY + r.top + eyeY - (top + (window.innerHeight - top) / 2) + CENTER_RAISE_PX;
+  window.scrollTo({ top: Math.max(0, target), behavior: reducedMotion() ? 'auto' : 'smooth' });
+  await new Promise<void>((done) => {
+    const giveUp = window.setTimeout(done, 1200);
+    let last = NaN;
+    let still = 0;
+    const watch = () => {
+      still = Math.abs(window.scrollY - last) < 0.5 ? still + 1 : 0;
+      last = window.scrollY;
+      if (still >= 3) {
+        window.clearTimeout(giveUp);
+        done();
+      } else requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
+}
+
 /**
  * Open the elliptical mirror from the constellation's center hub: it grows out of the hub to
- * cover the map, and the live map repeats inside it.
+ * cover the map, and the live map repeats inside it. The map is scrolled to the middle of the
+ * screen first, so the mirror is never cut off.
  */
 /**
  * Each reflection only shows its outer band (the next one covers the middle), so the reflected
@@ -1077,14 +1112,21 @@ export interface OrbitMirrorSource {
  */
 const ORBIT_SCALE = 0.6;
 
-export function openOrbitMirror(canvas: HTMLCanvasElement, src: OrbitMirrorSource): void {
+export async function openOrbitMirror(canvas: HTMLCanvasElement, src: OrbitMirrorSource): Promise<void> {
   const host = canvas.parentElement;
-  if (!host) return;
+  if (!host || centering) return;
+  centering = true;
+  try {
+    await centerMap(host, src.center().y);
+  } finally {
+    centering = false;
+  }
   /* The map canvas is transparent: reflect it over the sky and the map's surface tint. That
      backdrop only changes on scroll / resize, so it is masked to the ellipse once and reused. */
   const sky = new Backdrop();
   const surface = getComputedStyle(host).backgroundColor;
   const r0 = src.radius;
+  const header = document.querySelector('.site-header');
   const backdrop = document.createElement('canvas');
   const picture = document.createElement('canvas');
   let backdropKey = '';
@@ -1139,10 +1181,16 @@ export function openOrbitMirror(canvas: HTMLCanvasElement, src: OrbitMirrorSourc
     originRadius: 0,
     eye: () => src.center(),
     rim(eye, w, h) {
-      // As large as the map allows around the hub, leaving room for the glow.
+      // As large as the map allows around the hub, leaving room for the glow, and no larger than
+      // the part of the screen below the sticky header (a map taller than that is centered in it).
       const margin = Math.max(14, 0.03 * Math.min(w, h));
-      const rx = Math.max(r0, Math.min(eye.x, w - eye.x) - margin);
-      const ry = Math.max(r0, Math.min(eye.y, h - eye.y) - margin);
+      const map = canvas.getBoundingClientRect();
+      const top = Math.max(0, header?.getBoundingClientRect().bottom ?? 0);
+      const eyeOnScreen = { x: map.left + eye.x, y: map.top + eye.y };
+      const roomX = Math.min(eye.x, w - eye.x, eyeOnScreen.x, window.innerWidth - eyeOnScreen.x);
+      const roomY = Math.min(eye.y, h - eye.y, eyeOnScreen.y - top, window.innerHeight - eyeOnScreen.y);
+      const rx = Math.max(r0, roomX - margin);
+      const ry = Math.max(r0, roomY - margin);
       return { x: eye.x - rx, y: eye.y - ry, w: rx * 2, h: ry * 2 };
     },
     picture(eye, rim, w, h) {
