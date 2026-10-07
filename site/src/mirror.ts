@@ -27,6 +27,7 @@
  *   site's own animations underneath.
  */
 
+import { isTransparent, paintElementBackground, parseHex, rgba, type RGB } from './cssPaint';
 import { devStats } from './devStats';
 
 const REPO_URL = 'https://github.com/JeremyB-py/JeremyB-pydev_Portfolio';
@@ -78,12 +79,6 @@ interface Box {
   h: number;
 }
 
-interface RGB {
-  r: number;
-  g: number;
-  b: number;
-}
-
 type ShapeKind = 'rect' | 'ellipse';
 
 interface MirrorConfig {
@@ -131,21 +126,8 @@ const smoothstep = (a: number, b: number, t: number) => {
 };
 const center = (b: Box): Pt => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
 
-function parseHex(hex: string): RGB | null {
-  const m = hex.trim().match(/^#([0-9a-f]{6})$/i);
-  if (!m) return null;
-  const n = parseInt(m[1], 16);
-  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
-}
-
 function mixRgb(a: RGB, b: RGB, t: number): RGB {
   return { r: lerp(a.r, b.r, t), g: lerp(a.g, b.g, t), b: lerp(a.b, b.b, t) };
-}
-
-const rgba = (c: RGB, a: number) => `rgba(${c.r | 0},${c.g | 0},${c.b | 0},${a.toFixed(3)})`;
-
-function isTransparent(color: string): boolean {
-  return color === 'transparent' || /^rgba\(.*,\s*0\)$/.test(color);
 }
 
 function lerpBox(a: Box, b: Box, t: number): Box {
@@ -597,6 +579,8 @@ function runMirror(cfg: MirrorConfig): void {
     rafId = 0;
     resizeObs.disconnect();
     document.removeEventListener('keydown', onKeyDown, true);
+    document.removeEventListener('wheel', blockScroll);
+    document.removeEventListener('touchmove', blockScroll);
     document.documentElement.removeAttribute('data-mirror');
     cfg.dispose?.();
     root.remove();
@@ -623,20 +607,20 @@ function runMirror(cfg: MirrorConfig): void {
       items[next]?.focus();
       return;
     }
-    // The page is frozen under the page mirror: keep scroll keys from moving it.
+    // The page stays put while a mirror is open (scrolling would move the map under the
+    // orbit mirror and force its backdrop to be rebuilt every frame). Space still presses buttons.
     const scrollKeys = [' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'];
-    if (cfg.kind === 'page' && scrollKeys.includes(e.key) && e.target === root) e.preventDefault();
+    const onControl = (e.target as Element | null)?.closest?.('a, button');
+    if (scrollKeys.includes(e.key) && !(e.key === ' ' && onControl)) e.preventDefault();
   }
 
   root.addEventListener('click', (e) => {
     const t = e.target as Element;
     if (t.closest('[data-mirror-close]') || !t.closest('.mirror__panel')) close();
   });
-  if (cfg.kind === 'page') {
-    const block = (e: Event) => e.preventDefault();
-    root.addEventListener('wheel', block, { passive: false });
-    root.addEventListener('touchmove', block, { passive: false });
-  }
+  const blockScroll = (e: Event) => e.preventDefault();
+  document.addEventListener('wheel', blockScroll, { passive: false });
+  document.addEventListener('touchmove', blockScroll, { passive: false });
   document.addEventListener('keydown', onKeyDown, true);
 
   const resizeObs = new ResizeObserver(() => {
@@ -648,7 +632,12 @@ function runMirror(cfg: MirrorConfig): void {
   const handle = { close };
   openMirror = handle;
   cfg.host.append(root);
-  syncSize();
+  try {
+    syncSize();
+  } catch (err) {
+    // A picture that fails to paint must not leave an empty overlay: open anyway.
+    console.error('mirror: setup failed', err);
+  }
   resizeObs.observe(root);
   root.focus({ preventScroll: true });
   if (reduced) {
@@ -660,136 +649,48 @@ function runMirror(cfg: MirrorConfig): void {
   }
 }
 
-// ---- Theme backdrop ----
-
-/** Split on commas that are not inside parentheses. */
-function splitTopLevel(s: string): string[] {
-  const out: string[] = [];
-  let depth = 0;
-  let start = 0;
-  for (let i = 0; i < s.length; i++) {
-    if (s[i] === '(') depth++;
-    else if (s[i] === ')') depth--;
-    else if (s[i] === ',' && depth === 0) {
-      out.push(s.slice(start, i));
-      start = i + 1;
-    }
-  }
-  out.push(s.slice(start));
-  return out.map((x) => x.trim()).filter(Boolean);
-}
-
-/** CSS fades `transparent` stops in premultiplied color; canvas would fade through black. */
-function zeroAlpha(color: string): string {
-  const m = color.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/);
-  if (m) return `rgba(${m[1]},${m[2]},${m[3]},0)`;
-  const rgb = parseHex(color);
-  return rgb ? rgba(rgb, 0) : 'rgba(0,0,0,0)';
-}
-
-function addStops(g: CanvasGradient, stops: string[]): void {
-  const parsed = stops.map((st) => {
-    const m = st.match(/^(.*?)\s+([\d.]+)%$/);
-    return { color: (m ? m[1] : st).trim(), at: m ? parseFloat(m[2]) / 100 : NaN };
-  });
-  parsed.forEach((stop, i) => {
-    if (Number.isNaN(stop.at)) stop.at = parsed.length > 1 ? i / (parsed.length - 1) : 0;
-    if (stop.color === 'transparent') stop.color = zeroAlpha(parsed[i - 1]?.color ?? parsed[i + 1]?.color ?? '#000');
-    g.addColorStop(clamp01(stop.at), stop.color);
-  });
-}
-
-/** One background layer: `linear-gradient(<deg>, ...)` or `radial-gradient(ellipse W% H% at X% Y%, ...)`. */
-function paintGradient(ctx: CanvasRenderingContext2D, layer: string, w: number, h: number): void {
-  const m = layer.match(/^(linear|radial)-gradient\((.*)\)$/s);
-  if (!m) return;
-  const parts = splitTopLevel(m[2]);
-  if (m[1] === 'linear') {
-    const deg = /^-?[\d.]+deg$/.test(parts[0]) ? parseFloat(parts.shift()!) : 180;
-    const a = (deg * Math.PI) / 180;
-    const dx = Math.sin(a);
-    const dy = -Math.cos(a);
-    const half = (Math.abs(w * dx) + Math.abs(h * dy)) / 2;
-    const g = ctx.createLinearGradient(w / 2 - dx * half, h / 2 - dy * half, w / 2 + dx * half, h / 2 + dy * half);
-    addStops(g, parts);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-    return;
-  }
-  const shape = parts[0]?.match(/^ellipse\s+([\d.]+)%\s+([\d.]+)%\s+at\s+([\d.]+)%\s+([\d.]+)%$/);
-  if (!shape) return;
-  parts.shift();
-  const [rx, ry, cx, cy] = [(w * +shape[1]) / 100, (h * +shape[2]) / 100, (w * +shape[3]) / 100, (h * +shape[4]) / 100];
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-  addStops(g, parts);
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(rx, ry);
-  ctx.fillStyle = g;
-  ctx.fillRect(-cx / rx, -cy / ry, w / rx, h / ry);
-  ctx.restore();
-}
+// ---- Page background ----
 
 /**
- * The theme's fixed sky (body::before) at viewport size: background color, the
- * --color-bg-gradient layers and the screen-blended cloud texture.
+ * The page's background at viewport size, for pictures of the page: the body's own background
+ * (Paper's ruled lines, scrolled into place) under the theme's fixed sky layers, painted from
+ * the CSS.
  */
 class Backdrop {
   readonly canvas = document.createElement('canvas');
-  /** Called after a repaint that happened on its own (the cloud texture finished decoding) */
+  /** Called whenever a (re)paint finishes; images may still be decoding when resize returns */
   onChange?: () => void;
-  private clouds: HTMLImageElement | null = null;
-  private scale = 1;
-
-  constructor() {
-    const bg = getComputedStyle(document.body, '::before').backgroundImage;
-    const url = bg.match(/url\(["']?([^"')]+)["']?\)/)?.[1];
-    if (!url) return;
-    const img = new Image();
-    img.src = url;
-    img
-      .decode()
-      .then(() => {
-        this.clouds = img;
-        this.paint();
-        this.onChange?.();
-      })
-      .catch(() => {});
-  }
+  private generation = 0;
 
   resize(w: number, h: number, scale: number): void {
-    this.scale = scale;
     this.canvas.width = Math.max(1, Math.floor(w * scale));
     this.canvas.height = Math.max(1, Math.floor(h * scale));
-    this.paint();
+    void this.paint(w, h, scale);
   }
 
-  private paint(): void {
-    const ctx = this.canvas.getContext('2d');
+  private async paint(w: number, h: number, scale: number): Promise<void> {
+    const gen = ++this.generation;
+    const off = document.createElement('canvas');
+    off.width = this.canvas.width;
+    off.height = this.canvas.height;
+    const ctx = off.getContext('2d');
     if (!ctx) return;
-    const s = this.scale;
-    const w = this.canvas.width / s;
-    const h = this.canvas.height / s;
-    ctx.setTransform(s, 0, 0, s, 0, 0);
-    const css = getComputedStyle(document.documentElement);
-    ctx.fillStyle = css.getPropertyValue('--color-bg').trim() || GLASS;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim() || GLASS;
     ctx.fillRect(0, 0, w, h);
-    // CSS lists the top layer first
-    for (const layer of splitTopLevel(css.getPropertyValue('--color-bg-gradient')).reverse()) {
-      paintGradient(ctx, layer, w, h);
+    const scrollY = getComputedStyle(document.body).backgroundAttachment === 'fixed' ? 0 : window.scrollY;
+    await paintElementBackground(ctx, document.body, '', w, h, scale, scrollY);
+    for (const pseudo of ['::before', '::after'] as const) {
+      await paintElementBackground(ctx, document.body, pseudo, w, h, scale);
     }
-    const img = this.clouds;
-    if (img) {
-      const k = Math.max(w / img.naturalWidth, h / img.naturalHeight); // background-size: cover
-      const iw = img.naturalWidth * k;
-      const ih = img.naturalHeight * k;
-      ctx.globalCompositeOperation = 'screen';
-      ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
-      ctx.globalCompositeOperation = 'source-over';
-    }
+    if (gen !== this.generation) return;
+    const target = this.canvas.getContext('2d');
+    if (!target) return;
+    target.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    target.drawImage(off, 0, 0);
+    this.onChange?.();
   }
 }
-
 
 // ---- Page mirror (project card) ----
 
