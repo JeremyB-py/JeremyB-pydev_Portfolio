@@ -19,12 +19,15 @@
  * - rect: reflections come straight from the static page snapshot, each drawn only as the band
  *   the next one leaves visible (four strips), so every pixel is painted about once, unclipped.
  * - ellipse: sky + tint are pre-masked once; each frame adds the live map with source-atop and
- *   every reflection is one scaled drawImage plus a darkening fill.
+ *   every reflection is one scaled drawImage plus a darkening fill. Once open, the mirror draws
+ *   only when the map has drawn a new frame.
+ * - Each reflection draws from a halved copy of the picture near its own size (MipChain): cheaper,
+ *   and thin lines don't shimmer as the scale drifts.
  * - Neon strand paths are built once per frame at the rim and re-stroked per reflection with a
  *   scale transform; deep reflections get only the core pass.
  * - Reflections hidden behind the info panel are skipped, the render scale is capped and steps
- *   down if frames run slow, and `data-mirror` on <html> idles (page) or halves (orbit) the
- *   site's own animations underneath.
+ *   down if frames run slow, and `data-mirror` on <html> idles the site's animations under the
+ *   page mirror and renders the map at 1x under the orbit mirror.
  */
 
 import { isTransparent, paintElementBackground, parseHex, rgba, type RGB } from './cssPaint';
@@ -67,6 +70,13 @@ const MAX_PICTURE_SCALE = 1.25;
  */
 const NEON_FULL_DEPTH = 1.5;
 const NEON_BODY_DEPTH = 3;
+/**
+ * Small rims calm down: below this scale (device px per CSS px at that depth) a reflected rim is
+ * one steady line instead of waving strands, whose sub-pixel lines and wiggles flicker there.
+ * Between the two values they crossfade.
+ */
+const NEON_CALM_SCALE = 0.4;
+const NEON_WAVY_SCALE = 0.75;
 
 interface Pt {
   x: number;
@@ -108,7 +118,12 @@ interface MirrorConfig {
    * This frame's picture and the region it covers (overlay coords); reflections are that box
    * scaled about the eye. An ellipse picture must be transparent outside the rim scaled by 1 / c.
    */
-  picture(eye: Pt, rim: Box, w: number, h: number): { source: HTMLCanvasElement; box: Box };
+  picture(eye: Pt, rim: Box, w: number, h: number): { source: HTMLCanvasElement; box: Box; version: number };
+  /**
+   * Frame counter of a live picture source. Once open, the mirror only redraws when it changes,
+   * so content and drift move together (no back-and-forth) and no work is spent on repeats.
+   */
+  frame?(): number;
   /** The overlay was resized */
   resize?(w: number, h: number): void;
   dispose?(): void;
@@ -224,6 +239,8 @@ const STRANDS = [
 
 interface NeonStyle {
   colors: RGB[];
+  /** The strands' colors blended: the single line a small rim calms down to */
+  calm: RGB;
   /** Light themes (Paper) draw ink strokes; dark themes add glowing light */
   light: boolean;
 }
@@ -237,8 +254,11 @@ function neonStyle(): NeonStyle {
     .filter((c): c is RGB => c !== null);
   const bg = parseHex(css.getPropertyValue('--color-bg')) ?? GLASS_RGB;
   const accent = parseHex(css.getPropertyValue('--color-accent')) ?? { r: 56, g: 189, b: 248 };
+  const strands = colors.length > 0 ? colors : [accent];
+  const avg = (k: keyof RGB) => strands.reduce((sum, c) => sum + c[k], 0) / strands.length;
   return {
-    colors: colors.length > 0 ? colors : [accent],
+    colors: strands,
+    calm: { r: avg('r'), g: avg('g'), b: avg('b') },
     light: (0.2126 * bg.r + 0.7152 * bg.g + 0.0722 * bg.b) / 255 > 0.5,
   };
 }
@@ -291,6 +311,48 @@ function strokeNeon(ctx: CanvasRenderingContext2D, paths: Path2D[], style: NeonS
     });
   }
   ctx.restore();
+}
+
+// ---- Mipmaps ----
+
+/**
+ * Halved copies of a picture (each a 2x2 box filter of the one before). A reflection draws from the
+ * smallest copy still at least its own size, so it is never shrunk more than 2x at once: plain
+ * bilinear filtering beyond that skips pixels, and thin high-contrast lines (Paper's ink, each
+ * reflection's edge) shimmer as the tunnel drifts. Smaller sources are also cheaper to draw.
+ */
+class MipChain {
+  private levels: HTMLCanvasElement[] = [];
+  private pool: HTMLCanvasElement[] = [];
+
+  build(src: HTMLCanvasElement): void {
+    this.levels = [src];
+    let prev = src;
+    for (let i = 0; prev.width >= 128 && prev.height >= 128 && i < 4; i++) {
+      const next = (this.pool[i] ??= document.createElement('canvas'));
+      const w = Math.floor(prev.width / 2);
+      const h = Math.floor(prev.height / 2);
+      if (next.width !== w || next.height !== h) {
+        next.width = w;
+        next.height = h;
+      }
+      const ctx = next.getContext('2d');
+      if (!ctx) break;
+      // Bilinear at exactly half size averages each 2x2 block: a box filter, no 'high' needed.
+      ctx.globalCompositeOperation = 'copy';
+      ctx.drawImage(prev, 0, 0, w, h);
+      this.levels.push(next);
+      prev = next;
+    }
+  }
+
+  /** The smallest copy at least `deviceWidth` px wide (or the full picture). */
+  pick(deviceWidth: number): HTMLCanvasElement {
+    for (let i = this.levels.length - 1; i > 0; i--) {
+      if (this.levels[i].width >= deviceWidth) return this.levels[i];
+    }
+    return this.levels[0];
+  }
 }
 
 // ---- Overlay: canvas, info panel, focus, open/close choreography ----
@@ -389,13 +451,9 @@ function runMirror(cfg: MirrorConfig): void {
     return clamp01((now - t0) / 1000 / OPEN_SEC);
   }
 
-  /** Snap to the device pixel grid so neighbouring strips and reflections share exact edges. */
-  const snap = (v: number) => Math.round(v * quality) / quality;
-  const snapBox = (bx: Box): Box => {
-    const x = snap(bx.x);
-    const y = snap(bx.y);
-    return { x, y, w: snap(bx.x + bx.w) - x, h: snap(bx.y + bx.h) - y };
-  };
+  const mips = new MipChain();
+  let mipSource: HTMLCanvasElement | null = null;
+  let mipVersion = -1;
 
   /** Draw part of a reflection: dest (overlay coords) maps back through scale s about the eye. */
   function strip(src: HTMLCanvasElement, box: Box, eye: Pt, s: number, d: Box): void {
@@ -404,6 +462,22 @@ function runMirror(cfg: MirrorConfig): void {
     const sx = (eye.x + (d.x - eye.x) / s - box.x) * k;
     const sy = (eye.y + (d.y - eye.y) / s - box.y) * k;
     c.drawImage(src, sx, sy, (d.w / s) * k, (d.h / s) * k, d.x, d.y, d.w, d.h);
+  }
+
+  /** A small reflected rim: one steady line, one device pixel wide (plus a faint halo when dark). */
+  function calmRim(b: Box, radius: number, alpha: number): void {
+    c.save();
+    if (!neon.light) c.globalCompositeOperation = 'lighter';
+    tracePath(c, cfg.shape, b, radius);
+    if (!neon.light) {
+      c.lineWidth = 3 / quality;
+      c.strokeStyle = rgba(neon.calm, 0.18 * alpha);
+      c.stroke();
+    }
+    c.lineWidth = 1 / quality;
+    c.strokeStyle = rgba(neon.light ? neon.calm : mixRgb(neon.calm, { r: 255, g: 255, b: 255 }, 0.2), 0.9 * alpha);
+    c.stroke();
+    c.restore();
   }
 
   function draw(now: number): void {
@@ -427,7 +501,12 @@ function runMirror(cfg: MirrorConfig): void {
     c.fillRect(0, 0, w, h);
     if (e <= 0.001) return;
 
-    const { source, box } = cfg.picture(eye, rim, w, h);
+    const { source, box, version } = cfg.picture(eye, rim, w, h);
+    if (source !== mipSource || version !== mipVersion) {
+      mips.build(source);
+      mipSource = source;
+      mipVersion = version;
+    }
     /* Crossfade from the trigger into the mirror so it never flashes black */
     const reveal = smoothstep(0, 0.35, p);
     const skipBehind = panelBox && arrivedAt && now - arrivedAt > PANEL_SETTLE_MS ? panelBox : null;
@@ -450,7 +529,7 @@ function runMirror(cfg: MirrorConfig): void {
     const levelAt = (i: number) => {
       const depth = i - phi;
       const s = k ** depth;
-      return { depth, s, light: b ** depth, dest: snapBox(scaleBox(box, eye, s)) };
+      return { depth, s, light: b ** depth, dest: scaleBox(box, eye, s) };
     };
     const hidden = (l: ReturnType<typeof levelAt>) => !!skipBehind && inside(l.dest, skipBehind);
     for (let i = 1, l = levelAt(1); i <= MAX_REFLECTIONS; i++) {
@@ -463,18 +542,30 @@ function runMirror(cfg: MirrorConfig): void {
         const nextDrawn = next.light >= MIN_LIGHT && next.dest.w >= 3;
         const hole = o && (nextDrawn || hidden(next)) ? intersect(next.dest, o) : null;
         if (o) {
-          c.globalAlpha = l.light * reveal;
-          if (!hole) strip(source, box, eye, l.s, o);
+          // The band at full strength (unsnapped, so edges glide as the tunnel drifts; the side
+          // strips overlap the top / bottom ones by a pixel so shared edges leave no seam), then
+          // darkened with one fill.
+          const src = mips.pick(l.dest.w * quality);
+          c.globalAlpha = reveal;
+          if (!hole) strip(src, box, eye, l.s, o);
           else {
-            strip(source, box, eye, l.s, { x: o.x, y: o.y, w: o.w, h: hole.y - o.y });
-            strip(source, box, eye, l.s, { x: o.x, y: hole.y + hole.h, w: o.w, h: o.y + o.h - hole.y - hole.h });
-            strip(source, box, eye, l.s, { x: o.x, y: hole.y, w: hole.x - o.x, h: hole.h });
-            strip(source, box, eye, l.s, { x: hole.x + hole.w, y: hole.y, w: o.x + o.w - hole.x - hole.w, h: hole.h });
+            strip(src, box, eye, l.s, { x: o.x, y: o.y, w: o.w, h: hole.y - o.y });
+            strip(src, box, eye, l.s, { x: o.x, y: hole.y + hole.h, w: o.w, h: o.y + o.h - hole.y - hole.h });
+            const sy = Math.max(o.y, hole.y - 1);
+            const sh = Math.min(o.y + o.h, hole.y + hole.h + 1) - sy;
+            strip(src, box, eye, l.s, { x: o.x, y: sy, w: hole.x - o.x, h: sh });
+            strip(src, box, eye, l.s, { x: hole.x + hole.w, y: sy, w: o.x + o.w - hole.x - hole.w, h: sh });
           }
+          c.globalAlpha = reveal * (1 - l.light);
+          c.fillStyle = GLASS;
+          c.beginPath();
+          c.rect(o.x, o.y, o.w, o.h);
+          if (hole) c.rect(hole.x, hole.y, hole.w, hole.h);
+          c.fill('evenodd');
         }
       } else {
         c.globalAlpha = reveal;
-        c.drawImage(source, l.dest.x, l.dest.y, l.dest.w, l.dest.h);
+        c.drawImage(mips.pick(l.dest.w * quality), l.dest.x, l.dest.y, l.dest.w, l.dest.h);
         c.globalAlpha = reveal * (1 - l.light);
         c.fillStyle = GLASS;
         tracePath(c, 'ellipse', scaleBox(rim, eye, l.s / k), 0);
@@ -491,12 +582,17 @@ function runMirror(cfg: MirrorConfig): void {
     for (const l of levels) {
       const alpha = l.light * reveal * smoothstep(0, 0.3, l.depth);
       if (alpha < 0.01) continue;
-      c.save();
-      c.translate(eye.x, eye.y);
-      c.scale(l.s, l.s);
-      c.translate(-eye.x, -eye.y);
-      strokeNeon(c, rimNeon, neon, alpha, (l.depth < NEON_FULL_DEPTH ? 0 : l.depth < NEON_BODY_DEPTH ? 1 : 2) + neonTrim);
-      c.restore();
+      const wavy = smoothstep(NEON_CALM_SCALE, NEON_WAVY_SCALE, l.s * quality);
+      if (wavy > 0.01) {
+        c.save();
+        c.translate(eye.x, eye.y);
+        c.scale(l.s, l.s);
+        c.translate(-eye.x, -eye.y);
+        const skip = (l.depth < NEON_FULL_DEPTH ? 0 : l.depth < NEON_BODY_DEPTH ? 1 : 2) + neonTrim;
+        strokeNeon(c, rimNeon, neon, alpha * wavy, skip);
+        c.restore();
+      }
+      if (wavy < 0.99) calmRim(scaleBox(rim, eye, l.s), cfg.radius * l.s, alpha * (1 - wavy));
     }
     if (opening) c.restore();
     c.globalAlpha = 1;
@@ -549,9 +645,24 @@ function runMirror(cfg: MirrorConfig): void {
     }
   }
 
+  /** Source frame last drawn, and when (see MirrorConfig.frame) */
+  let drawnFrame = -1;
+  let drawnAt = 0;
+
   function tick(now: number): void {
     rafId = 0;
     adaptQuality(now);
+    const frame = cfg.frame?.() ?? -1;
+    const settled = progress(now) >= 1 && !closingAt;
+    // A live source that hasn't changed: nothing new to show. The floor only covers a source that
+    // stopped; anything shorter would redraw between the source's frames on slow devices and
+    // bring back the back-and-forth this avoids.
+    if (cfg.frame && settled && frame === drawnFrame && now - drawnAt < 250) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+    drawnFrame = frame;
+    drawnAt = now;
     draw(now);
     if (closingAt && progress(now) <= 0) {
       teardown();
@@ -710,6 +821,8 @@ class PageSnapshot {
   /** Sticky / fixed subtrees (the site header): boxes and text above the scrolling page */
   private top = document.createElement('canvas');
   readonly picture = document.createElement('canvas');
+  /** Bumped whenever the picture is recomposed */
+  version = 0;
   private scale = 1;
 
   constructor(private constellation: HTMLCanvasElement | null) {
@@ -893,6 +1006,7 @@ class PageSnapshot {
   private compose(): void {
     const ctx = this.ctxOf(this.picture);
     if (!ctx) return;
+    this.version++;
     const w = this.picture.width / this.scale;
     const h = this.picture.height / this.scale;
     ctx.drawImage(this.sky.canvas, 0, 0, w, h);
@@ -937,7 +1051,7 @@ export function openPageMirror(card: HTMLElement, trigger: HTMLElement): void {
     originRadius: 10,
     eye: (w, h) => ({ x: w / 2, y: h / 2 }),
     rim: (eye, w, h) => scaleBox({ x: 0, y: 0, w, h }, eye, PAGE_RIM),
-    picture: (eye, rim) => ({ source: snapshot.picture, box: scaleBox(rim, eye, 1 / PAGE_SCALE) }),
+    picture: (eye, rim) => ({ source: snapshot.picture, box: scaleBox(rim, eye, 1 / PAGE_SCALE), version: snapshot.version }),
     resize: (w, h) => snapshot.capture(w, h),
   });
 }
@@ -975,6 +1089,7 @@ export function openOrbitMirror(canvas: HTMLCanvasElement, src: OrbitMirrorSourc
   const picture = document.createElement('canvas');
   let backdropKey = '';
   let pictureKey = '';
+  let pictureVersion = 0;
   sky.onChange = () => (backdropKey = '');
 
   /** Picture coords -> the map fitted to cover the picture box, scaled about the eye. */
@@ -1012,6 +1127,7 @@ export function openOrbitMirror(canvas: HTMLCanvasElement, src: OrbitMirrorSourc
     shape: 'ellipse',
     host,
     trigger: canvas,
+    frame: () => src.frame(),
     c: ORBIT_SCALE,
     b: 0.78,
     dim: 0.35,
@@ -1038,11 +1154,12 @@ export function openOrbitMirror(canvas: HTMLCanvasElement, src: OrbitMirrorSourc
         backdropKey = key;
         paintBackdrop(box, rim, eye, map, s, w, h);
       }
-      // The map redraws at half rate under the mirror: skip frames where nothing changed.
+      // Skip recomposing when the map hasn't drawn a new frame since the last one.
       const frameKey = `${key}:${src.frame()}`;
       const ctx = frameKey !== pictureKey ? picture.getContext('2d') : null;
       pictureKey = frameKey;
       if (ctx) {
+        pictureVersion++;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalCompositeOperation = 'copy';
         ctx.drawImage(backdrop, 0, 0);
@@ -1052,7 +1169,7 @@ export function openOrbitMirror(canvas: HTMLCanvasElement, src: OrbitMirrorSourc
         ctx.drawImage(canvas, 0, 0, w, h);
         ctx.globalCompositeOperation = 'source-over';
       }
-      return { source: picture, box };
+      return { source: picture, box, version: pictureVersion };
     },
     resize() {
       sky.resize(document.documentElement.clientWidth, window.innerHeight, 1);

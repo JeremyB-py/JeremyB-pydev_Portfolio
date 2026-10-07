@@ -558,9 +558,12 @@ function pencilLoop(
   y: number,
   r: number,
   seed: number,
-  pass: number
+  pass: number,
+  shapeR = r
 ): void {
-  const segs = Math.max(12, Math.round(r * 1.4));
+  /* Segment count (and so where the pencil lifts) comes from the stable radius, so a breathing
+     radius scales the stroke instead of re-cutting it every few frames. */
+  const segs = Math.max(12, Math.round(shapeR * 1.4));
   const ps = seed * 7 + pass * 101;
   const start = hash01(ps, 0) * Math.PI * 2;
   const sweep = Math.PI * 2 * (pass === 0 ? 1.06 : 0.9);
@@ -597,7 +600,9 @@ function pencilCircle(
   color: string,
   width: number,
   seed: number,
-  passes = 2
+  passes = 2,
+  /** Radius the stroke's shape is built for; `r` (e.g. breathing) only scales it */
+  shapeR = r
 ): void {
   const base = c.globalAlpha;
   c.strokeStyle = color;
@@ -606,7 +611,7 @@ function pencilCircle(
     c.globalAlpha = base * (pass === 0 ? 1 : 0.5);
     c.lineWidth = width * (pass === 0 ? 1 : 0.65);
     c.beginPath();
-    pencilLoop(c, x, y, r, seed, pass);
+    pencilLoop(c, x, y, r, seed, pass, shapeR);
     c.stroke();
   }
   c.globalAlpha = base;
@@ -620,7 +625,9 @@ function pencilFill(
   y: number,
   r: number,
   color: string,
-  seed: number
+  seed: number,
+  /** Radius the hatching is laid out for; `r` (e.g. breathing) only scales it */
+  shapeR = r
 ): void {
   c.save();
   c.beginPath();
@@ -632,10 +639,12 @@ function pencilFill(
   const ang = -0.85 + (hash01(seed, 0) - 0.5) * 0.3;
   const dx = Math.cos(ang);
   const dy = Math.sin(ang);
-  const step = Math.max(2, r / 4.5);
+  const k0 = r / shapeR;
+  const step = Math.max(2, shapeR / 4.5) * k0;
+  const lines = Math.floor((2 * shapeR) / Math.max(2, shapeR / 4.5));
   c.beginPath();
-  let k = 0;
-  for (let d = -r; d <= r; d += step, k++) {
+  for (let k = 0; k <= lines; k++) {
+    const d = -r + k * step;
     if (hash01(seed + 7, k) < 0.15) continue;
     const off = d + (hash01(seed + 13, k) - 0.5) * step * 0.5;
     const cx0 = x - dy * off;
@@ -1340,7 +1349,7 @@ export function initConstellation(
           ? (0.065 + ring * 0.015) * auraMul
           : (0.07 + 0.06 * Math.sin(animT * 0.88 + ring * 0.9)) * auraMul;
         if (isPaper) {
-          pencilCircle(c, hub.x, hub.y, baseR, `rgba(${ar},${ag},${ab},${alpha * 2.2})`, 1.2, 900 + ring, 1);
+          pencilCircle(c, hub.x, hub.y, baseR, `rgba(${ar},${ag},${ab},${alpha * 2.2})`, 1.2, 900 + ring, 1, 30 + ring * 9);
           continue;
         }
         c.strokeStyle = `rgba(${ar},${ag},${ab},${alpha})`;
@@ -1385,9 +1394,9 @@ export function initConstellation(
       c.fillText('[JB.py]', hub.x, hub.y);
     } else if (isPaper) {
       c.globalAlpha = 1;
-      pencilFill(c, hub.x, hub.y, hubR, withAlpha(accent, 0.4), 700);
-      pencilCircle(c, hub.x, hub.y, hubR, withAlpha(muted, 0.85), 2.2, 701);
-      pencilCircle(c, hub.x, hub.y, hubR - 3, withAlpha(accent, 0.75), 1.6, 702);
+      pencilFill(c, hub.x, hub.y, hubR, withAlpha(accent, 0.4), 700, HUB_R);
+      pencilCircle(c, hub.x, hub.y, hubR, withAlpha(muted, 0.85), 2.2, 701, 2, HUB_R);
+      pencilCircle(c, hub.x, hub.y, hubR - 3, withAlpha(accent, 0.75), 1.6, 702, 2, HUB_R - 3);
     } else if (isEmber) {
       /* A big glowing ember, kin to the sparks drifting up the page */
       c.globalAlpha = 1;
@@ -1650,8 +1659,9 @@ export function initConstellation(
         /* Moons: crayon-shaded, pencil-outlined */
         const col = isParentHi ? pCol.fill : pCol.fillDim;
         c.globalAlpha = 1;
-        pencilFill(c, posS.x, posS.y, sr + 0.5, withAlpha(col, isParentHi ? 0.7 : 0.5), 400 + satIdx);
-        pencilCircle(c, posS.x, posS.y, sr + 0.5, withAlpha(col, isParentHi ? 0.95 : 0.8), 1.5, 400 + satIdx);
+        const satShapeR = (isParentHi ? SAT_R_HI : SAT_R_LO) + 0.5;
+        pencilFill(c, posS.x, posS.y, sr + 0.5, withAlpha(col, isParentHi ? 0.7 : 0.5), 400 + satIdx, satShapeR);
+        pencilCircle(c, posS.x, posS.y, sr + 0.5, withAlpha(col, isParentHi ? 0.95 : 0.8), 1.5, 400 + satIdx, 2, satShapeR);
       } else if (isEmber) {
         /* Sparks: hot core inside a soft palette-colored glow */
         const heat = reducedMotion ? 0.7 : flicker(animT, satIdx);
@@ -1715,8 +1725,8 @@ export function initConstellation(
       } else if (isPaper) {
         /* Planets: crayon shading inside a double-pass colored-pencil outline */
         c.globalAlpha = 1;
-        pencilFill(c, pos.x, pos.y, radius, withAlpha(np.fill, isHi ? 0.6 : 0.42), 600 + si);
-        pencilCircle(c, pos.x, pos.y, radius, withAlpha(np.fill, isHi ? 0.95 : 0.85), isHi ? 2.6 : 2.2, 600 + si);
+        pencilFill(c, pos.x, pos.y, radius, withAlpha(np.fill, isHi ? 0.6 : 0.42), 600 + si, baseR);
+        pencilCircle(c, pos.x, pos.y, radius, withAlpha(np.fill, isHi ? 0.95 : 0.85), isHi ? 2.6 : 2.2, 600 + si, 2, baseR);
       } else if (isEmber) {
         const heat = isHi ? 1 : reducedMotion ? 0.6 : flicker(animT * 0.8, si + 10);
         const tierDim = s.tier === 'archive' ? 0.55 : s.tier === 'outer' ? 0.7 : 0.82;
@@ -1792,7 +1802,9 @@ export function initConstellation(
   let inView = true;
   /**
    * `data-mirror` on <html> while the infinity mirror (src/mirror.ts) is open: "page" covers the
-   * whole site, so the map idles; "orbit" reflects this canvas, so it redraws at half rate.
+   * whole site, so the map idles; "orbit" reflects this canvas (at 1x, see renderDpr). The orbit
+   * mirror draws in step with this canvas's frames, so it keeps drawing every frame: halving it
+   * halved what the mirror could show.
    */
   const mirrorMode = () => document.documentElement.getAttribute('data-mirror');
   /** The orbit mirror covers the map and reflects it at <= 1x: render 1x while it is open */
@@ -1800,13 +1812,11 @@ export function initConstellation(
     return mirrorMode() === 'orbit' ? 1 : Math.min(window.devicePixelRatio || 1, 2);
   }
   const frozen = () => mirrorMode() === 'page';
-  let skipFrame = false;
   const shouldRun = () => !reducedMotion && inView && !document.hidden && !frozen();
 
   function tick(t: number): void {
     rafId = 0;
-    skipFrame = mirrorMode() === 'orbit' && !skipFrame;
-    if (!skipFrame) drawFrame(t);
+    drawFrame(t);
     if (shouldRun()) rafId = requestAnimationFrame(tick);
   }
 
@@ -1941,7 +1951,7 @@ export function initConstellation(
 
   function publishDevStats(): void {
     if (!import.meta.env.DEV) return;
-    const rate = frozen() ? 'paused' : mirrorMode() === 'orbit' ? 'half rate' : 'every frame';
+    const rate = frozen() ? 'paused' : 'every frame';
     devStats.set('map', `${dpr}x · ${rate}`);
   }
 
