@@ -5,12 +5,14 @@
 import { getCurrentTheme, initTheme } from './themes';
 import { syncThemeFx } from './themeFx';
 import { initGamePlayers } from './game-player';
+import { initSkyBake } from './skyBake';
 
 function syncThemeEffects(): void {
   syncThemeFx(getCurrentTheme());
 }
 
 initTheme();
+initSkyBake();
 syncThemeEffects();
 
 const themeObs = new MutationObserver(() => syncThemeEffects());

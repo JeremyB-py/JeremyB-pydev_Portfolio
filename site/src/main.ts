@@ -5,6 +5,7 @@ import './styles/mirror.css';
 
 import { getCurrentTheme, initTheme } from './themes';
 import { initScrollReveal } from './scrollReveal';
+import { initSkyBake } from './skyBake';
 import { stopThemeFx, syncThemeFx } from './themeFx';
 import {
   initConstellation,
@@ -215,6 +216,7 @@ async function main(): Promise<void> {
   document.getElementById('year')!.textContent = String(new Date().getFullYear());
 
   initTheme();
+  initSkyBake();
   observeThemeEffects();
   initScrollReveal();
   initNav();

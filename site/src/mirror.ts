@@ -29,6 +29,7 @@
 
 import { isTransparent, paintElementBackground, parseHex, rgba, type RGB } from './cssPaint';
 import { devStats } from './devStats';
+import { bakedSky } from './skyBake';
 
 const REPO_URL = 'https://github.com/JeremyB-py/JeremyB-pydev_Portfolio';
 
@@ -653,8 +654,8 @@ function runMirror(cfg: MirrorConfig): void {
 
 /**
  * The page's background at viewport size, for pictures of the page: the body's own background
- * (Paper's ruled lines, scrolled into place) under the theme's fixed sky layers, painted from
- * the CSS.
+ * (Paper's ruled lines, scrolled into place) under the theme's fixed sky layers, which come from
+ * the baked sky when skyBake.ts has one, else are painted from the CSS.
  */
 class Backdrop {
   readonly canvas = document.createElement('canvas');
@@ -680,8 +681,12 @@ class Backdrop {
     ctx.fillRect(0, 0, w, h);
     const scrollY = getComputedStyle(document.body).backgroundAttachment === 'fixed' ? 0 : window.scrollY;
     await paintElementBackground(ctx, document.body, '', w, h, scale, scrollY);
-    for (const pseudo of ['::before', '::after'] as const) {
-      await paintElementBackground(ctx, document.body, pseudo, w, h, scale);
+    const sky = bakedSky();
+    if (sky) ctx.drawImage(sky, 0, 0, w, h);
+    else {
+      for (const pseudo of ['::before', '::after'] as const) {
+        await paintElementBackground(ctx, document.body, pseudo, w, h, scale);
+      }
     }
     if (gen !== this.generation) return;
     const target = this.canvas.getContext('2d');
