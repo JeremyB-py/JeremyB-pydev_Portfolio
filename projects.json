@@ -67,6 +67,18 @@
     "sortOrder": 5
   },
   {
+    "id": "portfolio",
+    "slug": "portfolio",
+    "sourceMarkdown": "projects/portfolio_site.md",
+    "title": "This Portfolio",
+    "summary": "The site you're on: Vite + TypeScript, a canvas-drawn constellation map, four themes, and possibly a bit of recursion.",
+    "tech": ["TypeScript", "Vite", "Canvas 2D", "HTML", "CSS"],
+    "writeUpUrl": "https://github.com/JeremyB-py/JeremyB-pydev_Portfolio",
+    "private": false,
+    "sortOrder": 45,
+    "mirror": true
+  },
+  {
     "id": "ossg",
     "slug": "ossg",
     "sourceMarkdown": "projects/office_supply_stealth_game.md",
