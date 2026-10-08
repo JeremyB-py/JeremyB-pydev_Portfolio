@@ -36,6 +36,22 @@ body {
     background 0.35s ease;
 }
 
+/* The theme's static sky (body::before / ::after) baked into one canvas by src/skyBake.ts; the
+   live layers it replaces stop painting (they stay readable for the next bake). */
+#sky-bake {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+html[data-sky-baked] body::before,
+html[data-sky-baked] body::after {
+  visibility: hidden;
+}
+
 /* Background effect canvas: Matrix rain / Ember sparks (see src/themeFx.ts) */
 #theme-fx {
   position: fixed;

@@ -1,7 +1,7 @@
 {
   "name": "jeremyb-portfolio-agent-scripts",
   "private": true,
-  "description": "Local CLI deps for agent workflows (Playwright CLI, validators)",
+  "description": "Local CLI deps (Playwright CLI)",
   "type": "module",
   "devDependencies": {
     "@playwright/cli": "latest"

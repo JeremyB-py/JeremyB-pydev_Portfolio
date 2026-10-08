@@ -5,18 +5,22 @@
 import { getCurrentTheme, initTheme } from './themes';
 import { syncThemeFx } from './themeFx';
 import { initGamePlayers } from './game-player';
+import { initSkyBake } from './skyBake';
 
 function syncThemeEffects(): void {
   syncThemeFx(getCurrentTheme());
 }
 
 initTheme();
+initSkyBake();
 syncThemeEffects();
 
 const themeObs = new MutationObserver(() => syncThemeEffects());
 themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 initGamePlayers();
+
+if (import.meta.env.DEV) void import('./devFpsMeter').then((m) => m.startFpsMeter());
 
 const toggle = document.getElementById('nav-toggle');
 const nav = document.getElementById('site-nav');
