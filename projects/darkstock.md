@@ -1,6 +1,6 @@
 # Darkstock : An Idle Game for Android
 
-**Darkstock** is [CinderSpark](https://www.cinderspark.dev/)'s first game: an idle exploration game for Android where scanning real barcodes finds the creatures for your crew. It's my second game, after the [Office Supply Stealth Game](https://jeremyb.dev/projects/ossg/) I made in Unity in 2018.
+**Darkstock** is an idle exploration game for Android that I'm building at [CinderSpark](https://www.cinderspark.dev/), where scanning real barcodes finds the creatures for your crew. I've made games since 2018, starting with the [Office Supply Stealth Game](https://jeremyb.dev/projects/ossg/) in Unity.
 
 **Status:** In development (build stage). Started October 2026; no release date yet.
 

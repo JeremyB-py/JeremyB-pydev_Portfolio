@@ -21,7 +21,7 @@ I build cross-platform systems, websites, apps, and LLM tooling through my studi
 
 I'm a full-stack Python-first engineer and the founder of [CinderSpark](https://www.cinderspark.dev/), a software studio in St. Louis. After ten years in logistics, I bring a practical, process-driven approach to reliability and problem-solving.
 
-Through CinderSpark I'm one of two lead developers on [Trellan](https://jeremyb.dev/projects/trellan/), Adealia's platform for real estate brokerages, which 800+ brokers use every day. I also build [ClipSpan](https://jeremyb.dev/projects/clipspan/), a local-first clipboard history and sync product for Android, Linux, and Windows, now in open testing, and [Darkstock](https://jeremyb.dev/projects/darkstock/), CinderSpark's first game. My other work includes the Wrinkle Witch business platform, Likely Cause, and open-source contributions to the Zap terminal.
+Through CinderSpark I'm one of two lead developers on [Trellan](https://jeremyb.dev/projects/trellan/), Adealia's platform for real estate brokerages, which 800+ brokers use every day. I also build [ClipSpan](https://jeremyb.dev/projects/clipspan/), a local-first clipboard history and sync product for Android, Linux, and Windows, now in open testing, and [Darkstock](https://jeremyb.dev/projects/darkstock/), a barcode-scanning idle game for Android that's in development. My other work includes the Wrinkle Witch business platform, Likely Cause, and open-source contributions to the Zap terminal.
 
 **Location:** St. Louis, MO (open to remote)
 
@@ -53,7 +53,7 @@ One Android app plus Rust/Tauri desktop: clipboard history and sync for Android,
 
 ### Darkstock: An Idle Game for Android
 
-CinderSpark's first game, in development: Godot 4.7, a Kotlin CameraX + ML Kit plugin that scans real barcodes, and bots that play simulated weeks to find bugs and tune pacing.
+An idle game for Android from CinderSpark, in development: Godot 4.7, a Kotlin CameraX + ML Kit plugin that scans real barcodes, and bots that play simulated weeks to find bugs and tune pacing.
 
 - **Tech:** Godot · GDScript · Kotlin · Android · ML Kit
 - **Highlights:** Custom Android barcode-scanner plugin; deterministic idle simulation (offline catch-up matches live play); simulation bots in four player styles checked against a pacing guide; a novelty bot that flags boredom and overload; emulator checks each round

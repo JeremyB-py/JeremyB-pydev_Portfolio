@@ -19,7 +19,7 @@
     "slug": "darkstock",
     "sourceMarkdown": "projects/darkstock.md",
     "title": "Darkstock: An Idle Game for Android",
-    "summary": "CinderSpark's first game, in development: Godot 4.7, a Kotlin CameraX + ML Kit plugin that scans real barcodes, and bots that play simulated weeks to find bugs and tune pacing.",
+    "summary": "An idle game for Android from CinderSpark, in development: Godot 4.7, a Kotlin CameraX + ML Kit plugin that scans real barcodes, and bots that play simulated weeks to find bugs and tune pacing.",
     "tech": ["Godot", "GDScript", "Kotlin", "Android", "ML Kit"],
     "writeUpUrl": "",
     "liveUrl": "https://www.cinderspark.dev/#darkstock",
