@@ -56,17 +56,21 @@ const ARCHIVE_LABEL_HOLD_END = 0.72;
 
 /** Per-slug placement: CCW angle (rad) and orbit ripple for featured projects */
 const FEATURED_LAYOUT: Record<string, { angle: number; ripple: number }> = {
-  'wrinkle-website': { angle: -Math.PI / 2 + 0.15, ripple: 0.84 },
-  /* Left arc between Website (top) and Archives hub (lower-left) */
-  'wrinkle-crm': { angle: 3.78, ripple: 0.86 },
-  'referral-tracker': { angle: -0.28, ripple: 0.86 },
-  'likely-cause': { angle: 0.42, ripple: 0.72 },
-  'clipspan': { angle: 1.22, ripple: 0.9 },
+  /* Top-left of center, clear of the outer ring's first star (top-right) */
+  trellan: { angle: -1.85, ripple: 0.84 },
+  'wrinkle-website': { angle: -0.2, ripple: 0.86 },
+  'likely-cause': { angle: 0.55, ripple: 0.72 },
+  clipspan: { angle: 1.3, ripple: 0.9 },
+  /* Upper-left, clear of the Archives hub (lower-left) */
+  darkstock: { angle: 3.62, ripple: 0.86 },
 };
 
 /** Short canvas labels (avoid long titles on the constellation map) */
 function mapLabel(project: ProjectForMap): string {
   const bySlug: Record<string, string> = {
+    trellan: 'Trellan',
+    darkstock: 'Darkstock',
+    'wrinkle-website': 'Wrinkle Witch',
     'likely-cause': 'Likely Cause',
     clipspan: 'ClipSpan',
     'zap-contributions': 'Zap: Open Source',

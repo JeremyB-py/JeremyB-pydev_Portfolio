@@ -2,7 +2,7 @@
 
 The current portfolio is on **[jeremyb.dev](https://jeremyb.dev)**. This README is a snapshot for GitHub.
 
-I build cross-platform systems, websites, apps, and LLM tooling. I'm currently building [ClipSpan](https://jeremyb.dev/projects/clipspan/), a local-first clipboard product for Android, Linux, and Windows.
+I build cross-platform systems, websites, apps, and LLM tooling through my studio, [CinderSpark](https://www.cinderspark.dev/). I'm currently a lead developer on [Trellan](https://jeremyb.dev/projects/trellan/), used daily by 800+ real estate brokers, and building [ClipSpan](https://jeremyb.dev/projects/clipspan/).
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
@@ -13,15 +13,15 @@ I build cross-platform systems, websites, apps, and LLM tooling. I'm currently b
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![Git](https://img.shields.io/badge/Git-F05032?logo=git&logoColor=white)
 
-**Live site:** [jeremyb.dev](https://jeremyb.dev) · **ClipSpan:** [clipspan.com](https://clipspan.com/)
+**Live site:** [jeremyb.dev](https://jeremyb.dev) · **Studio:** [cinderspark.dev](https://www.cinderspark.dev/) · **ClipSpan:** [clipspan.com](https://clipspan.com/)
 
 ---
 
 ## About
 
-I'm a full-stack Python-first engineer building cross-platform systems, websites, apps, and LLM tooling. After ten years in logistics, I bring a practical, process-driven approach to reliability and problem-solving.
+I'm a full-stack Python-first engineer and the founder of [CinderSpark](https://www.cinderspark.dev/), a software studio in St. Louis. After ten years in logistics, I bring a practical, process-driven approach to reliability and problem-solving.
 
-Most recently, I've been building [ClipSpan](https://jeremyb.dev/projects/clipspan/), a local-first clipboard history and sync product for Android, Linux, and Windows. My other work includes the Wrinkle Witch business platform, Likely Cause, and open-source contributions to the Zap terminal.
+Through CinderSpark I'm one of two lead developers on [Trellan](https://jeremyb.dev/projects/trellan/), Adealia's platform for real estate brokerages, which 800+ brokers use every day. I also build [ClipSpan](https://jeremyb.dev/projects/clipspan/), a local-first clipboard history and sync product for Android, Linux, and Windows, now in open testing, and [Darkstock](https://jeremyb.dev/projects/darkstock/), CinderSpark's first game. My other work includes the Wrinkle Witch business platform, Likely Cause, and open-source contributions to the Zap terminal.
 
 **Location:** St. Louis, MO (open to remote)
 
@@ -31,15 +31,35 @@ Most recently, I've been building [ClipSpan](https://jeremyb.dev/projects/clipsp
 
 Open a project on [jeremyb.dev](https://jeremyb.dev) for the full case study. Markdown sources also live in [`/projects`](./projects).
 
+### Trellan: Brokerage Platform for Adealia
+
+Client work through CinderSpark: a production platform 800+ real estate brokers use daily for licensing and continuing education, onboarding, events, and a document-grounded assistant.
+
+- **Tech:** Python · Flask · PostgreSQL · pgvector · Claude · GitLab CI · Docker
+- **Highlights:** One of two lead developers on a remote team since November 2026, with merge-request review in GitLab; CE and licensing compliance; Colorado as a second state; server responses about twice as fast; semantic versioning and nightly releases with a maintenance banner; a feedback API linked to Linear for AI coding agents
+- Private client repository
+
+[View on jeremyb.dev](https://jeremyb.dev/projects/trellan/)
+
 ### ClipSpan: Universal Clipboard Sync
 
 One Android app plus Rust/Tauri desktop: clipboard history and sync for Android, Linux, and Windows, with first-run setup, signed updates, and optional E2E account.
 
 - **Tech:** Kotlin · Rust · Tauri · Android · SQLite
-- **Highlights:** One APK (companion + ClipSpan Keyboard); first-run wizards; signed desktop auto-updates; docked history picker; multimedia sync; offline-resilient history; optional E2E account + relay (v0.16.0)
+- **Highlights:** One APK (companion + ClipSpan Keyboard); first-run wizards; signed desktop auto-updates; docked history picker; multimedia sync; offline-resilient history; optional E2E account + relay (v0.25.0, open testing)
 - Private repository · Product site: [clipspan.com](https://clipspan.com/)
 
 [View on jeremyb.dev](https://jeremyb.dev/projects/clipspan/)
+
+### Darkstock: An Idle Game for Android
+
+CinderSpark's first game, in development: Godot 4.7, a Kotlin CameraX + ML Kit plugin that scans real barcodes, and bots that play simulated weeks to find bugs and tune pacing.
+
+- **Tech:** Godot · GDScript · Kotlin · Android · ML Kit
+- **Highlights:** Custom Android barcode-scanner plugin; deterministic idle simulation (offline catch-up matches live play); simulation bots in four player styles checked against a pacing guide; a novelty bot that flags boredom and overload; emulator checks each round
+- Private repository · More at [cinderspark.dev](https://www.cinderspark.dev/#darkstock)
+
+[View on jeremyb.dev](https://jeremyb.dev/projects/darkstock/)
 
 ### Wrinkle Witch Website & Multi-App Platform
 
@@ -50,24 +70,6 @@ Static site, FastAPI backend, Streamlit admin, scheduled jobs; Square Bookings, 
 - Private repository
 
 [View on jeremyb.dev](https://jeremyb.dev/projects/wrinkle-website/)
-
-### Wrinkle Witch CRM
-
-Streamlit CRM: product database and data pipelines; internal app on the Wrinkle Witch platform.
-
-- **Tech:** Python · Streamlit · Pandas · SQLite
-- Private repository
-
-[View on jeremyb.dev](https://jeremyb.dev/projects/wrinkle-crm/)
-
-### Referral Tracker Module
-
-Referral tracking, PDF cards, session-state control, CSV sync; internal admin app on the Wrinkle Witch platform.
-
-- **Tech:** Python · Streamlit · Pillow · FPDF
-- Private repository
-
-[View on jeremyb.dev](https://jeremyb.dev/projects/referral-tracker/)
 
 ### Likely Cause: Dependency Health Dashboard
 
@@ -102,12 +104,14 @@ Merged PRs to [zerx-lab/zap](https://github.com/zerx-lab/zap): BYOP agent tool e
 
 ## Archive
 
-Earlier experiments. Case studies are on the site.
+Earlier experiments and smaller modules. Case studies are on the site.
 
 - [Continuous Learning AI Prototype](https://jeremyb.dev/projects/claip/): Python experiment with JSON knowledge bases, checkpoints, and rollback
 - [Toy Blockchain](https://jeremyb.dev/projects/blockchain/): Proof-of-work, transaction pool, and node sync in Python
 - [Agricultural Forecasting Dashboard](https://jeremyb.dev/projects/agricultural/): Crop yield forecasting with regression, ARIMA, EDA, and Matplotlib
 - [Power BI Non-Profit Dashboard](https://jeremyb.dev/projects/powerbi/): Multi-page dashboard for donor, event, and volunteer metrics
+- [Wrinkle Witch CRM](https://jeremyb.dev/projects/wrinkle-crm/): Streamlit CRM with a product database and data pipelines, an internal app on the Wrinkle Witch platform
+- [Referral Tracker Module](https://jeremyb.dev/projects/referral-tracker/): Referral tracking, PDF cards, and CSV sync for the Wrinkle Witch platform
 
 ---
 
@@ -130,6 +134,7 @@ Python · FastAPI · Streamlit · React Native · Expo · HTML / CSS / JavaScrip
 Reach out for opportunities, collaborations, or questions about my work.
 
 - **Email:** [contact@jeremyb.dev](mailto:contact@jeremyb.dev)
+- **Studio:** [cinderspark.dev](https://www.cinderspark.dev/)
 - **LinkedIn:** [linkedin.com/in/jeremyb-pydev](https://www.linkedin.com/in/jeremyb-pydev/)
 - **GitHub:** [github.com/JeremyB-py](https://github.com/JeremyB-py)
 - **Resume:** [View resume (PDF)](https://jeremyb.dev/docs/JeremyB_Resume.pdf)
