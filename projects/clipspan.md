@@ -4,9 +4,9 @@
 
 **ClipSpan** is a cross-platform clipboard history and sync system. Copy or select content on Android and paste it on a Linux or Windows desktop, and the other way around, with searchable history across devices. No root access or unsafe permission workarounds.
 
-**Status:** v0.16.0. One Android APK (companion + ClipSpan Keyboard) and a Rust/Tauri desktop client for Linux and Windows, with first-run setup and signed auto-updates. Also includes a docked history picker, multimedia sync, offline-resilient history, encrypted vault backup/restore, Hidden / Recently removed with durable purge, and optional end-to-end encrypted account + relay. Approaching private/public testing. macOS planned.
+**Status:** v0.25.0, in open testing on Android (through Google Play's testing program), Linux, and Windows. One Android app (companion + ClipSpan Keyboard) and a Rust/Tauri desktop client for Linux and Windows, with first-run setup, code-signed Windows installers (Azure), and signed auto-updates. Also includes a docked history picker, multimedia sync, Wi-Fi sync encrypted with TLS and checked against the pairing QR code, offline-resilient history, encrypted vault backup/restore, Hidden / Recently removed with durable purge, and optional end-to-end encrypted account + relay. macOS planned.
 
-> **Product site & testing:** [clipspan.com](https://clipspan.com/). Current product state and signup for private/public testing when builds open.
+> **Product site & testing:** [clipspan.com](https://clipspan.com/). Testing is open: sign up there for a tester code.
 
 ---
 
@@ -131,7 +131,7 @@ Each layer is decoupled so the Android keyboard, companion app, Linux/Windows de
 
 ## Repository
 
-The application codebase is private. Public marketing site: [clipspan.com](https://clipspan.com/) (signup for private/public testing).
+The application codebase is private. Public marketing site: [clipspan.com](https://clipspan.com/) (sign up for a tester code).
 
 Portfolio case study: [jeremyb.dev/projects/clipspan/](https://jeremyb.dev/projects/clipspan/)
 
@@ -152,8 +152,7 @@ Portfolio case study: [jeremyb.dev/projects/clipspan/](https://jeremyb.dev/proje
 
 ## Next Steps
 
-- Private, then public testing via the [clipspan.com](https://clipspan.com/) signup
-- Store packaging (Windows Authenticode, Play listing / Android release signing)
+- Move from Google Play testing to a public Play Store listing
 - macOS client
 
 ---

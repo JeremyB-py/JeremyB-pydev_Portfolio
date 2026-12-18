@@ -1,5 +1,35 @@
 [
   {
+    "id": "trellan",
+    "slug": "trellan",
+    "sourceMarkdown": "projects/trellan.md",
+    "title": "Trellan: Brokerage Platform for Adealia",
+    "summary": "Client work through CinderSpark: a production platform 800+ real estate brokers use daily for licensing, onboarding, events, and a document-grounded assistant.",
+    "tech": ["Python", "Flask", "PostgreSQL", "pgvector", "Claude", "GitLab CI", "Docker"],
+    "writeUpUrl": "",
+    "liveUrl": "https://www.cinderspark.dev/",
+    "liveUrlLabel": "CinderSpark studio site",
+    "private": true,
+    "orbitTier": "featured",
+    "orbitGroup": null,
+    "sortOrder": 1
+  },
+  {
+    "id": "darkstock",
+    "slug": "darkstock",
+    "sourceMarkdown": "projects/darkstock.md",
+    "title": "Darkstock: An Idle Game for Android",
+    "summary": "CinderSpark's first game, in development: Godot 4.7, a Kotlin CameraX + ML Kit plugin that scans real barcodes, and bots that play simulated weeks to find bugs and tune pacing.",
+    "tech": ["Godot", "GDScript", "Kotlin", "Android", "ML Kit"],
+    "writeUpUrl": "",
+    "liveUrl": "https://www.cinderspark.dev/#darkstock",
+    "liveUrlLabel": "Darkstock on cinderspark.dev",
+    "private": true,
+    "orbitTier": "featured",
+    "orbitGroup": null,
+    "sortOrder": 7
+  },
+  {
     "id": "wrinkle-website",
     "slug": "wrinkle-website",
     "sourceMarkdown": "projects/wrinkle_witch_website.md",
@@ -21,9 +51,9 @@
     "tech": ["Python", "Streamlit", "Pandas", "SQLite"],
     "writeUpUrl": "",
     "private": true,
-    "orbitTier": "featured",
-    "orbitGroup": null,
-    "sortOrder": 20
+    "orbitTier": "archive",
+    "orbitGroup": "archive-lab",
+    "sortOrder": 125
   },
   {
     "id": "referral-tracker",
@@ -34,9 +64,9 @@
     "tech": ["Python", "Streamlit", "Pillow", "FPDF"],
     "writeUpUrl": "",
     "private": true,
-    "orbitTier": "featured",
-    "orbitGroup": null,
-    "sortOrder": 30
+    "orbitTier": "archive",
+    "orbitGroup": "archive-lab",
+    "sortOrder": 130
   },
   {
     "id": "likely-cause",
