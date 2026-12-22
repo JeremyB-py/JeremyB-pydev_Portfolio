@@ -574,14 +574,16 @@ article[data-open] {
   height: var(--scene);
   position: relative;
   background:
-    radial-gradient(#ccdcd926 0.85px, transparent 1px) center/15px 15px,
-    linear-gradient(175deg, #23303255, #1a232766);
+    radial-gradient(ellipse at 48% 73%, #142e29a8, transparent 72%),
+    linear-gradient(#b6ece907 1px, transparent 1px) center/24px 24px,
+    linear-gradient(90deg, #b6ece907 1px, transparent 1px) center/24px 24px,
+    #304849f5;
   border-radius: 12px;
-  border: 1px solid #17181616;
+  border: 1px solid #b1f7e516;
   overflow: hidden;
 }
 .caption span {
-  color: #304941;
+  color: #d3ded9;
   font: var(--mono);
   font-size: 12px;
   text-transform: uppercase;
@@ -617,10 +619,10 @@ article[data-open] {
   white-space: nowrap;
 }
 .scene {
-  color: #152421;
+  color: #e6eeeb;
 }
 .thought span {
-  color: #005143;
+  color: var(--foam);
 }
 .story {
   display: grid;
@@ -952,13 +954,6 @@ body:not(.live) h2:before {
     height: clamp(300px, 56svh, 690px);
   }
 }
-.scene {
-  background:
-    radial-gradient(ellipse at 48% 73%, #e4efeb96, transparent 72%),
-    linear-gradient(#a4b2ae3a 1px, transparent 1px) center/24px 24px,
-    linear-gradient(90deg, #a4b2ae3a 1px, transparent 1px) center/24px 24px,
-    #b6c9c6f0;
-}
 .house {
   inset: 34px 0 48px;
   height: calc(100% - 82px);
@@ -1077,6 +1072,7 @@ article[data-open][data-pruned] .row .call {
   border-radius: 50%;
 }
 #roots svg {
+  pointer-events: none;
   width: 17px;
   height: 17px;
   fill: none;
@@ -1381,6 +1377,33 @@ html:has(#reflection[open]) {
   bottom: auto;
   height: 100vh;
   height: 100lvh;
+}
+
+/* The orbit container shares the vine's clipped document coordinates. */
+#orbits,
+#orbits i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+body:not(.live) #orbits {
+  display: none;
+}
+#orbits i {
+  background:
+    radial-gradient(ellipse 12% 5% at 44% 42%, #edfffc, transparent),
+    radial-gradient(ellipse 6% 9% at 61% 57%, #9dffea, transparent),
+    radial-gradient(
+      closest-side,
+      #24caa1,
+      #1caf8e 23%,
+      #4deac0 34%,
+      #88ffda 36%,
+      #21ebac70 40%,
+      #19d5a13d 61%,
+      transparent
+    );
 }
 #activity {
   padding: 48px 0 34px;
@@ -2356,6 +2379,10 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     hold,
     pointer = null,
     magnet = null;
+  const orbits =
+    finale && typeof Element.prototype.animate === "function"
+      ? floatingOrbs($("#vine-track"))
+      : null;
   let birth = performance.now();
   // Any deliberate scroll skips the opening flourish. No input is delayed.
   addEventListener(
@@ -2942,7 +2969,16 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       leaf(x, y, -0.7, unit * 2.2, 34);
       if (bloom.amount > 0) bead(x, y, unit * 0.77 * bloom.amount, 1);
     }
-    if (flowering) liquidFlower(bloom, time, seg, bead, quality);
+    const drifting =
+      orbits &&
+      flowering &&
+      bloom.progress >= 0.84 &&
+      !calm.checked &&
+      !capture &&
+      (!pull ||
+        Math.hypot(pull.x - bloom.x, pull.y - bloom.y) > bloom.r * 1.3 + 135);
+    orbits?.(bloom, now, drifting);
+    if (flowering) liquidFlower(bloom, time, seg, bead, quality, !drifting);
     if (pull && strength > 0.01) {
       const anchor =
         finale && y0 > -70 && Math.abs(pull.x - view.rootX) < 190
@@ -2970,24 +3006,42 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         );
       }
     }
-    // These targets stay fixed even when the cursor pulls the surrounding
-    // fluid. Their HTML hit boxes and accessible labels sit over the beads.
+    // Only the icon and liquid move. Keep the entire button, focus ring and
+    // label stationary, with the bead inside its original 44px hit target.
     if (view.nodes.length && y0 > -70 && y0 < h) {
       let fromX = base,
         fromY = y0 + unit * 0.88;
       for (const [i, node] of view.nodes.entries()) {
-        const { x, y: pageY, el } = node,
-          y = pageY - scrollY;
+        const { el, icon } = node;
+        const centerY = node.y - scrollY;
+        const focus = el.matches(":hover,:focus-visible,:active");
+        const mx = pull ? pull.x - node.x : 0;
+        const my = pull ? pull.y - centerY : 0;
+        const d = Math.hypot(mx, my);
+        const tug = pull ? strength * ease(1 - d / 110) : 0;
+        const phase = time * 1.55 - i * 1.35;
+        const dx = 1.8 * sin(phase) + (5 * tug * mx) / Math.max(18, d);
+        const dy =
+          2.7 * cos(phase) + (5 * tug * my) / Math.max(18, d) - (focus ? 3 : 0);
+        const damp = 1 - Math.exp(-dt * 14);
+        node.dx = calm.checked ? 0 : node.dx + (dx - node.dx) * damp;
+        node.dy = calm.checked ? 0 : node.dy + (dy - node.dy) * damp;
+        const x = node.x + node.dx,
+          y = centerY + node.dy;
+        icon.style.translate =
+          node.dx.toFixed(2) + "px " + node.dy.toFixed(2) + "px";
+        const bend = 2.6 * sin(phase + 1.1) + (9 * tug * my) / Math.max(20, d);
         const growth = calm.checked
           ? 1
           : ease((now - $("#roots").revealedAt - 85 * i) / 420);
-        const focus = el.matches(":hover,:focus-visible,:active");
         const radius = (small ? 13 : 15) * growth * (focus ? 1.16 : 1);
         if (growth < 1) settling = true;
         if (growth > 0) {
           chain(10, (t) => [
             fromX + (x - fromX) * t * growth,
-            fromY + (y - fromY) * t * growth + 3 * sin(t * PI),
+            fromY +
+              (y - fromY) * t * growth +
+              (calm.checked ? 3 : bend) * sin(t * PI),
             growth * (5 + 1.3 * sin(5 * t + time)),
           ]);
           bead(x, y, radius + 3 * growth);
@@ -2997,10 +3051,9 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         fromX = x;
         fromY = y;
       }
-      const last = view.nodes.at(-1);
       chain(13, (t) => [
-        last.x + (view.rootX - last.x) * t,
-        last.y - scrollY + (y0 - last.y + scrollY) * ease(t),
+        fromX + (view.rootX - fromX) * t,
+        fromY + (view.originY - scrollY - fromY) * ease(t),
         5 - 4.2 * t,
       ]);
     }
@@ -3020,7 +3073,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
           () => {
             if (!raf) raf = requestAnimationFrame(frame);
           },
-          quality < 0.8 ? 72 : 38,
+          quality < 0.8 ? 72 : drifting ? 58 : 38,
         );
     }
   }
@@ -3031,7 +3084,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
 // The petals, corona and floating orbs are tapered segments and beads in
 // the same height field as the vine. Emit them before magnetic attraction.
 // Only the exposed annulus needs geometry under the frosted contact pane.
-function liquidFlower(bloom, time, seg, bead, quality) {
+function liquidFlower(bloom, time, seg, bead, quality, drawOrbs = true) {
   const { sin, cos, PI } = Math;
   const { x, y, r, progress } = bloom;
   if (!progress) return;
@@ -3142,24 +3195,86 @@ function liquidFlower(bloom, time, seg, bead, quality) {
       scale * 0.102 * corona,
     );
   }
-  if (!lift) return;
-  for (let i = 0; i < 19; i++) {
-    const a =
-      i * 2.39996 +
-      time * (0.051 + 0.016 * cos(i * 39)) +
-      0.049 * sin(time + i);
-    const distance =
-      scale * (0.83 + lift * (0.29 + 0.125 * sin(i * 71 + time * 0.65)));
-    const size =
-      lift * scale * (0.016 + 0.036 * (0.5 + 0.5 * cos(i * 42)) ** 2);
-    bead(
-      x + distance * cos(a),
-      y + distance * sin(a) + scale * 0.034 * sin(time * 1.4 + i),
-      size,
-      1,
-      -0.1,
-    );
+  if (!lift || !drawOrbs) return;
+  for (let i = 0; i < orbCount; i++) {
+    const [dx, dy] = orbOffset(i, time, scale, lift);
+    bead(x + dx, y + dy, lift * orbRadius(i, scale), 1, -0.1);
   }
+}
+
+const orbCount = 19;
+function orbRadius(i, scale) {
+  return scale * (0.016 + 0.036 * (0.5 + 0.5 * Math.cos(i * 42)) ** 2);
+}
+
+// Use the same trajectories for the interactive surface and the idle orbs.
+function orbOffset(i, time, scale, lift) {
+  const { sin, cos } = Math;
+  const a =
+    i * 2.39996 + time * (0.051 + 0.016 * cos(i * 39)) + 0.049 * sin(time + i);
+  const distance =
+    scale * (0.83 + lift * (0.29 + 0.125 * sin(i * 71 + time * 0.65)));
+  return [
+    distance * cos(a),
+    distance * sin(a) + scale * 0.034 * sin(time * 1.4 + i),
+  ];
+}
+
+// After release, let the compositor drift small pre-painted glows between
+// liquid frames. A nearby magnet immediately hands them back to WebGL.
+function floatingOrbs(track) {
+  const layer = document.createElement("div");
+  layer.id = "orbits";
+  layer.hidden = true;
+  track.append(layer);
+  const animations = [];
+  function cancel() {
+    for (const anim of animations) anim.cancel();
+    animations.length = 0;
+    until = 0;
+  }
+  let until = 0,
+    radius = 0;
+  return (bloom, now, enabled) => {
+    if (!enabled) {
+      if (!layer.hidden) {
+        layer.hidden = true;
+        cancel();
+      }
+      return;
+    }
+    const { x, y, r } = bloom;
+    if (layer.hidden) layer.hidden = false;
+    layer.style.transform = "translate(" + x + "px," + (scrollY + y) + "px)";
+    if (now < until && radius === r) return;
+    if (!layer.childElementCount) {
+      for (let i = 0; i < orbCount; i++)
+        layer.append(document.createElement("i"));
+    }
+    radius = r;
+    // The paths are slow. Interpolate quarter-second samples on the
+    // compositor and replace them shortly before the ten-second run ends.
+    cancel();
+    until = now + 9800;
+    for (const [i, orb] of [...layer.children].entries()) {
+      const size = orbRadius(i, r) * 5.3;
+      orb.style.width = orb.style.height = size + "px";
+      const frames = Array.from({ length: 41 }, (_, j) => {
+        const [dx, dy] = orbOffset(i, now / 1000 + j / 4, r, 1);
+        return {
+          transform:
+            "translate3d(" +
+            (dx - size / 2).toFixed(2) +
+            "px," +
+            (dy - size / 2).toFixed(2) +
+            "px,0)",
+        };
+      });
+      const animation = orb.animate(frames, { duration: 10000, fill: "both" });
+      animation.startTime = now;
+      animations.push(animation);
+    }
+  };
 }
 
 // Figures share the house's paper, tiny Python edges and 2D drawing tools.
@@ -3647,7 +3762,7 @@ function illustrate(index, tools) {
         2,
       );
       c.setLineDash([]);
-      text(c, "APP", -54, -49, 16);
+      text(c, "APP", -54, -49, 16, paper);
       for (let j = 0; j < 7; j++) {
         const y = -99 + 19 * j;
         panel(c, 24, y, 46, 18, stone, 3);
@@ -3656,7 +3771,7 @@ function illustrate(index, tools) {
       }
       disk(c, 47, -24, 24, paper, ink, 3);
       box(c, 32, -28, 30, 8, ink);
-      text(c, "ANDROID", 47, -110, 15);
+      text(c, "ANDROID", 47, -110, 15, paper);
     });
     const keys = sprite(106, 77, (c) => {
       box(c, -52, -37, 104, 74, shadow);
@@ -4432,7 +4547,8 @@ function createScene(item, index) {
     const c = sheet.getContext("2d");
     setup(c);
     const half = w / (2 * scale);
-    // A quiet streetscape behind the foreground elevation.
+    // Keep the distant buildings subdued on the dark drafting grid.
+    c.globalAlpha = 0.42;
     const horiz = 215;
     for (const side of [-1, 1]) {
       c.save();
@@ -4523,6 +4639,7 @@ function createScene(item, index) {
       ],
       "#b5b9b0",
     );
+    c.globalAlpha = 1;
     // Leave the loose sections' footprints visible under the moving façade.
     for (const part of parts) {
       box(
@@ -5488,7 +5605,7 @@ function revealRoots() {
   layout(false);
   if (!calm.checked)
     [...roots.children].forEach((el, i) =>
-      el.animate(
+      el.querySelector("svg").animate(
         [
           { opacity: 0, transform: "scale(.55)" },
           { opacity: 1, transform: "none" },
@@ -5937,7 +6054,7 @@ function measure() {
         y = view.rootY + 16 + [2, -3, 4, -2][i];
       el.style.left = x - intro.left + "px";
       el.style.top = y - intro.top - scrollY + "px";
-      view.nodes.push({ x, y, el });
+      view.nodes.push({ x, y, el, icon: el.querySelector("svg"), dx: 0, dy: 0 });
     }
   }
   if (phone) {

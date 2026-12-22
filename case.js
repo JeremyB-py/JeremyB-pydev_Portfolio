@@ -336,6 +336,10 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     hold,
     pointer = null,
     magnet = null;
+  const orbits =
+    finale && typeof Element.prototype.animate === "function"
+      ? floatingOrbs($("#vine-track"))
+      : null;
   let birth = performance.now();
   // Any deliberate scroll skips the opening flourish. No input is delayed.
   addEventListener(
@@ -922,7 +926,16 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       leaf(x, y, -0.7, unit * 2.2, 34);
       if (bloom.amount > 0) bead(x, y, unit * 0.77 * bloom.amount, 1);
     }
-    if (flowering) liquidFlower(bloom, time, seg, bead, quality);
+    const drifting =
+      orbits &&
+      flowering &&
+      bloom.progress >= 0.84 &&
+      !calm.checked &&
+      !capture &&
+      (!pull ||
+        Math.hypot(pull.x - bloom.x, pull.y - bloom.y) > bloom.r * 1.3 + 135);
+    orbits?.(bloom, now, drifting);
+    if (flowering) liquidFlower(bloom, time, seg, bead, quality, !drifting);
     if (pull && strength > 0.01) {
       const anchor =
         finale && y0 > -70 && Math.abs(pull.x - view.rootX) < 190
@@ -950,24 +963,42 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         );
       }
     }
-    // These targets stay fixed even when the cursor pulls the surrounding
-    // fluid. Their HTML hit boxes and accessible labels sit over the beads.
+    // Only the icon and liquid move. Keep the entire button, focus ring and
+    // label stationary, with the bead inside its original 44px hit target.
     if (view.nodes.length && y0 > -70 && y0 < h) {
       let fromX = base,
         fromY = y0 + unit * 0.88;
       for (const [i, node] of view.nodes.entries()) {
-        const { x, y: pageY, el } = node,
-          y = pageY - scrollY;
+        const { el, icon } = node;
+        const centerY = node.y - scrollY;
+        const focus = el.matches(":hover,:focus-visible,:active");
+        const mx = pull ? pull.x - node.x : 0;
+        const my = pull ? pull.y - centerY : 0;
+        const d = Math.hypot(mx, my);
+        const tug = pull ? strength * ease(1 - d / 110) : 0;
+        const phase = time * 1.55 - i * 1.35;
+        const dx = 1.8 * sin(phase) + (5 * tug * mx) / Math.max(18, d);
+        const dy =
+          2.7 * cos(phase) + (5 * tug * my) / Math.max(18, d) - (focus ? 3 : 0);
+        const damp = 1 - Math.exp(-dt * 14);
+        node.dx = calm.checked ? 0 : node.dx + (dx - node.dx) * damp;
+        node.dy = calm.checked ? 0 : node.dy + (dy - node.dy) * damp;
+        const x = node.x + node.dx,
+          y = centerY + node.dy;
+        icon.style.translate =
+          node.dx.toFixed(2) + "px " + node.dy.toFixed(2) + "px";
+        const bend = 2.6 * sin(phase + 1.1) + (9 * tug * my) / Math.max(20, d);
         const growth = calm.checked
           ? 1
           : ease((now - $("#roots").revealedAt - 85 * i) / 420);
-        const focus = el.matches(":hover,:focus-visible,:active");
         const radius = (small ? 13 : 15) * growth * (focus ? 1.16 : 1);
         if (growth < 1) settling = true;
         if (growth > 0) {
           chain(10, (t) => [
             fromX + (x - fromX) * t * growth,
-            fromY + (y - fromY) * t * growth + 3 * sin(t * PI),
+            fromY +
+              (y - fromY) * t * growth +
+              (calm.checked ? 3 : bend) * sin(t * PI),
             growth * (5 + 1.3 * sin(5 * t + time)),
           ]);
           bead(x, y, radius + 3 * growth);
@@ -977,10 +1008,9 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         fromX = x;
         fromY = y;
       }
-      const last = view.nodes.at(-1);
       chain(13, (t) => [
-        last.x + (view.rootX - last.x) * t,
-        last.y - scrollY + (y0 - last.y + scrollY) * ease(t),
+        fromX + (view.rootX - fromX) * t,
+        fromY + (view.originY - scrollY - fromY) * ease(t),
         5 - 4.2 * t,
       ]);
     }
@@ -1000,7 +1030,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
           () => {
             if (!raf) raf = requestAnimationFrame(frame);
           },
-          quality < 0.8 ? 72 : 38,
+          quality < 0.8 ? 72 : drifting ? 58 : 38,
         );
     }
   }
