@@ -35,8 +35,8 @@ const projects = [
     desc: "Cross-device clipboard",
     slug: "clipspan",
     key: "clipspan",
-    thought: "see the wall early",
-    title: "See the wall early.",
+    thought: "avoid the wall early",
+    title: "Avoid the wall early.",
     text: "I wanted to copy on one device and paste on another. I knew Android would block a background app from reading the clipboard.",
     detail: "I took the longer route and built a keyboard.",
     phases: ["The easy route", "See the wall", "Take the detour"],
@@ -60,10 +60,11 @@ const projects = [
     desc: "Open-source terminal",
     slug: "zap-contributions",
     key: "zap",
-    thought: "trace the call",
-    title: "Trace the tool call.",
-    text: "A local model could tell Zap what to run, but nothing happened. I had my agents trace the request before changing code.",
-    detail: "It came through as text. I taught Zap to recognize the tool call.",
+    thought: "investigate the unfamiliar",
+    title: "Investigate the unfamiliar.",
+    text: "I was new to Zap’s codebase, so I had my agents trace a tool call that Zap printed instead of running.",
+    detail:
+      "The trace led straight to the parser. I quickly added support for tool calls in plain text.",
     phases: ["All talk", "Wrong format", "Tools connected"],
     alt: "Mismatched plugs spark as Zap talks. One plug changes shape and clicks into its socket. Search, edit and run connect in sequence.",
   },
@@ -76,8 +77,8 @@ const projects = [
     title: "Know when to stop.",
     text: "I built a dashboard to trace outages. Then I found Sentry already covered what I needed for free.",
     detail: "I shelved the app, but the debugging experience stayed with me.",
-    phases: ["Health checks", "Sentry covers it", "Project shelved"],
-    alt: "Web, API and database checks assemble one at a time. Sentry appears, and the finished app settles on a bookshelf marked Experience as the branch withdraws.",
+    phases: ["Health checks", "Check the alternatives", "Project shelved"],
+    alt: "Web, API and database checks assemble one at a time. A drop lands and reveals Sentry’s free plan on the right. Likely Cause settles on the Experience shelf on the left.",
   },
 ];
 const template = await load("vine/scene.html");
@@ -170,11 +171,13 @@ if (
 
 const publicDir = "../../site/public/";
 const mark = (await load(publicDir + "favicon.svg")).trim();
+const sentry = (await readFile("vine/sentry-wordmark.svg")).toString("base64");
 const home = (await load("vine/index.html")).replace("<!--MARK-->", () => mark);
 const page =
   home
     .replace("<!--METADATA-->", () => metadata())
     .replace("/*STYLE*/", () => css + homeCSS)
+    .replace("SENTRY_WORDMARK", () => "data:image/svg+xml;base64," + sentry)
     .replace("<!--LIST-->", () => list)
     .replace("<!--ACTIVITY-->", () => activity)
     .replace("/*SCRIPT*/", () => [meter, shared, ...scripts].join("\n"))

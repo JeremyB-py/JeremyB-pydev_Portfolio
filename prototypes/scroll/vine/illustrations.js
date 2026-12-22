@@ -16,6 +16,7 @@ function illustrate(index, tools) {
     deep,
     seafoam,
     ramp,
+    impact,
   } = tools;
   const shadow = "#a2b1ac",
     pale = "#d3f9eb",
@@ -980,6 +981,9 @@ function illustrate(index, tools) {
     };
   }
   function diagnosis() {
+    const wordmark = document.getElementById("sentry-wordmark");
+    const targetX = 128,
+      target = -52;
     const machines = sprite(424, 258, (c) => {
       for (let i = 0; i < 3; i++) {
         const x = 128 * (i - 1);
@@ -1077,25 +1081,26 @@ function illustrate(index, tools) {
       panel(c, 126, 7, 54, 9, stone, 3);
       panel(c, -204, 46, 408, 14, stone);
       trim(c, -201, 51, 201, 51, 6, seafoam, deep);
-      panel(c, -92, 61, 184, 38, ink, 3);
-      text(c, "EXPERIENCE", 0, 87, 21, seafoam);
+      panel(c, -100, 61, 200, 42, ink, 3);
+      text(c, "EXPERIENCE", 0, 91, 26, seafoam);
     });
     return {
-      target: -80,
-      targetX: 0,
+      target,
+      targetX,
       duration: 6200,
       hold: 2000,
       prune: true,
       paint(c, t, fade) {
         t = reset(t, fade);
-        const compare = ramp(t, 0.48, 0.58),
-          store = ramp(t, 0.76, 0.96),
-          rack = ramp(t, 0.765, 0.89),
-          land = ramp(t, 0.87, 0.986);
+        const makeRoom = ramp(t, 0.51, impact),
+          reveal = ramp(t, impact, 0.81),
+          store = ramp(t, 0.815, 0.93),
+          rack = ramp(t, 0.855, 0.945),
+          land = ramp(t, 0.93, 0.99);
         const app = (c) => {
           panel(c, -188, -102, 376, 193, paper);
           box(c, -186, -100, 372, 36, ink);
-          text(c, "Likely Cause", 0, -75, 26, paper);
+          text(c, "Likely Cause", 0, -74, 30, paper);
           for (let i = 0; i < 3; i++) {
             const x = 128 * (i - 1),
               build = ramp(t, 0.014 + i * 0.152, 0.145 + i * 0.152);
@@ -1119,27 +1124,41 @@ function illustrate(index, tools) {
             pose(c, x * 0.84 + 37, -25, (c) => check(c, 0, 0, 10), done);
           }
         };
-        pose(c, 0, 30 * (1 - rack), shelf, 1, 0, rack);
-        // First make room for the discovery, then set the app on the shelf.
-        const scale = 0.96 - 0.17 * compare - 0.22 * store;
-        const y = 33 * compare - 66 * store + 26 * land + 4 * sin(PI * land);
-        pose(c, -4 * store, y, app, scale, -0.045 * sin(store * PI));
-        if (compare)
-          pose(
-            c,
-            0,
-            -80 - 19 * store,
-            (c) => {
-              panel(c, -125, -26, 250, 52, pale);
-              text(c, "Sentry", -54, 9, 26, ink);
-              trim(c, 9, -18, 9, 18, 3);
-              text(c, "free", 61, 7, 20, deep);
-            },
-            compare,
-            0,
-            1 - store,
-          );
-        pulse(c, 0, -80, ramp(t, 0.76, 0.865), 41);
+        // Keep the finished dashboard visible while the drop crosses the gap.
+        // Only after impact does it lift, shrink and settle onto the shelf.
+        const left = -81;
+        pose(c, left, 10 + 28 * (1 - rack), shelf, 0.61, 0, rack);
+        const scale = 0.96 - 0.33 * makeRoom - 0.23 * store;
+        const y = -4 * makeRoom - 16 * store + 21 * land + 3 * sin(PI * land);
+        pose(c, left * makeRoom, y, app, scale, -0.045 * sin(store * PI));
+
+        if (t < impact) return;
+        // The top edge of the new block is the drop's exact landing point.
+        pose(
+          c,
+          targetX,
+          target,
+          (c) => {
+            panel(c, -76, 0, 152, 104, pale);
+            if (wordmark.naturalWidth) {
+              c.drawImage(
+                wordmark,
+                -71,
+                10,
+                142,
+                (142 * wordmark.naturalHeight) / wordmark.naturalWidth,
+              );
+            } else {
+              text(c, "Sentry", 0, 40, 28);
+            }
+            trim(c, -74, 60, 74, 60, 3);
+            text(c, "Free plan", 0, 89, 21, deep);
+          },
+          reveal,
+        );
+        const ripple = ramp(t, impact, 0.835);
+        pulse(c, targetX, target, ripple, 39);
+        if (ripple < 1) disk(c, targetX, target, 10 * (1 - ripple), seafoam);
       },
     };
   }

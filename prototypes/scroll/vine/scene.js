@@ -6,6 +6,7 @@ function createScene(item, index) {
     phase = find(".phase"),
     code = find(".thought code"),
     phases = item.el.dataset.phases.split("|");
+  code.style.setProperty("--characters", code.textContent.length);
   const drop = document.createElement("div");
   drop.className = "spark-drop";
   if (!index) drop.id = "spark-drop";
@@ -56,7 +57,9 @@ function createScene(item, index) {
     frame = 0,
     begin = 0;
   const ramp = (t, a, b) => ease((t - a) / (b - a));
+  const impact = 0.76;
   const tools = {
+    impact,
     box,
     line,
     disk,
@@ -652,8 +655,8 @@ function createScene(item, index) {
     }
   }
   function caption(t, fade) {
-    if (t >= 0.645 && t < 0.76) {
-      const f = clamp((t - 0.645) / 0.115);
+    if (t >= 0.645 && t < impact) {
+      const f = clamp((t - 0.645) / (impact - 0.645));
       const it = item;
       const x =
         launchX +
@@ -675,7 +678,7 @@ function createScene(item, index) {
         ")";
       drop.hidden = flight <= 0;
     } else drop.hidden = true;
-    const step = t < 0.5 ? 0 : t < 0.76 ? 1 : 2;
+    const step = t < 0.5 ? 0 : t < impact ? 1 : 2;
     const label = "0" + (step + 1) + " / " + phases[step];
     if (phase.textContent !== label) phase.textContent = label;
     code.style.opacity = fade;
@@ -716,8 +719,8 @@ function createScene(item, index) {
           : value < 0.35
             ? (value * 0.5) / 0.35
             : value < 0.55
-              ? 0.5 + ((value - 0.35) * 0.26) / 0.2
-              : 0.76 + ((value - 0.55) * 0.24) / 0.45;
+              ? 0.5 + ((value - 0.35) * (impact - 0.5)) / 0.2
+              : impact + ((value - 0.55) * (1 - impact)) / 0.45;
       const hold = duration + (illustration?.hold ?? 1800);
       // Leave the resolution onscreen before returning to the opening pose.
       if (

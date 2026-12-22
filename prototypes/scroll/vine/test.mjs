@@ -66,6 +66,26 @@ try {
     console.log(width, initial.live ? "WebGL" : "fallback");
     assert.equal(initial.width, width);
     assert.equal(initial.rows.length, 6);
+    const stories = await page.evaluate(() =>
+      items.map(({ pane }) => ({
+        command: pane.querySelector("code").textContent,
+        fits:
+          pane.querySelector("code").offsetWidth <
+          pane.querySelector(".scene").clientWidth,
+      })),
+    );
+    assert(
+      stories.every((s) => s.fits),
+      "A command is clipped at " + width,
+    );
+    assert.equal(
+      stories[2].command,
+      'project(clipspan, "avoid the wall early")',
+    );
+    assert.equal(
+      stories[4].command,
+      'project(zap, "investigate the unfamiliar")',
+    );
     const headline = await page.evaluate(() => {
       const keyword = $("h1 span");
       const code = document.createRange();
@@ -190,6 +210,37 @@ try {
           );
         }, i);
         assert(ok, "Active scene layout " + i);
+        if (i === 5) {
+          // The drop must be gone before the wordmark is drawn, and the
+          // wordmark must still be on the right after the app is shelved.
+          const frames = await page.evaluate(() => {
+            const canvas = items[5].pane.querySelector("canvas");
+            const ctx = canvas.getContext("2d");
+            const mark = document.getElementById("sentry-wordmark");
+            const drop = document.querySelectorAll(".spark-drop")[5];
+            let right;
+            const draw = ctx.drawImage;
+            ctx.drawImage = function (image, ...args) {
+              if (image === mark)
+                right = this.getTransform().e > canvas.width / 2;
+              return draw.call(this, image, ...args);
+            };
+            try {
+              return [0.755, 0.775, 1].map((t) => {
+                right = false;
+                scenes[5].stop(t);
+                return [drop.hidden, right];
+              });
+            } finally {
+              delete ctx.drawImage;
+            }
+          });
+          assert.deepEqual(frames, [
+            [false, false],
+            [true, true],
+            [true, true],
+          ]);
+        }
         // Check each story at the pause and the payoff, then resume from
         // that state. Only the final decision should withdraw its branch.
         const phases = await page.evaluate((i) => {
@@ -215,7 +266,7 @@ try {
               "See the wall",
               "Tangled changes",
               "Wrong format",
-              "Sentry covers it",
+              "Check the alternatives",
             ][i],
         );
         assert.equal(

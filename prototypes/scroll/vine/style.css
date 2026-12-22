@@ -324,6 +324,7 @@ article[data-open] {
   height: calc(100% - 92px);
 }
 .thought {
+  container-type: inline-size;
   position: absolute;
   bottom: 0;
   left: 0;
@@ -686,7 +687,8 @@ body:not(.live) h2:before {
     min-height: var(--panel);
   }
   .thought code {
-    font-size: min(15px, 3.56vw);
+    /* Leave a little space on either side of longer monospace commands. */
+    font-size: min(15px, 3.56vw, calc(168cqw / var(--characters)));
   }
   .interactive .scene {
     /* The story keeps its natural height, including at large text sizes. */

@@ -46,7 +46,7 @@ Each animation should make a decision Jeremy faced during development visible. S
 - ClipSpan anticipates Android's clipboard restriction. A photo stops short of the wall and takes the rougher road through a custom keyboard.
 - Wrinkle Witch's separate repositories tangle. They braid into a monorepo, with growing shoots for ongoing maintenance.
 - Zap talks but cannot use tools. A format mismatch shows up as plugs that cannot fit. The corrected plugs connect in sequence.
-- Likely Cause stops after the discovery that Sentry already covers the need. The web, API and database checks build in order, then the app goes on the Experience shelf as its branch retracts. The panel remains in the document so the decision and case study stay accessible.
+- Likely Cause stops after the discovery that Sentry already covers the need. The web, API and database checks build in order. When the drop lands, it reveals the [official Sentry wordmark](https://sentry.io/branding/) on the right. The app settles on the Experience shelf beside it. The panel remains in the document so the decision and case study stay accessible.
 
 ## The opening, finale and mirror
 
