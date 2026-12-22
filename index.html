@@ -604,6 +604,7 @@ article[data-open] {
   height: calc(100% - 92px);
 }
 .thought {
+  container-type: inline-size;
   position: absolute;
   bottom: 0;
   left: 0;
@@ -966,7 +967,8 @@ body:not(.live) h2:before {
     min-height: var(--panel);
   }
   .thought code {
-    font-size: min(15px, 3.56vw);
+    /* Leave a little space on either side of longer monospace commands. */
+    font-size: min(15px, 3.56vw, calc(168cqw / var(--characters)));
   }
   .interactive .scene {
     /* The story keeps its natural height, including at large text sizes. */
@@ -1708,10 +1710,10 @@ body:not(.live) #orbits {
     <span class="phase"></span>
   </div>
   <canvas class="house" role="img" aria-label="A clip stops short of Android's clipboard restriction. A winding route through a custom keyboard delivers the clip to the phone."></canvas>
-  <div class="thought"><code>project(clipspan, <span>"see the wall early"</span>)</code></div>
+  <div class="thought"><code>project(clipspan, <span>"avoid the wall early"</span>)</code></div>
 </div>
 <div class="story">
-  <div><h3>See the wall early.</h3><p>I wanted to copy on one device and paste on another. I knew Android would block a background app from reading the clipboard.</p></div>
+  <div><h3>Avoid the wall early.</h3><p>I wanted to copy on one device and paste on another. I knew Android would block a background app from reading the clipboard.</p></div>
   <div><p>I took the longer route and built a keyboard.</p><a href="projects/clipspan/index.html">Read the case study</a></div>
 </div>
 </div></div></article>
@@ -1742,14 +1744,14 @@ body:not(.live) #orbits {
     <span class="phase"></span>
   </div>
   <canvas class="house" role="img" aria-label="Mismatched plugs spark as Zap talks. One plug changes shape and clicks into its socket. Search, edit and run connect in sequence."></canvas>
-  <div class="thought"><code>project(zap, <span>"trace the call"</span>)</code></div>
+  <div class="thought"><code>project(zap, <span>"investigate the unfamiliar"</span>)</code></div>
 </div>
 <div class="story">
-  <div><h3>Trace the tool call.</h3><p>A local model could tell Zap what to run, but nothing happened. I had my agents trace the request before changing code.</p></div>
-  <div><p>It came through as text. I taught Zap to recognize the tool call.</p><a href="projects/zap-contributions/index.html">Read the case study</a></div>
+  <div><h3>Investigate the unfamiliar.</h3><p>I was new to Zap’s codebase, so I had my agents trace a tool call that Zap printed instead of running.</p></div>
+  <div><p>The trace led straight to the parser. I quickly added support for tool calls in plain text.</p><a href="projects/zap-contributions/index.html">Read the case study</a></div>
 </div>
 </div></div></article>
-<article data-slug="likely-cause" data-name="Likely Cause" data-phases="Health checks|Sentry covers it|Project shelved">
+<article data-slug="likely-cause" data-name="Likely Cause" data-phases="Health checks|Check the alternatives|Project shelved">
  <h2><button class="row" aria-controls="p06" aria-label="Likely Cause">
  <span class="number">06</span>
  <span class="call"><span>project(</span>"Likely Cause"<span>)</span></span>
@@ -1758,7 +1760,7 @@ body:not(.live) #orbits {
   <div class="caption">
     <span class="phase"></span>
   </div>
-  <canvas class="house" role="img" aria-label="Web, API and database checks assemble one at a time. Sentry appears, and the finished app settles on a bookshelf marked Experience as the branch withdraws."></canvas>
+  <canvas class="house" role="img" aria-label="Web, API and database checks assemble one at a time. A drop lands and reveals Sentry’s free plan on the right. Likely Cause settles on the Experience shelf on the left."></canvas>
   <div class="thought"><code>project(cause, <span>"keep the lesson"</span>)</code></div>
 </div>
 <div class="story">
@@ -1805,6 +1807,7 @@ body:not(.live) #orbits {
 <button id="mirror-close" type="button" autofocus>Close</button>
 </div>
 </dialog>
+<img hidden id="sentry-wordmark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjM1OSIgdmlld0JveD0iMCAwIDEzNS41IDQwLjUiPjxwYXRoIGQ9Ik0xNy42MDM0IDEuMzY4NjZDMTcuMzUwOSAwLjk1MTA5MyAxNi45OTQxIDAuNjA1NjM2IDE2LjU2NzkgMC4zNjU4MjZDMTYuMTQxNyAwLjEyNjAxNyAxNS42NjA1IDAgMTUuMTcxMSAwQzE0LjY4MTUgMCAxNC4yMDAzIDAuMTI2MDE3IDEzLjc3NDEgMC4zNjU4MjZDMTMuMzQ3OSAwLjYwNTYzNiAxMi45OTEzIDAuOTUxMDkzIDEyLjczODYgMS4zNjg2Nkw4LjczNzE4IDguMTk0MjlDMTEuNzk0MSA5LjcxNDI5IDE0LjM5ODYgMTIuMDA0MyAxNi4yOTIxIDE0LjgzNjhDMTguMTg1NiAxNy42NjkxIDE5LjMwMjMgMjAuOTQ1NyAxOS41MzExIDI0LjM0MDhIMTYuNzIxNkMxNi40OTMyIDIxLjQzMDYgMTUuNTA1NiAxOC42MzAxIDEzLjg1NjcgMTYuMjE2N0MxMi4yMDc4IDEzLjgwMzIgOS45NTQ2NiAxMS44NjA0IDcuMzIwMzYgMTAuNTgwNkwzLjYxNjk2IDE2Ljk1OEM1LjA5NzkyIDE3LjYxOTUgNi4zODgwNyAxOC42NDEyIDcuMzY4ODQgMTkuOTI5MkM4LjM0OTczIDIxLjIxNzEgOC45ODk2MyAyMi43MzAxIDkuMjI5ODIgMjQuMzI4N0gyLjc3Nzc3QzIuNzAxMjUgMjQuMzIzNCAyLjYyNzI5IDI0LjI5OSAyLjU2MjUzIDI0LjI1ODJDMi40OTc3OSAyNC4yMTcxIDIuNDQ0MyAyNC4xNjA4IDIuNDA2ODkgMjQuMDk0MUMyLjM2OTQ4IDI0LjAyNzMgMi4zNDkzMyAyMy45NTI1IDIuMzQ4MjYgMjMuODc2MUMyLjM0NzE4IDIzLjc5OTcgMi4zNjUyMyAyMy43MjQzIDIuNDAwNzQgMjMuNjU2NUw0LjE4ODU4IDIwLjYyODJDMy41ODI4NiAyMC4xMjQ5IDIuODkwNiAxOS43MzUgMi4xNDUzMyAxOS40Nzc1TDAuMzc1NzQzIDIyLjUwNThDMC4xOTE1MTMgMjIuODIwNSAwLjA3MTkyNjIgMjMuMTY4NSAwLjAyMzg5OTkgMjMuNTI5NkMtMC4wMjQxMjYzIDIzLjg5MDggMC4wMDAzODczNzEgMjQuMjU3OCAwLjA5NjAwMTEgMjQuNjA5NEMwLjE5MTYyNiAyNC45NjExIDAuMzU2NDM5IDI1LjI5MDMgMC41ODA4ODcgMjUuNTc3OUMwLjgwNTMzNiAyNS44NjU1IDEuMDg0OTMgMjYuMTA1OSAxLjQwMzQ0IDI2LjI4NUMxLjgyMzEgMjYuNTIwNCAyLjI5NjEgMjYuNjQ1NiAyLjc3Nzc3IDI2LjY0ODRIMTEuNjEzNkMxMS43Nzc3IDI0LjYzMTYgMTEuNDE2IDIyLjYwNjggMTAuNTYzNyAyMC43NzAxQzkuNzExNDMgMTguOTMzNCA4LjM5NzMyIDE3LjM0NyA2Ljc0ODc0IDE2LjE2NDZMOC4xNTM0MiAxMy43NDIxQzEwLjIzNCAxNS4xNjUzIDExLjkwNjEgMTcuMTA0MiAxMy4wMDQ0IDE5LjM2NzZDMTQuMTAyOSAyMS42MzA5IDE0LjU4OTggMjQuMTQwNCAxNC40MTcgMjYuNjQ4NEgyMS45MDI3QzIyLjA3NzEgMjIuODQ5MiAyMS4yNDcyIDE5LjA3MDkgMTkuNDk2IDE1LjY5MTJDMTcuNzQ0OSAxMi4zMTE1IDE1LjEzMzggOS40NDg2MyAxMS45MjM3IDcuMzg4OEwxNC43NjM2IDIuNTQzNjJDMTQuODI2OCAyLjQzODAzIDE0LjkyOTQgMi4zNjE2IDE1LjA0OSAyLjMzMDk3QzE1LjE2ODYgMi4zMDAzNSAxNS4yOTU1IDIuMzE4MDEgMTUuNDAyMSAyLjM4MDFDMTUuNzI0NCAyLjU1NTczIDI3Ljc0MDYgMjMuNDM4NCAyNy45NjU2IDIzLjY4MDdDMjguMDA1MyAyMy43NTE1IDI4LjAyNTQgMjMuODMxNSAyOC4wMjQxIDIzLjkxMjVDMjguMDIyNyAyMy45OTM1IDI3Ljk5OTkgMjQuMDcyOCAyNy45NTc5IDI0LjE0MjNDMjcuOTE2IDI0LjIxMTcgMjcuODU2MyAyNC4yNjg5IDI3Ljc4NTEgMjQuMzA4QzI3LjcxMzggMjQuMzQ3MSAyNy42MzM1IDI0LjM2NjggMjcuNTUyMSAyNC4zNjUySDI0LjY1NzVDMjQuNjk0IDI1LjEzNjIgMjQuNjk0IDI1LjkwNTQgMjQuNjU3NSAyNi42NzI2SDI3LjU2NDNDMjcuOTMzNCAyNi42NzUxIDI4LjI5OTIgMjYuNjA0NSAyOC42NDA4IDI2LjQ2NTFDMjguOTgyMyAyNi4zMjU3IDI5LjI5MjcgMjYuMTIwMiAyOS41NTQxIDI1Ljg2MDZDMjkuODE1NCAyNS42MDA5IDMwLjAyMjMgMjUuMjkyMiAzMC4xNjMgMjQuOTUyNEMzMC4zMDM4IDI0LjYxMjQgMzAuMzc1MyAyNC4yNDgyIDMwLjM3MzcgMjMuODgwNkMzMC4zNzQxIDIzLjM5NTEgMzAuMjQzOSAyMi45MTgyIDI5Ljk5NjYgMjIuNDk5N0wxNy42MDM0IDEuMzY4NjZaTTc1LjU2ODMgMTcuMTI3Nkw2Ni41OTI3IDUuNTgzOThINjQuMzU0OFYyMS4wNTgzSDY2LjYyM1Y5LjE5OTY2TDc1Ljg1NDEgMjEuMDU4M0g3Ny44MzY2VjUuNTgzOThINzUuNTY4M1YxNy4xMjc2Wk01Mi45NjUgMTQuMjU2OEg2MS4wMTAyVjEyLjI0NjFINTIuOTU4OFY3LjU4ODY4SDYyLjAzNzlWNS41Nzc5M0g1MC42NDhWMjEuMDU4M0g2Mi4xNTM0VjE5LjA0NzVINTIuOTU4OEw1Mi45NjUgMTQuMjU2OFpNNDMuNTAyNyAxMi4yOTQ2QzQwLjM3MTEgMTEuNTQzNSAzOS40OTU0IDEwLjk1IDM5LjQ5NTQgOS41MDg1N0MzOS40OTU0IDguMjEyNDQgNDAuNjQ0NyA3LjMzNDM0IDQyLjM1OTUgNy4zMzQzNEM0My45MjEyIDcuMzc5ODMgNDUuNDI3NSA3LjkyMDkgNDYuNjU4OCA4Ljg3ODY2TDQ3Ljg3NSA3LjE2NDcxQzQ2LjMxNjIgNS45NDc2NyA0NC4zODI0IDUuMzA1NjYgNDIuNDAyMSA1LjM0Nzc5QzM5LjMyNSA1LjM0Nzc5IDM3LjE3ODQgNy4xNjQ3MSAzNy4xNzg0IDkuNzUwODFDMzcuMTc4NCAxMi41MzY4IDM5LjAwMjcgMTMuNDk5OCA0Mi4zMjMgMTQuMzA1M0M0NS4yNzg0IDE0Ljk4MzYgNDYuMTg0NSAxNS42MTM0IDQ2LjE4NDUgMTcuMDI0NkM0Ni4xODQ1IDE4LjQzNTkgNDQuOTY4MyAxOS4zMDc5IDQzLjA4OTMgMTkuMzA3OUM0MS4yMTg1IDE5LjI5OTQgMzkuNDE4NSAxOC41OTUzIDM4LjA0MiAxNy4zMzM2TDM2LjY3MzcgMTguOTYyN0MzOC40MzY4IDIwLjQ3MTYgNDAuNjg1NiAyMS4yOTkgNDMuMDEwMiAyMS4yOTQ1QzQ2LjM0MjcgMjEuMjk0NSA0OC40ODMyIDE5LjUwNzggNDguNDgzMiAxNi43NDYxQzQ4LjQ2NSAxNC40MDgzIDQ3LjA3ODQgMTMuMTU0NiA0My41MDI3IDEyLjI5NDZaTTExOC45NzUgNS41ODM5OEwxMTQuMjk5IDEyLjg1MThMMTA5LjY1MiA1LjU4Mzk4SDEwNi45NEwxMTMuMDc2IDE0Ljk0MTJWMjEuMDY0M0gxMTUuNDExVjE0Ljg2ODZMMTIxLjU5IDUuNTgzOThIMTE4Ljk3NVpNNzkuNjczIDcuNjc5NTVIODQuNzYyOVYyMS4wNjQzSDg3LjA5OFY3LjY3OTU1SDkyLjE4NzlWNS41ODM5OEg3OS42NzkxTDc5LjY3MyA3LjY3OTU1Wk0xMDIuOTg4IDE1LjAxOTlDMTA1LjMzNSAxNC4zNzE5IDEwNi42MzYgMTIuNzM2NyAxMDYuNjM2IDEwLjM5ODlDMTA2LjYzNiA3LjQyNTEgMTA0LjQ1MyA1LjU1MzczIDEwMC45MzMgNS41NTM3M0g5NC4wMjQ0VjIxLjA1MjJIOTYuMzM1MlYxNS40OTIzSDEwMC4yNThMMTA0LjE5OCAyMS4wNjQzSDEwNi44OThMMTAyLjY0MSAxNS4xMTY5TDEwMi45ODggMTUuMDE5OVpNOTYuMzI5MSAxMy41MDU5VjcuNjMxMDRIMTAwLjY4OUMxMDIuOTY0IDcuNjMxMDQgMTA0LjI2NSA4LjcwMzA4IDEwNC4yNjUgMTAuNTYyNEMxMDQuMjY1IDEyLjQyMTcgMTAyLjg3MiAxMy41MDU5IDEwMC43MTQgMTMuNTA1OUg5Ni4zMjkxWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNi43NSA2Ljc1KSIgZmlsbD0iIzE4MTIyNSIvPjwvc3ZnPg==" alt="">
 <script>
 "use strict";
 /**
@@ -3295,6 +3298,7 @@ function illustrate(index, tools) {
     deep,
     seafoam,
     ramp,
+    impact,
   } = tools;
   const shadow = "#a2b1ac",
     pale = "#d3f9eb",
@@ -4259,6 +4263,9 @@ function illustrate(index, tools) {
     };
   }
   function diagnosis() {
+    const wordmark = document.getElementById("sentry-wordmark");
+    const targetX = 128,
+      target = -52;
     const machines = sprite(424, 258, (c) => {
       for (let i = 0; i < 3; i++) {
         const x = 128 * (i - 1);
@@ -4356,25 +4363,26 @@ function illustrate(index, tools) {
       panel(c, 126, 7, 54, 9, stone, 3);
       panel(c, -204, 46, 408, 14, stone);
       trim(c, -201, 51, 201, 51, 6, seafoam, deep);
-      panel(c, -92, 61, 184, 38, ink, 3);
-      text(c, "EXPERIENCE", 0, 87, 21, seafoam);
+      panel(c, -100, 61, 200, 42, ink, 3);
+      text(c, "EXPERIENCE", 0, 91, 26, seafoam);
     });
     return {
-      target: -80,
-      targetX: 0,
+      target,
+      targetX,
       duration: 6200,
       hold: 2000,
       prune: true,
       paint(c, t, fade) {
         t = reset(t, fade);
-        const compare = ramp(t, 0.48, 0.58),
-          store = ramp(t, 0.76, 0.96),
-          rack = ramp(t, 0.765, 0.89),
-          land = ramp(t, 0.87, 0.986);
+        const makeRoom = ramp(t, 0.51, impact),
+          reveal = ramp(t, impact, 0.81),
+          store = ramp(t, 0.815, 0.93),
+          rack = ramp(t, 0.855, 0.945),
+          land = ramp(t, 0.93, 0.99);
         const app = (c) => {
           panel(c, -188, -102, 376, 193, paper);
           box(c, -186, -100, 372, 36, ink);
-          text(c, "Likely Cause", 0, -75, 26, paper);
+          text(c, "Likely Cause", 0, -74, 30, paper);
           for (let i = 0; i < 3; i++) {
             const x = 128 * (i - 1),
               build = ramp(t, 0.014 + i * 0.152, 0.145 + i * 0.152);
@@ -4398,27 +4406,41 @@ function illustrate(index, tools) {
             pose(c, x * 0.84 + 37, -25, (c) => check(c, 0, 0, 10), done);
           }
         };
-        pose(c, 0, 30 * (1 - rack), shelf, 1, 0, rack);
-        // First make room for the discovery, then set the app on the shelf.
-        const scale = 0.96 - 0.17 * compare - 0.22 * store;
-        const y = 33 * compare - 66 * store + 26 * land + 4 * sin(PI * land);
-        pose(c, -4 * store, y, app, scale, -0.045 * sin(store * PI));
-        if (compare)
-          pose(
-            c,
-            0,
-            -80 - 19 * store,
-            (c) => {
-              panel(c, -125, -26, 250, 52, pale);
-              text(c, "Sentry", -54, 9, 26, ink);
-              trim(c, 9, -18, 9, 18, 3);
-              text(c, "free", 61, 7, 20, deep);
-            },
-            compare,
-            0,
-            1 - store,
-          );
-        pulse(c, 0, -80, ramp(t, 0.76, 0.865), 41);
+        // Keep the finished dashboard visible while the drop crosses the gap.
+        // Only after impact does it lift, shrink and settle onto the shelf.
+        const left = -81;
+        pose(c, left, 10 + 28 * (1 - rack), shelf, 0.61, 0, rack);
+        const scale = 0.96 - 0.33 * makeRoom - 0.23 * store;
+        const y = -4 * makeRoom - 16 * store + 21 * land + 3 * sin(PI * land);
+        pose(c, left * makeRoom, y, app, scale, -0.045 * sin(store * PI));
+
+        if (t < impact) return;
+        // The top edge of the new block is the drop's exact landing point.
+        pose(
+          c,
+          targetX,
+          target,
+          (c) => {
+            panel(c, -76, 0, 152, 104, pale);
+            if (wordmark.naturalWidth) {
+              c.drawImage(
+                wordmark,
+                -71,
+                10,
+                142,
+                (142 * wordmark.naturalHeight) / wordmark.naturalWidth,
+              );
+            } else {
+              text(c, "Sentry", 0, 40, 28);
+            }
+            trim(c, -74, 60, 74, 60, 3);
+            text(c, "Free plan", 0, 89, 21, deep);
+          },
+          reveal,
+        );
+        const ripple = ramp(t, impact, 0.835);
+        pulse(c, targetX, target, ripple, 39);
+        if (ripple < 1) disk(c, targetX, target, 10 * (1 - ripple), seafoam);
       },
     };
   }
@@ -4432,6 +4454,7 @@ function createScene(item, index) {
     phase = find(".phase"),
     code = find(".thought code"),
     phases = item.el.dataset.phases.split("|");
+  code.style.setProperty("--characters", code.textContent.length);
   const drop = document.createElement("div");
   drop.className = "spark-drop";
   if (!index) drop.id = "spark-drop";
@@ -4482,7 +4505,9 @@ function createScene(item, index) {
     frame = 0,
     begin = 0;
   const ramp = (t, a, b) => ease((t - a) / (b - a));
+  const impact = 0.76;
   const tools = {
+    impact,
     box,
     line,
     disk,
@@ -5078,8 +5103,8 @@ function createScene(item, index) {
     }
   }
   function caption(t, fade) {
-    if (t >= 0.645 && t < 0.76) {
-      const f = clamp((t - 0.645) / 0.115);
+    if (t >= 0.645 && t < impact) {
+      const f = clamp((t - 0.645) / (impact - 0.645));
       const it = item;
       const x =
         launchX +
@@ -5101,7 +5126,7 @@ function createScene(item, index) {
         ")";
       drop.hidden = flight <= 0;
     } else drop.hidden = true;
-    const step = t < 0.5 ? 0 : t < 0.76 ? 1 : 2;
+    const step = t < 0.5 ? 0 : t < impact ? 1 : 2;
     const label = "0" + (step + 1) + " / " + phases[step];
     if (phase.textContent !== label) phase.textContent = label;
     code.style.opacity = fade;
@@ -5142,8 +5167,8 @@ function createScene(item, index) {
           : value < 0.35
             ? (value * 0.5) / 0.35
             : value < 0.55
-              ? 0.5 + ((value - 0.35) * 0.26) / 0.2
-              : 0.76 + ((value - 0.55) * 0.24) / 0.45;
+              ? 0.5 + ((value - 0.35) * (impact - 0.5)) / 0.2
+              : impact + ((value - 0.55) * (1 - impact)) / 0.45;
       const hold = duration + (illustration?.hold ?? 1800);
       // Leave the resolution onscreen before returning to the opening pose.
       if (
