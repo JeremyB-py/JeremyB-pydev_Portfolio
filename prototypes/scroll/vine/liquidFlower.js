@@ -10,7 +10,9 @@ function liquidFlower(bloom, time, seg, bead, quality) {
   const phase = (from, to) => ease((progress - from) / (to - from));
   const unfurl = phase(0, 0.83);
   const corona = phase(0.14, 0.93);
-  const lift = phase(0.78, 1);
+  // Let the beads clear the petal tips as they finish opening, even
+  // when a swipe stops just shy of the last few pixels of the page.
+  const lift = phase(0.62, 0.84);
   const spread = 0.24 + 0.76 * unfurl;
   const scale = r * spread;
   const drift = 0.022 * sin(time * 0.54);

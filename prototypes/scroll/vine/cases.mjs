@@ -54,10 +54,16 @@ async function buildSky(load) {
   </div>`;
 }
 
-export async function buildCases({ projects, css, load, fluid, licenses }) {
+export async function buildCases({
+  home,
+  projects,
+  css,
+  load,
+  fluid,
+  licenses,
+}) {
   const sky = await buildSky(load);
   const manifest = JSON.parse(await load("../../site/public/projects.json"));
-  const home = await load("vine/index.html");
   const identity = home.match(/<div class="identity">([\s\S]*?)<\/div>/)[1];
   const names = new Map(projects.map((p) => [p.slug, p.name]));
   for (const [slug, name] of Object.entries(extra)) names.set(slug, name);

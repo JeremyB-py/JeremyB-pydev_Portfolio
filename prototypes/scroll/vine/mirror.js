@@ -97,9 +97,7 @@ function mirrorPage(ctx, w, h) {
       box.width / icon.viewBox.baseVal.width,
       box.height / icon.viewBox.baseVal.height,
     );
-    ctx.strokeStyle = ctx.fillStyle = icon.closest("header")
-      ? color("ink")
-      : "#10332c";
+    ctx.strokeStyle = "#10332c";
     ctx.lineWidth = 1.7;
     for (const item of icon.children) {
       const path = new Path2D(item.getAttribute("d") || "");
@@ -111,8 +109,10 @@ function mirrorPage(ctx, w, h) {
           0,
           Math.PI * 2,
         );
-      if (icon.closest("header")) ctx.fill(path);
-      else ctx.stroke(path);
+      if (icon.closest("header")) {
+        ctx.fillStyle = item.getAttribute("fill");
+        ctx.fill(path);
+      } else ctx.stroke(path);
     }
     ctx.restore();
   }

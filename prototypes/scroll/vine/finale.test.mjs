@@ -86,6 +86,57 @@ try {
       assert.equal(await at(580), 0);
       assert.equal(await at(120), partial);
       assert.equal(await at(0), 1);
+      // A manual scroll and the shortcut must both release visible orbs.
+      // Negative lift identifies the glowing free beads in the WebGL field.
+      const visibleOrbs = () =>
+        page.evaluate(() => {
+          let count = 0;
+          liquidFlower(
+            finale.position,
+            6,
+            () => {},
+            (x, y, r, glow, lift) => {
+              if (
+                lift < 0 &&
+                r > 2 &&
+                x > r &&
+                x < view.w - r &&
+                y > view.head + r &&
+                y < view.h - r
+              )
+                count++;
+            },
+            1,
+          );
+          return count;
+        });
+      const fullCount = await visibleOrbs();
+      assert(fullCount >= 3);
+      if (mobile) {
+        await at(90);
+        assert(
+          (await visibleOrbs()) >= 3,
+          "Orbs should emerge before the scroll limit",
+        );
+        // Simulate a receding address bar without a layout resize.
+        await page.evaluate(() => {
+          Object.defineProperty(visualViewport, "height", {
+            configurable: true,
+            value: view.h + 90,
+          });
+          visualViewport.dispatchEvent(new Event("resize"));
+        });
+        assert.equal(await page.evaluate(() => finale.position.progress), 1);
+        await page.evaluate(() => {
+          delete visualViewport.height;
+          visualViewport.dispatchEvent(new Event("resize"));
+        });
+      }
+      await at(580);
+      await page.mouse.wheel(0, 1200);
+      await page.waitForFunction(() => finale.position.progress === 1);
+      await page.waitForTimeout(150);
+      assert.equal(await visibleOrbs(), fullCount);
       // Only liquid from the flower is close to this position above the card.
       const point = await page.evaluate(() => {
         const { x, y, r } = finale.position;

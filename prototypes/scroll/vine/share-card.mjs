@@ -2,9 +2,7 @@
 import { chromium } from "playwright-core";
 import { readFile } from "node:fs/promises";
 const css = await readFile("dist/vine/case.css", "utf8");
-const mark = (await readFile("vine/index.html", "utf8")).match(
-  /<svg .*?<\/svg>/,
-)[0];
+const mark = await readFile("../../site/public/favicon.svg", "utf8");
 const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || "chrome",
 });
@@ -25,7 +23,7 @@ try {
   span {font:500 31px Plex; color:#adbfba}
   em {font:italic 42px Georgia; color:#74ffda}
   aside {position:absolute;left:880px;top:265px;color:#74ffda;filter:drop-shadow(0 0 22px #30ffc590)}
-  aside svg {width:100px;height:100px} circle {fill:currentColor}
+  aside svg {width:100px;height:100px}
   </style><canvas></canvas><main><small>${mark}jeremyb.dev</small>
   <h1>Jeremy Brown</h1><p>Full-stack engineer</p>
   <div><span>def</span> real_work(<em>real_thought</em>):</div></main><aside>${mark}</aside>`);

@@ -43,8 +43,10 @@ function createFinale() {
   }
   function update(top) {
     position.y = top + boxY;
-    // The visible viewport can grow as the address bar retreats.
-    const landing = Math.min(view.contact, view.total - view.h);
+    // Mobile controls can uncover the bottom before the layout viewport
+    // catches up. Use the nearer edge for animation only, never to move focus.
+    const visible = Math.max(view.h, window.visualViewport?.height ?? 0);
+    const landing = Math.min(view.contact, view.total - visible);
     const distance = Math.max(0, landing - scrollY - 2);
     position.progress = calm.checked
       ? Number(distance < travel)

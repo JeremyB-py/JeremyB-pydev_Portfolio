@@ -1,7 +1,7 @@
 const origin = "https://jeremyb.dev";
-const image = origin + "/og-vine.png";
+const image = origin + "/og-vine.png?v=2";
 const alt =
-  "Jeremy Brown, full-stack engineer. A seafoam ferrofluid passionflower surrounds a spark.";
+  "Jeremy Brown, full-stack engineer. A seafoam ferrofluid passionflower surrounds a two-tone green star with curved spikes.";
 export const escape = (s) =>
   s
     .replaceAll("&", "&amp;")
@@ -20,7 +20,7 @@ export function metadata(slug, title, summary) {
   );
   return `<title>${heading}</title>
 <link rel="canonical" href="${url}">
-<link rel="icon" type="image/svg+xml" href="${slug ? "../../" : ""}favicon.svg">
+<link rel="icon" type="image/svg+xml" href="${slug ? "../../" : ""}favicon.svg?v=2">
 <meta name="description" content="${description}">
 <meta property="og:type" content="${slug ? "article" : "website"}">
 <meta property="og:site_name" content="Jeremy Brown">

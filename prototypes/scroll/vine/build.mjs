@@ -168,8 +168,11 @@ if (
 )
   throw Error("Invalid contribution snapshot");
 
+const publicDir = "../../site/public/";
+const mark = (await load(publicDir + "favicon.svg")).trim();
+const home = (await load("vine/index.html")).replace("<!--MARK-->", () => mark);
 const page =
-  (await load("vine/index.html"))
+  home
     .replace("<!--METADATA-->", () => metadata())
     .replace("/*STYLE*/", () => css + homeCSS)
     .replace("<!--LIST-->", () => list)
@@ -182,9 +185,8 @@ const page =
 await mkdir("dist/vine", { recursive: true });
 await writeFile("dist/vine/index.html", page);
 
-await buildCases({ projects, css, load, fluid: scripts[0], licenses });
+await buildCases({ home, projects, css, load, fluid: scripts[0], licenses });
 
-const publicDir = "../../site/public/";
 for (const path of [
   "CNAME",
   ".nojekyll",
