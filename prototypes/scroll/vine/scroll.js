@@ -89,7 +89,7 @@ function measure() {
         y = view.rootY + 16 + [2, -3, 4, -2][i];
       el.style.left = x - intro.left + "px";
       el.style.top = y - intro.top - scrollY + "px";
-      view.nodes.push({ x, y, el });
+      view.nodes.push({ x, y, el, icon: el.querySelector("svg"), dx: 0, dy: 0 });
     }
   }
   if (phone) {

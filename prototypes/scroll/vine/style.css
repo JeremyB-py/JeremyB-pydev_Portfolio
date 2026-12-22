@@ -294,14 +294,16 @@ article[data-open] {
   height: var(--scene);
   position: relative;
   background:
-    radial-gradient(#ccdcd926 0.85px, transparent 1px) center/15px 15px,
-    linear-gradient(175deg, #23303255, #1a232766);
+    radial-gradient(ellipse at 48% 73%, #142e29a8, transparent 72%),
+    linear-gradient(#b6ece907 1px, transparent 1px) center/24px 24px,
+    linear-gradient(90deg, #b6ece907 1px, transparent 1px) center/24px 24px,
+    #304849f5;
   border-radius: 12px;
-  border: 1px solid #17181616;
+  border: 1px solid #b1f7e516;
   overflow: hidden;
 }
 .caption span {
-  color: #304941;
+  color: #d3ded9;
   font: var(--mono);
   font-size: 12px;
   text-transform: uppercase;
@@ -337,10 +339,10 @@ article[data-open] {
   white-space: nowrap;
 }
 .scene {
-  color: #152421;
+  color: #e6eeeb;
 }
 .thought span {
-  color: #005143;
+  color: var(--foam);
 }
 .story {
   display: grid;
@@ -672,13 +674,6 @@ body:not(.live) h2:before {
     height: clamp(300px, 56svh, 690px);
   }
 }
-.scene {
-  background:
-    radial-gradient(ellipse at 48% 73%, #e4efeb96, transparent 72%),
-    linear-gradient(#a4b2ae3a 1px, transparent 1px) center/24px 24px,
-    linear-gradient(90deg, #a4b2ae3a 1px, transparent 1px) center/24px 24px,
-    #b6c9c6f0;
-}
 .house {
   inset: 34px 0 48px;
   height: calc(100% - 82px);
@@ -797,6 +792,7 @@ article[data-open][data-pruned] .row .call {
   border-radius: 50%;
 }
 #roots svg {
+  pointer-events: none;
   width: 17px;
   height: 17px;
   fill: none;
@@ -1101,4 +1097,31 @@ html:has(#reflection[open]) {
   bottom: auto;
   height: 100vh;
   height: 100lvh;
+}
+
+/* The orbit container shares the vine's clipped document coordinates. */
+#orbits,
+#orbits i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+body:not(.live) #orbits {
+  display: none;
+}
+#orbits i {
+  background:
+    radial-gradient(ellipse 12% 5% at 44% 42%, #edfffc, transparent),
+    radial-gradient(ellipse 6% 9% at 61% 57%, #9dffea, transparent),
+    radial-gradient(
+      closest-side,
+      #24caa1,
+      #1caf8e 23%,
+      #4deac0 34%,
+      #88ffda 36%,
+      #21ebac70 40%,
+      #19d5a13d 61%,
+      transparent
+    );
 }

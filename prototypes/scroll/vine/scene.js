@@ -121,7 +121,8 @@ function createScene(item, index) {
     const c = sheet.getContext("2d");
     setup(c);
     const half = w / (2 * scale);
-    // A quiet streetscape behind the foreground elevation.
+    // Keep the distant buildings subdued on the dark drafting grid.
+    c.globalAlpha = 0.42;
     const horiz = 215;
     for (const side of [-1, 1]) {
       c.save();
@@ -212,6 +213,7 @@ function createScene(item, index) {
       ],
       "#b5b9b0",
     );
+    c.globalAlpha = 1;
     // Leave the loose sections' footprints visible under the moving façade.
     for (const part of parts) {
       box(

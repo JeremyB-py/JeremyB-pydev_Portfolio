@@ -180,7 +180,7 @@ function revealRoots() {
   layout(false);
   if (!calm.checked)
     [...roots.children].forEach((el, i) =>
-      el.animate(
+      el.querySelector("svg").animate(
         [
           { opacity: 0, transform: "scale(.55)" },
           { opacity: 1, transform: "none" },

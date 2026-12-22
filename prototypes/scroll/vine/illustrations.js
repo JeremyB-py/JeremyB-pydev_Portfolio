@@ -483,7 +483,7 @@ function illustrate(index, tools) {
         2,
       );
       c.setLineDash([]);
-      text(c, "APP", -54, -49, 16);
+      text(c, "APP", -54, -49, 16, paper);
       for (let j = 0; j < 7; j++) {
         const y = -99 + 19 * j;
         panel(c, 24, y, 46, 18, stone, 3);
@@ -492,7 +492,7 @@ function illustrate(index, tools) {
       }
       disk(c, 47, -24, 24, paper, ink, 3);
       box(c, 32, -28, 30, 8, ink);
-      text(c, "ANDROID", 47, -110, 15);
+      text(c, "ANDROID", 47, -110, 15, paper);
     });
     const keys = sprite(106, 77, (c) => {
       box(c, -52, -37, 104, 74, shadow);

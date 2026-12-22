@@ -39,6 +39,21 @@ try {
     await page.waitForFunction(() => finale.position.amount === 1);
     await page.waitForTimeout(650);
     await shot("flower");
+    if (width === 390) {
+      // Released orbs should keep moving independently of the vine loop.
+      await page.waitForFunction(
+        () => $("#orbits").getAnimations({ subtree: true }).length === 19,
+      );
+      const movingOrb = () =>
+        page.evaluate(() => {
+          const rect = $("#orbits i").getBoundingClientRect();
+          return [rect.x, rect.y];
+        });
+      const before = await movingOrb();
+      await page.waitForTimeout(370);
+      assert.notDeepEqual(await movingOrb(), before);
+    }
+    if (width === 320) assert(await page.locator("#orbits").isHidden());
     console.log(
       width,
       await page.evaluate(() => [
@@ -152,6 +167,7 @@ try {
       } else await page.mouse.move(point.x, point.y);
       await page.waitForTimeout(375);
       await shot("magnet");
+      assert(await page.locator("#orbits").isHidden());
       if (touch) {
         await touch.send("Input.dispatchTouchEvent", {
           type: "touchEnd",
@@ -195,6 +211,41 @@ try {
     );
     await page.waitForTimeout(900);
     await shot("roots");
+    assert.equal(
+      await page.evaluate(
+        () => $("#orbits").getAnimations({ subtree: true }).length,
+      ),
+      0,
+    );
+    const archive = () =>
+      page.evaluate(() =>
+        view.nodes.map(({ el, icon }) => {
+          const button = el.getBoundingClientRect(),
+            glyph = icon.getBoundingClientRect();
+          return {
+            x: button.x,
+            y: button.y,
+            dx: glyph.x + glyph.width / 2 - button.x - 22,
+            dy: glyph.y + glyph.height / 2 - button.y - 22,
+          };
+        }),
+      );
+    const first = await archive();
+    await page.waitForTimeout(520);
+    const second = await archive();
+    if (width === 320) assert.deepEqual(first, second);
+    else assert.notDeepEqual(first, second);
+    if (width === 1366) {
+      await page.mouse.move(first[1].x + 35, first[1].y + 15);
+      await page.waitForTimeout(330);
+      await shot("over");
+      assert((await archive())[1].dy < -1);
+    }
+    for (const [i, node] of (await archive()).entries()) {
+      assert.equal(first[i].x, node.x);
+      assert.equal(first[i].y, node.y);
+      assert(Math.abs(node.dx) < 10 && Math.abs(node.dy) < 12);
+    }
     assert(
       await page.evaluate(
         () =>

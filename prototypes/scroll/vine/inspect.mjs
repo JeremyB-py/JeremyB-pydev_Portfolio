@@ -23,7 +23,9 @@ try {
           canvas.width = 424 * 3;
           canvas.height = 263 * 5;
           const ctx = canvas.getContext("2d");
-          ctx.fillStyle = "#f4f8f6";
+          ctx.fillStyle = getComputedStyle(
+            items[0].pane.querySelector(".scene"),
+          ).backgroundColor;
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           for (let i = 1; i <= 5; i++) {
             const img = items[i].pane.querySelector("canvas");

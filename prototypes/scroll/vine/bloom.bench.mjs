@@ -12,18 +12,46 @@ try {
   });
   await page.context().setOffline(true);
   page.on("pageerror", (e) => console.log(e.message));
-  await page.goto(pathToFileURL("dist/vine/index.html").href);
+  // Measure submitted work as well as browser callbacks on fast desktops.
+  await page.addInitScript(() => {
+    const proto = WebGL2RenderingContext.prototype;
+    const submit = proto.drawArraysInstanced;
+    window.bloomFrames = [];
+    proto.drawArraysInstanced = function (...args) {
+      if (this.canvas.id === "vine")
+        bloomFrames.push([
+          args[3],
+          this.drawingBufferWidth * this.drawingBufferHeight,
+        ]);
+      return submit.apply(this, args);
+    };
+  });
+  await page.goto(
+    pathToFileURL(process.argv[2] || "dist/vine/index.html").href,
+  );
   await page.evaluate(() => document.fonts.ready);
   await page.locator("#skip").click();
   await page.waitForFunction(() => !moving && finale.position.amount === 1);
   await page.waitForTimeout(900);
+  await page.evaluate(() => (bloomFrames.length = 0));
+  await page.waitForTimeout(3000);
+  console.log(
+    "Idle bloom over three seconds",
+    await page.evaluate(() => ({
+      draws: bloomFrames.length,
+      compositedOrbs:
+        document.querySelector("#orbits")?.getAnimations({ subtree: true })
+          .length ?? 0,
+      pixels: bloomFrames.reduce((sum, f) => sum + f[1], 0),
+    })),
+  );
   // Count delivered animation callbacks while a pointer circles the bloom.
   console.log(
     await page.evaluate(async () => {
       const { x, y, r } = finale.position,
         intervals = [];
-      let start = performance.now(),
-        prev = start;
+      let prev = performance.now();
+      bloomFrames.length = 0;
       for (let n = 0; n < 300; n++) {
         const t = await new Promise(requestAnimationFrame);
         if (n >= 20) intervals.push(t - prev);
@@ -40,6 +68,13 @@ try {
         webgl: document.body.classList.contains("live"),
         density: devStats.get("Vine"),
         frames: intervals.length,
+        draws: bloomFrames.length,
+        segmentsPerDraw: Math.round(
+          bloomFrames.reduce((sum, f) => sum + f[0], 0) / bloomFrames.length,
+        ),
+        pixelsPerDraw: Math.round(
+          bloomFrames.reduce((sum, f) => sum + f[1], 0) / bloomFrames.length,
+        ),
         meanMs: intervals.reduce((s, v) => s + v, 0) / intervals.length,
         p95Ms: intervals.sort((a, b) => a - b)[
           Math.floor(0.95 * intervals.length)

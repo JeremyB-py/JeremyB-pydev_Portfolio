@@ -1,7 +1,7 @@
 // The petals, corona and floating orbs are tapered segments and beads in
 // the same height field as the vine. Emit them before magnetic attraction.
 // Only the exposed annulus needs geometry under the frosted contact pane.
-function liquidFlower(bloom, time, seg, bead, quality) {
+function liquidFlower(bloom, time, seg, bead, quality, drawOrbs = true) {
   const { sin, cos, PI } = Math;
   const { x, y, r, progress } = bloom;
   if (!progress) return;
@@ -112,22 +112,84 @@ function liquidFlower(bloom, time, seg, bead, quality) {
       scale * 0.102 * corona,
     );
   }
-  if (!lift) return;
-  for (let i = 0; i < 19; i++) {
-    const a =
-      i * 2.39996 +
-      time * (0.051 + 0.016 * cos(i * 39)) +
-      0.049 * sin(time + i);
-    const distance =
-      scale * (0.83 + lift * (0.29 + 0.125 * sin(i * 71 + time * 0.65)));
-    const size =
-      lift * scale * (0.016 + 0.036 * (0.5 + 0.5 * cos(i * 42)) ** 2);
-    bead(
-      x + distance * cos(a),
-      y + distance * sin(a) + scale * 0.034 * sin(time * 1.4 + i),
-      size,
-      1,
-      -0.1,
-    );
+  if (!lift || !drawOrbs) return;
+  for (let i = 0; i < orbCount; i++) {
+    const [dx, dy] = orbOffset(i, time, scale, lift);
+    bead(x + dx, y + dy, lift * orbRadius(i, scale), 1, -0.1);
   }
+}
+
+const orbCount = 19;
+function orbRadius(i, scale) {
+  return scale * (0.016 + 0.036 * (0.5 + 0.5 * Math.cos(i * 42)) ** 2);
+}
+
+// Use the same trajectories for the interactive surface and the idle orbs.
+function orbOffset(i, time, scale, lift) {
+  const { sin, cos } = Math;
+  const a =
+    i * 2.39996 + time * (0.051 + 0.016 * cos(i * 39)) + 0.049 * sin(time + i);
+  const distance =
+    scale * (0.83 + lift * (0.29 + 0.125 * sin(i * 71 + time * 0.65)));
+  return [
+    distance * cos(a),
+    distance * sin(a) + scale * 0.034 * sin(time * 1.4 + i),
+  ];
+}
+
+// After release, let the compositor drift small pre-painted glows between
+// liquid frames. A nearby magnet immediately hands them back to WebGL.
+function floatingOrbs(track) {
+  const layer = document.createElement("div");
+  layer.id = "orbits";
+  layer.hidden = true;
+  track.append(layer);
+  const animations = [];
+  function cancel() {
+    for (const anim of animations) anim.cancel();
+    animations.length = 0;
+    until = 0;
+  }
+  let until = 0,
+    radius = 0;
+  return (bloom, now, enabled) => {
+    if (!enabled) {
+      if (!layer.hidden) {
+        layer.hidden = true;
+        cancel();
+      }
+      return;
+    }
+    const { x, y, r } = bloom;
+    if (layer.hidden) layer.hidden = false;
+    layer.style.transform = "translate(" + x + "px," + (scrollY + y) + "px)";
+    if (now < until && radius === r) return;
+    if (!layer.childElementCount) {
+      for (let i = 0; i < orbCount; i++)
+        layer.append(document.createElement("i"));
+    }
+    radius = r;
+    // The paths are slow. Interpolate quarter-second samples on the
+    // compositor and replace them shortly before the ten-second run ends.
+    cancel();
+    until = now + 9800;
+    for (const [i, orb] of [...layer.children].entries()) {
+      const size = orbRadius(i, r) * 5.3;
+      orb.style.width = orb.style.height = size + "px";
+      const frames = Array.from({ length: 41 }, (_, j) => {
+        const [dx, dy] = orbOffset(i, now / 1000 + j / 4, r, 1);
+        return {
+          transform:
+            "translate3d(" +
+            (dx - size / 2).toFixed(2) +
+            "px," +
+            (dy - size / 2).toFixed(2) +
+            "px,0)",
+        };
+      });
+      const animation = orb.animate(frames, { duration: 10000, fill: "both" });
+      animation.startTime = now;
+      animations.push(animation);
+    }
+  };
 }

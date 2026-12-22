@@ -12,7 +12,7 @@ Run from `prototypes/scroll` with Node 24 and the original study's dependencies 
 - `node vine/finale.test.mjs` checks the shortcut, reversible bloom, petal attraction, archive targets and mirror at four viewport sizes. It saves captures under `dist/finale-*` and includes a reduced motion run.
 - `node vine/cases.test.mjs` checks all project pages at three widths, including table of contents links, local media and game selection.
 - `node vine/folding.test.mjs` checks project section stacking, scroll reversal, manual folds and reduced motion. It samples frame intervals and checks scroll position and document height throughout a round trip.
-- `node vine/bloom.bench.mjs` samples frame intervals while a simulated cursor circles the open flower in a 390 × 844 Chrome viewport at 2× device scale. This measures the host machine, so check real phones separately.
+- `node vine/bloom.bench.mjs` counts three seconds of idle WebGL draws and samples frame intervals while a simulated cursor circles the open flower in a 390 × 844 Chrome viewport at 2× device scale. This measures the host machine, so check real phones separately.
 - The original study still builds separately with `npm run build`.
 
 ## Comparing the modes
@@ -52,15 +52,15 @@ Each animation should make a decision Jeremy faced during development visible. S
 
 The landing pulls characters from the actual heading and project calls. The About comment and `skip_to("contact info")` link work throughout. Manual scrolling interrupts the journey. The contact anchor also works without JavaScript.
 
-The last stretch of scroll opens the passionflower in two whorls, uncurls the filaments and releases seafoam droplets. Reverse to gather everything back into the vine. `liquidFlower.js` adds the petals and droplets to the vine’s WebGL pass before local attraction, so hovering or holding near a petal pulls it toward you. The renderer caps pixel density during the bloom and simplifies the geometry at low quality. Reduced motion shows the finished flower. Without WebGL, the page scales a cached illustration from `bloom.js`.
+The last stretch of scroll opens the passionflower in two whorls, uncurls the filaments and releases seafoam droplets. Reverse to gather everything back into the vine. `liquidFlower.js` adds the petals and droplets to the vine’s WebGL pass before local attraction, so hovering or holding near a petal pulls it toward you. Once released, the 19 orbs follow the same paths on independent transform animations. A nearby magnet returns them to the liquid surface. The renderer caps pixel density during the bloom and simplifies the geometry at low quality. Reduced motion shows the finished flower. Without WebGL, the page scales a cached illustration from `bloom.js`.
 
-Select `return fruition` to reveal four green nodes in the top branch. Each has a 44-pixel hit area and a label on hover or keyboard focus. Fold all simply resets the outline. The infinity node for jeremyb.dev opens a recursive snapshot of the page. The mirror draws the live WebGL surface and measured text into a single source image. It reuses the geometry, neon strands and mipmaps in `site/src/mirror.ts`. Steer with the pointer or touch. The zoom can be paused and starts paused under reduced motion. Close with Escape or Close.
+Select `return fruition` to reveal four green nodes in the top branch. The beads and icons drift and respond to the pointer. Each has a stationary 44-pixel hit area and a label on hover or keyboard focus. Fold all simply resets the outline. The infinity node for jeremyb.dev opens a recursive snapshot of the page. The mirror draws the live WebGL surface and measured text into a single source image. It reuses the geometry, neon strands and mipmaps in `site/src/mirror.ts`. Steer with the pointer or touch. The zoom can be paused and starts paused under reduced motion. Close with Escape or Close.
 
 ## Case studies
 
 `cases.mjs` uses the production manifest, Markdown, media and game player. Each page shares the landing page's fonts, glass header, colors and interactive vine. The return link uses the project slug to open that scene again or returns to the revealed archive. The portfolio case study comes from `vine/portfolio.md`. The embedded map uses `site/src/constellation.ts` with a local theme root. Only the map switches palettes.
 
-The default dark colors live in base.css. The mirror reads these properties when capturing the page. The code illustrations keep a lighter drafting surface for contrast.
+The default dark colors live in base.css. The mirror reads these properties when capturing the page. The code illustrations sit on a subtle dark teal grid with light captions.
 
 Case study sections keep their full height in normal flow while scrolling. The renderer clips each opening and translates the titles that follow it, so the scroll range stays stable even with long galleries. The heading sticks below the site bar as the article passes underneath, then the branch retracts. Only explicit clicks on a heading can remove its space or glide to its position. Reduced motion opens the full article without the scroll animation. The build reserves screenshot dimensions before lazy images load.
 
