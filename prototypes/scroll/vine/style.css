@@ -47,7 +47,7 @@ main {
 }
 .intro {
   height: clamp(214px, 33svh, 410px);
-  padding-top: var(--head);
+  padding-top: calc(var(--head) + 16px);
   box-sizing: content-box;
   display: flex;
   flex-direction: column;
@@ -741,6 +741,9 @@ article[data-open][data-pruned] .row .call {
   line-height: 1.55;
   margin: 0;
   text-wrap: balance;
+}
+.about p + p {
+  margin-top: 0.8em;
 }
 .about p:before {
   content: "# ";
