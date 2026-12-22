@@ -51,7 +51,8 @@ document.body.append(screenGuide);
 let wake = () => {};
 function measure() {
   const main = $("main").getBoundingClientRect(),
-    root = $("h1 em").getBoundingClientRect();
+    root = $("h1 em").getBoundingClientRect(),
+    origin = thoughtOrigin($("h1 em"));
   const w = document.documentElement.clientWidth,
     h = document.documentElement.clientHeight;
   const phone = w <= 720;
@@ -73,7 +74,9 @@ function measure() {
     left: main.left,
     width: main.width,
     top: $("#blocks").getBoundingClientRect().top + scrollY,
-    rootX: root.left + root.width * 0.63,
+    titleLeft: $("h1").getBoundingClientRect().left,
+    rootX: origin.x,
+    originY: origin.y + scrollY,
     rootY: root.bottom + scrollY + 3,
   };
   view.nodes = [];

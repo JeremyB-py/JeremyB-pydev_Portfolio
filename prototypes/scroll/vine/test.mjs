@@ -66,6 +66,30 @@ try {
     console.log(width, initial.live ? "WebGL" : "fallback");
     assert.equal(initial.width, width);
     assert.equal(initial.rows.length, 6);
+    const headline = await page.evaluate(() => {
+      const keyword = $("h1 span");
+      const code = document.createRange();
+      code.setStart(keyword.nextSibling, 1);
+      code.setEnd(keyword.nextSibling, 2);
+      const gap =
+        code.getBoundingClientRect().left -
+        keyword.getBoundingClientRect().right;
+      const thought = $("h1 em").getBoundingClientRect();
+      const x = view.rootX,
+        y = view.originY;
+      const stem = [x, y, x - 40, y + 12, 2, 4, 0, 0];
+      attractSurface(stem, { x: x - 12, y: y + 52, touch: true }, 1, { x, y });
+      return {
+        spaced: gap > parseFloat(getComputedStyle(keyword).fontSize) * 0.3,
+        attached:
+          x > thought.left &&
+          x < thought.right &&
+          y > thought.top &&
+          y <= thought.bottom,
+        pinned: stem[0] === x && stem[1] === y && stem[3] > y + 12,
+      };
+    });
+    assert.deepEqual(headline, { spaced: true, attached: true, pinned: true });
     assert(initial.rows.every((row) => row.entry === 0));
     const first = initial.rows[0],
       second = initial.rows[1];

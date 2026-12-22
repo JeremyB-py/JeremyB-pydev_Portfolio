@@ -19,8 +19,8 @@ try {
   small {display:flex;align-items:center;gap:14px; color:#74ffda; font:500 29px Plex; letter-spacing:-1px}
   h1 {font:800 86px/1.1 Manrope; letter-spacing:-5px; margin:57px 0 8px}
   p {font:500 45px/1.1 Manrope; margin:0;letter-spacing:-2px; color:#c4d7d2}
-  div {margin-top:78px;font:700 35px Manrope;letter-spacing:-1.7px}
-  span {font:500 31px Plex; color:#adbfba}
+  div {margin-top:49px;font:700 35px Manrope;letter-spacing:-1.7px}
+  span {margin-inline-end:0.34em;font:500 31px Plex; color:#adbfba}
   em {font:italic 42px Georgia; color:#74ffda}
   aside {position:absolute;left:880px;top:265px;color:#74ffda;filter:drop-shadow(0 0 22px #30ffc590)}
   aside svg {width:100px;height:100px}
@@ -42,15 +42,35 @@ try {
     const x = 930,
       y = 315,
       r = 245;
-    const point = (t) => [
-      75 + 762 * t,
-      413 + 7 * Math.sin(6 * t) - 62 * t ** 6,
-      0.25 + 6 * t * t + Math.sin(12 * t) ** 2 * 1.2,
-    ];
-    for (let i = 0; i < 100; i++) {
-      const [a, b, c] = point(i / 100),
-        [d, e, f] = point((i + 1) / 100);
-      seg(a, b, d, e, c, f);
+    // Grow the same two-lobed leaves from a stem rooted in the underscore.
+    const root = thoughtOrigin(document.querySelector("em"));
+    const chain = segmentChain(seg);
+    const stem = (t) => {
+      const u = 1 - t;
+      return [
+        u ** 3 * root.x +
+          3 * u * u * t * (root.x + 6) +
+          3 * u * t * t * 639 +
+          t ** 3 * 805,
+        u ** 3 * root.y +
+          3 * u * u * t * 576 +
+          3 * u * t * t * 520 +
+          t ** 3 * 367,
+        2.2 + t * 10 + 1.25 * Math.sin(t * 12),
+      ];
+    };
+    chain(86, stem);
+    bead(root.x, root.y, 3.1, 1);
+    for (const [t, angle, length, seed] of [
+      [0.22, 2.96, 55, 13],
+      [0.22, 2.18, 36, 6],
+      [0.47, 0.55, 70, 3],
+      [0.47, -0.88, 51, 12],
+      [0.66, -1.45, 76, 8],
+      [0.66, 0.21, 48, 21],
+    ]) {
+      const [sx, sy] = stem(t);
+      foldedLeaf(chain, 5, sx, sy, angle, length, seed);
     }
     liquidFlower({ x, y, r, progress: 1 }, 5, seg, bead, 1);
     for (let i = 0; i < 80; i++) {

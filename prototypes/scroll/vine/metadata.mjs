@@ -1,5 +1,5 @@
 const origin = "https://jeremyb.dev";
-const image = origin + "/og-vine.png?v=2";
+const image = origin + "/og-vine.png?v=3";
 const alt =
   "Jeremy Brown, full-stack engineer. A seafoam ferrofluid passionflower surrounds a two-tone green star with curved spikes.";
 export const escape = (s) =>

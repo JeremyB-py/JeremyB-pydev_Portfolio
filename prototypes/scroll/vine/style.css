@@ -111,6 +111,7 @@ p {
 }
 
 h1 span {
+  margin-inline-end: 0.34em;
   font:
     500 0.69em Plex,
     monospace;
