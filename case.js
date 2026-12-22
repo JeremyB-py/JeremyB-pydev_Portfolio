@@ -211,10 +211,67 @@ function renderer(canvas) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
+// Attach the liquid to the ink of the underscore, even when the browser
+// substitutes a different italic font or scales text on a phone.
+function thoughtOrigin(em) {
+  const index = em.textContent.indexOf("_");
+  const range = document.createRange();
+  range.setStart(em.firstChild, index);
+  range.setEnd(em.firstChild, index + 1);
+  const box = range.getBoundingClientRect();
+  const style = getComputedStyle(em);
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.font = [
+    style.fontStyle,
+    style.fontWeight,
+    style.fontSize,
+    style.fontFamily,
+  ].join(" ");
+  const glyph = ctx.measureText("_");
+  const baseline = box.bottom - glyph.fontBoundingBoxDescent;
+  return {
+    x: box.left + box.width / 2,
+    y: Number.isFinite(baseline)
+      ? baseline + glyph.actualBoundingBoxDescent - 1
+      : box.bottom - box.height * 0.1,
+  };
+}
+
+function segmentChain(seg) {
+  return function chain(n, at, accent = 0) {
+    let [x, y, r] = at(0);
+    for (let i = 1; i <= n; i++) {
+      const [u, v, s] = at(i / n);
+      seg(x, y, u, v, r, s, accent);
+      x = u;
+      y = v;
+      r = s;
+    }
+  };
+}
+// Two tapered lobes sweeping to a common point form a folded leaf.
+function foldedLeaf(chain, time, x, y, angle, length, seed) {
+  const { sin, cos, PI } = Math;
+  const a = angle + 0.055 * sin(time * 0.94 + seed);
+  const dx = cos(a),
+    dy = sin(a);
+  for (const edge of [-1, 1]) {
+    chain(11, (t) => {
+      const bulge = sin(PI * t);
+      const arc = length * (bulge * (edge * 0.099 + 0.105) + 0.09 * t * t);
+      return [
+        x + dx * length * t - dy * arc,
+        y + dy * length * t + dx * arc,
+        0.55 + length * (0.104 * bulge + 0.036 * (1 - t)),
+      ];
+    });
+  }
+}
+
 // Pull existing material in the plane of the screen. This pass operates on
 // the actual stem, branch, leaf and bud segments, including their motion.
 // The field and its first derivative vanish at the edge of the disk.
-function attractSurface(lines, field, strength) {
+function attractSurface(lines, field, strength, anchor) {
   const { x, y, touch } = field;
   const reach = touch ? 108 : 135;
   let distance = reach,
@@ -245,7 +302,12 @@ function attractSurface(lines, field, strength) {
     for (let j = 0; j <= 2; j += 2) {
       const a = x - lines[i + j],
         b = y - lines[i + j + 1];
-      const weight = falloff(Math.hypot(a, b));
+      let weight = falloff(Math.hypot(a, b));
+      // Keep the source attached to the type while the nearby stem stretches.
+      if (anchor)
+        weight *= ease(
+          Math.hypot(lines[i + j] - anchor.x, lines[i + j + 1] - anchor.y) / 48,
+        );
       const k = (touch ? 0.97 : 0.65) * strength * weight;
       lines[i + j] += a * k;
       lines[i + j + 1] += b * k;
@@ -477,16 +539,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     };
     const bead = (x, y, r, g = 0, lift = 0) =>
       seg(x, y, x + 0.01, y, r, r, g, lift);
-    function chain(n, at, accent = 0) {
-      let [x, y, r] = at(0);
-      for (let i = 1; i <= n; i++) {
-        const [u, v, s] = at(i / n);
-        seg(x, y, u, v, r, s, accent);
-        x = u;
-        y = v;
-        r = s;
-      }
-    }
+    const chain = segmentChain(seg);
     const side = view.left,
       unit = Math.min(side * (finale ? 0.212 : 0.175), 39),
       base = side * 0.49;
@@ -504,7 +557,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
           0.34 * sin((y - y0) * 0.029 - time * 0.18));
     const trunkR = (y) =>
       unit *
-      (0.66 +
+      (0.74 +
         0.17 * sin((y - y0) * 0.032 + time * 0.33) +
         0.13 * cos((y - y0) * 0.049 - time * 0.54));
     // A moving crest pools material at a wide base. Neighboring peaks
@@ -544,23 +597,8 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         seg(mx, my, sx + dx * reach, sy + dy * reach, size * 0.51, 0.42);
       }
     }
-    // Two tapered lobes sweeping to a common point form a folded leaf.
-    function leaf(x, y, angle, length, seed) {
-      const a = angle + 0.055 * sin(time * 0.94 + seed);
-      const dx = cos(a),
-        dy = sin(a);
-      for (const edge of [-1, 1]) {
-        chain(11, (t) => {
-          const bulge = sin(PI * t);
-          const arc = length * (bulge * (edge * 0.099 + 0.105) + 0.09 * t * t);
-          return [
-            x + dx * length * t - dy * arc,
-            y + dy * length * t + dx * arc,
-            0.55 + length * (0.104 * bulge + 0.036 * (1 - t)),
-          ];
-        });
-      }
-    }
+    const leaf = (x, y, angle, length, seed) =>
+      foldedLeaf(chain, time, x, y, angle, length, seed);
     function tendril(x, y, length, dir, seed) {
       const a = time * 0.53 + seed;
       chain(36, (t) => {
@@ -574,31 +612,91 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       });
     }
     const start = Math.max(-130, y0 + unit * 0.68);
-    const stop = Math.min(h + 100, start + (end - start) * ease(age / 920));
+    // Run from the thought to the first knot, then down the page.
+    // As before, scrolling or reduced motion skips the whole flourish.
+    const reach = finale ? ease(age / 480) : 1;
+    const stop = Math.min(
+      h + 100,
+      start + (end - start) * ease(finale ? (age - 380) / 850 : age / 920),
+    );
     if (y0 > -140) {
       const size = unit * 1.55,
         cy = y0 + unit * 0.88;
-      chain(44, (t) => [
-        view.rootX + (base - view.rootX) * t,
-        y0 +
-          sin(t * PI) * 4 +
-          unit * t ** 10 * 0.95 +
-          1.4 * sin(time * 0.71 + t * 7),
-        0.8 + t * 1.65 + (size - 2) * t ** 11,
-      ]);
-      bead(base, cy, size);
-      crown(base, cy, size, -1.15, 2.55, 9, unit * 2.23, 7);
-      crown(base, cy, size, 0.77, 1.5, 6, unit * 1.94, 9);
-      leaf(base - unit * 0.3, cy - unit * 0.5, -2.25, unit * 3.16, 2);
-      tendril(base, cy - unit * 0.38, unit * 1.54, 1, 2);
-      leaf(base + unit * 0.45, cy + 0.38 * unit, 0.47, unit * 2.18, 6);
-      for (let i = 0; i < 5; i++) {
-        const a = i * 1.22 + sin(time * 0.46 + i) * 0.1;
-        bead(
-          base + cos(a) * unit * 2.8,
-          cy + sin(a) * unit * 2.55,
-          unit * (0.06 + 0.11 * sw(i)),
+      const span = view.rootX - base;
+      const origin = finale ? view.originY - scrollY : y0;
+      const width = small ? 2.45 : 3.65;
+      const stem = (t) => {
+        // Leave the type vertically and flatten into the horizontal stem.
+        const turn = Math.min(1, (span * t) / (small ? 29 : 57));
+        const sway =
+          sin(t * PI) * (small ? 2.7 : 4) + 1.4 * sin(time * 0.71 + t * 7);
+        return [
+          view.rootX - span * t * (1 - (1 - turn) ** 2),
+          origin +
+            (y0 - origin + sway) * (1 - (1 - turn) ** 3) +
+            unit * t ** 10 * 0.95,
+          width * (0.48 + 0.75 * Math.sqrt(t) + 0.08 * sin(15 * t + time)) +
+            (size - width) * t ** 11,
+        ];
+      };
+      chain(56, (t) => stem(t * reach));
+      if (finale) bead(view.rootX, origin, width * 0.77, 1);
+      if (finale && !view.nodes.length) {
+        const sprig = (t, angle, length, seed) => {
+          if (reach <= t) return;
+          const [x, y] = stem(t);
+          leaf(
+            x,
+            y,
+            angle,
+            length * ease((reach - t) / Math.min(0.15, 1 - t)),
+            seed,
+          );
+        };
+        // The title is centered independently of the left gutter.
+        const room = view.titleLeft - base;
+        const blade = Math.min(span * 0.084, room * 0.42, small ? 22 : 66);
+        const fork = Math.max(
+          0.74,
+          1 - (room - blade * (small ? 0.6 : 1) - 5) / span,
         );
+        sprig(fork, small ? -1.14 : -0.92, blade, 17);
+        sprig(fork, 0.27, blade * 0.76, 32);
+        sprig(0.54, 2.67, blade * (small ? 0.95 : 0.56), 8);
+      }
+      if (reach < 1) {
+        const [x, y] = stem(reach);
+        bead(x, y, width * 1.55 * (1 - reach ** 10), 1);
+      }
+      if (reach > 0.93) {
+        const growth = ease((reach - 0.93) / 0.07);
+        const bud = size * growth;
+        bead(base, cy, bud);
+        crown(base, cy, bud, -1.15, 2.55, 9, growth * unit * 2.23, 7);
+        crown(base, cy, bud, 0.77, 1.5, 6, growth * unit * 1.94, 9);
+        leaf(
+          base - unit * 0.3,
+          cy - unit * 0.5,
+          -2.25,
+          growth * unit * 3.16,
+          2,
+        );
+        tendril(base, cy - unit * 0.38, growth * unit * 1.54, 1, 2);
+        leaf(
+          base + unit * 0.45,
+          cy + 0.38 * unit,
+          0.47,
+          growth * unit * 2.18,
+          6,
+        );
+        for (let i = 0; i < 5; i++) {
+          const a = i * 1.22 + sin(time * 0.46 + i) * 0.1;
+          bead(
+            base + cos(a) * unit * 2.8,
+            cy + sin(a) * unit * 2.55,
+            growth * unit * (0.06 + 0.11 * sw(i)),
+          );
+        }
       }
     }
     if (stop > start) {
@@ -692,7 +790,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       crown(x, y, s, -0.16, 2.19, 7, unit * 1.62, i * 7 + 4, activity);
       if (i % 2 === 0)
         crown(x, y, s, PI, 2.21, 6, unit * 1.09, i * 13, activity);
-      const branchR = (small ? 2.65 : 3.8) * (1 + load * 0.72);
+      const branchR = (small ? 3.05 : 4.4) * (1 + load * 0.72);
       chain(40, (t) => [
         along(t),
         at(t),
@@ -737,6 +835,13 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       if (length > unit * 2) {
         const z = unit * Math.min(1, length / 120);
         leaf(x + node, nodeY, 0.63, z * (1.25 + sw(i) * 0.72), i * 4);
+        leaf(
+          along(node / length),
+          nodeY,
+          -0.47,
+          Math.min(40, z * (1.35 + sw(i + 3) * 0.8)),
+          i + 13,
+        );
         if (i % 2) tendril(x + node, nodeY, z * 0.64, 1, i);
         if (p > 0.24) {
           const u = 0.78,
@@ -819,7 +924,16 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     }
     if (flowering) liquidFlower(bloom, time, seg, bead, quality);
     if (pull && strength > 0.01) {
-      const hit = attractSurface(segments.subarray(0, used), pull, strength);
+      const anchor =
+        finale && y0 > -70 && Math.abs(pull.x - view.rootX) < 190
+          ? { x: view.rootX, y: view.originY - scrollY }
+          : null;
+      const hit = attractSurface(
+        segments.subarray(0, used),
+        pull,
+        strength,
+        anchor,
+      );
       if (hit && hit.amount > 0.025) {
         const r = (pull.touch ? 22 : 12) * hit.amount;
         bead(hit.x, hit.y, r);
