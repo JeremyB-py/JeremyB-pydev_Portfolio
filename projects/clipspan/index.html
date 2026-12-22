@@ -1,127 +1,61 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#04070f" />
-  <meta name="description" content="ClipSpan: Universal Clipboard Sync · case study · jeremyb.dev portfolio" />
-  <link rel="canonical" href="https://jeremyb.dev/projects/clipspan/" />
-  <meta property="og:type" content="article" />
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:url" content="https://jeremyb.dev/projects/clipspan/" />
-  <meta property="og:title" content="ClipSpan: Universal Clipboard Sync | Jeremy B." />
-  <meta property="og:description" content="ClipSpan: Universal Clipboard Sync · case study · jeremyb.dev portfolio" />
-  <meta property="og:image" content="https://jeremyb.dev/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="ClipSpan: Universal Clipboard Sync, case study preview" />
-  <!-- Open Graph: LinkedIn and others use these tags for link previews -->
-  <title>ClipSpan: Universal Clipboard Sync | Jeremy B.</title>
-  <script>(function(){try{var t=localStorage.getItem('portfolio-theme');var a={"terminal":"ember"};if(t&&a[t])t=a[t];if(t&&["nebula","matrix","ember","paper"].indexOf(t)>=0)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="/assets/site-shell.css?v=f403c076" />
-  <link rel="stylesheet" href="/assets/project.css?v=8848449a" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#222d2d">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClipSpan: Universal Clipboard Sync · Jeremy Brown</title>
+<link rel="canonical" href="https://jeremyb.dev/projects/clipspan/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta name="description" content="One Android app plus Rust/Tauri desktop: clipboard history and sync for Android, Linux, and Windows, with first-run setup, signed updates, and optional E2E account.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Jeremy Brown">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://jeremyb.dev/projects/clipspan/">
+<meta property="og:title" content="ClipSpan: Universal Clipboard Sync · Jeremy Brown">
+<meta property="og:description" content="One Android app plus Rust/Tauri desktop: clipboard history and sync for Android, Linux, and Windows, with first-run setup, signed updates, and optional E2E account.">
+<meta property="og:image" content="https://jeremyb.dev/og-vine.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jeremy Brown, full-stack engineer. A seafoam ferrofluid passionflower surrounds a spark.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ClipSpan: Universal Clipboard Sync · Jeremy Brown">
+<meta name="twitter:description" content="One Android app plus Rust/Tauri desktop: clipboard history and sync for Android, Linux, and Windows, with first-run setup, signed updates, and optional E2E account.">
+<meta name="twitter:image" content="https://jeremyb.dev/og-vine.png">
+<meta name="twitter:image:alt" content="Jeremy Brown, full-stack engineer. A seafoam ferrofluid passionflower surrounds a spark.">
+<link rel="stylesheet" href="../../case.css">
+<script defer src="../../case.js"></script>
+
+
 </head>
 <body>
-  <canvas id="theme-fx" aria-hidden="true"></canvas>
-  <div class="site-wrap">
-          <header class="site-header">
-        <div class="container site-header__inner">
-          <a class="site-logo" href="/#hero">JeremyB.dev</a>
-          <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">
-            Menu
-          </button>
-          <nav id="site-nav" class="site-nav" aria-label="Primary">
-            <a href="/#about">About</a>
-            <a href="/#map">Projects</a>
-            <a href="/#skills">Skills</a>
-            <a href="/#contact">Contact</a>
-          </nav>
-          <div class="site-header__actions">
-            <div class="social-links" aria-label="Social and resume">
-              <a
-                href="mailto:contact@jeremyb.dev"
-                title="Email"
-                aria-label="Email contact@jeremyb.dev"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
-                  />
-                </svg>
-              </a>
-              <a
-                href="https://github.com/JeremyB-py"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="GitHub"
-                aria-label="GitHub profile"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
-                  />
-                </svg>
-              </a>
-              <a
-                href="https://www.linkedin.com/in/jeremyb-pydev/"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="LinkedIn"
-                aria-label="LinkedIn profile"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
-                  />
-                </svg>
-              </a>
-              <a
-                id="resume-link"
-                href="/docs/JeremyB_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Resume"
-                aria-label="Resume (PDF)"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"
-                  />
-                </svg>
-              </a>
-            </div>
-            <div
-              class="theme-switcher"
-              role="group"
-              aria-label="Visual theme"
-              title="Themes: versatile and adaptable UI."
-            >
-              <p class="theme-switcher__hint">
-                Themes: versatile and adaptable UI.
-              </p>
-              <div class="theme-buttons" id="theme-buttons"></div>
-            </div>
-          </div>
-        </div>
-      </header>
-    <main class="project-content">
-      <p class="project-back-row">
-        <a href="/">← Back to portfolio</a>
-      </p>
-    <section class="section">
-<h1>ClipSpan : Universal Clipboard Sync</h1>
-<img class="project-logo" src="/media/clipspan/logo-lockup.png" alt="ClipSpan logo" />
+<div id="fallback" aria-hidden="true"></div><canvas id="vine" aria-hidden="true"></canvas><div id="magnet" aria-hidden="true"></div>
+<header><a class="identity" href="../../index.html"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M20 0c1.6 14 5.5 18.1 20 20-14.2 1.8-18.2 5.6-20 20C18 25.7 14.3 21.8 0 20 14.1 18.1 18.2 14 20 0Z"/><circle cx="32" cy="7" r="3.5"/></svg>
+ <strong>Jeremy Brown</strong><span>Full-stack engineer</span></a>
+<a class="back" href="../../index.html#clipspan">return <em>portfolio</em></a></header>
+<main>
+<div class="title"><h1 style="--length:19">project(<span>"ClipSpan"</span>)</h1>
+<p>Universal Clipboard Sync</p></div>
+<div class="reading">
+<aside><details open><summary>On this page</summary><div><a href="#overview">Overview</a><a href="#media">Media</a><a href="#architecture-highlights">Architecture Highlights</a><a href="#key-features">Key Features</a><a href="#tech-stack">Tech Stack</a><a href="#highlights">Highlights</a><a href="#repository">Repository</a><a href="#skills-demonstrated">Skills Demonstrated</a><a href="#next-steps">Next Steps</a></div></details></aside>
+<article>
+<div class="lead">
+<img width="1024" height="1024" class="project-logo" src="../../media/clipspan/logo-lockup.png" alt="ClipSpan logo" />
 
 <p><strong>ClipSpan</strong> is a cross-platform clipboard history and sync system. Copy or select content on Android and paste it on a Linux or Windows desktop, and the other way around, with searchable history across devices. No root access or unsafe permission workarounds.</p>
 <p><strong>Status:</strong> v0.25.0, in open testing on Android (through Google Play&#39;s testing program), Linux, and Windows. One Android app (companion + ClipSpan Keyboard) and a Rust/Tauri desktop client for Linux and Windows, with first-run setup, code-signed Windows installers (Azure), and signed auto-updates. Also includes a docked history picker, multimedia sync, Wi-Fi sync encrypted with TLS and checked against the pairing QR code, offline-resilient history, encrypted vault backup/restore, Hidden / Recently removed with durable purge, and optional end-to-end encrypted account + relay. macOS planned.</p>
 <blockquote>
 <p><strong>Product site &amp; testing:</strong> <a href="https://clipspan.com/">clipspan.com</a>. Testing is open: sign up there for a tester code.</p>
 </blockquote>
-<hr>
-</section>
-<section class="section">
-<h2>Overview</h2>
+
+
+<div class="tech"><span>stack =</span> [<span>"Kotlin"</span>, <span>"Rust"</span>, <span>"Tauri"</span>, <span>"Android"</span>, <span>"SQLite"</span>]</div>
+</div>
+<section id="overview">
+          <h2><button aria-controls="copy-overview" aria-expanded="true"><span>Overview</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-overview">
 <p>ClipSpan treats clipboard data as <strong>sensitive by default</strong> (passwords, tokens, addresses, code snippets). Local-only LAN pairing remains the default. Explicit user-controlled send/paste validates the protocol first; opt-in automatic sync and optional account/relay paths layer on after that.</p>
 <p>Daily flows:</p>
 <ul>
@@ -131,24 +65,28 @@
 <li>Searchable cross-device history with hide, recently removed, undo, and clear controls</li>
 </ul>
 <p>Install, pair, and daily paste should stay simple, with privacy and user control first.</p>
-<hr>
-</section>
-<section class="section">
-<h2>Media</h2>
+
+</div>
+        </section>
+<section id="media">
+          <h2><button aria-controls="copy-media" aria-expanded="true"><span>Media</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-media">
 <p>A photo copied on the Linux desktop shows up in ClipSpan Keyboard&#39;s history on Android, then an address copied on the phone is pasted on the desktop from the history picker. Every screen is a real capture. Only the clip&#39;s trip between devices is animated.</p>
-<video autoplay muted loop playsinline preload="metadata" width="1600" height="900" poster="/media/clipspan/demo-loop-poster.jpg" aria-label="ClipSpan demo: copy a photo on Linux, it appears on Android; copy an address on Android, paste it on Linux from the history picker">
-  <source src="/media/clipspan/demo-loop.webm" type="video/webm" />
-  <source src="/media/clipspan/demo-loop.mp4" type="video/mp4" />
+<video autoplay muted loop playsinline preload="metadata" width="1600" height="900" poster="../../media/clipspan/demo-loop-poster.jpg" aria-label="ClipSpan demo: copy a photo on Linux, it appears on Android; copy an address on Android, paste it on Linux from the history picker">
+  <source src="../../media/clipspan/demo-loop.webm" type="video/webm" />
+  <source src="../../media/clipspan/demo-loop.mp4" type="video/mp4" />
 </video>
 
 <p>Both histories end with the same clips in the same order:</p>
-<p><img src="/media/clipspan/hero-sync.png" alt="ClipSpan on Android and Linux showing the same clipboard history, linked by the orbit"></p>
+<p><img width="1600" height="900" loading="lazy" src="../../media/clipspan/hero-sync.png" alt="ClipSpan on Android and Linux showing the same clipboard history, linked by the orbit"></p>
 <p>Desktop history picker docked at the top of the screen (hotkey paste into the focused app):</p>
-<p><img src="/media/clipspan/ubuntu-history-screenshot-top.png" alt="ClipSpan desktop with top-docked history picker"></p>
-<hr>
-</section>
-<section class="section">
-<h2>Architecture Highlights</h2>
+<p><img width="1846" height="1050" loading="lazy" src="../../media/clipspan/ubuntu-history-screenshot-top.png" alt="ClipSpan desktop with top-docked history picker"></p>
+
+</div>
+        </section>
+<section id="architecture-highlights">
+          <h2><button aria-controls="copy-architecture-highlights" aria-expanded="true"><span>Architecture Highlights</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-architecture-highlights">
 <h3>Modular Layers</h3>
 <pre><code class="language-text">User interface layer
 Clipboard access layer
@@ -189,11 +127,13 @@ Platform adapter layer
 <li>Offline paste fallback, local image capture, pending push flush on reconnect</li>
 <li>Per-device hide registry, recently removed retention, and vault plaintext that preserves hidden state across restore</li>
 </ul>
-<hr>
-</section>
-<section class="section">
-<h2>Key Features</h2>
-<table>
+
+</div>
+        </section>
+<section id="key-features">
+          <h2><button aria-controls="copy-key-features" aria-expanded="true"><span>Key Features</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-key-features">
+<div class="scroll-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Category</th>
@@ -236,11 +176,13 @@ Platform adapter layer
 <td><code>Dev Workflow</code></td>
 <td><code>./scripts/install-android-debug.sh</code>, <code>./scripts/build-desktop.sh</code>, <code>./scripts/run-server.sh</code> for local account-api/relay.</td>
 </tr>
-</tbody></table>
-<hr>
-</section>
-<section class="section">
-<h2>Tech Stack</h2>
+</tbody></table></div>
+
+</div>
+        </section>
+<section id="tech-stack">
+          <h2><button aria-controls="copy-tech-stack" aria-expanded="true"><span>Tech Stack</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-tech-stack">
 <ul>
 <li><strong>Android:</strong> Kotlin · Gradle · Room · CameraX · ML Kit · FlorisBoard fork · OkHttp · Rust (native keyboard lib)</li>
 <li><strong>Desktop:</strong> Rust · Tauri 2 · Svelte · axum · SQLite · wl-clipboard / xclip / native X11 backend</li>
@@ -248,10 +190,12 @@ Platform adapter layer
 <li><strong>Protocol:</strong> Versioned JSON schemas (<code>pair_bootstrap</code>, <code>device_credential.v1</code>, CLIPBOARD_PUSH / LATEST, vault plaintext v1–v3)</li>
 <li><strong>Tooling:</strong> pytest · cargo test · ADR-documented phases · CHANGELOG-driven version sync</li>
 </ul>
-<hr>
-</section>
-<section class="section">
-<h2>Highlights</h2>
+
+</div>
+        </section>
+<section id="highlights">
+          <h2><button aria-controls="copy-highlights" aria-expanded="true"><span>Highlights</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-highlights">
 <ul>
 <li>User-visible control first: manual Send Clip / Paste validates the protocol before automatic sync.</li>
 <li>Local-first by default; account and relay are opt-in and end-to-end encrypted on the cloud path.</li>
@@ -260,16 +204,20 @@ Platform adapter layer
 <li>Docked desktop history picker and ClipSpan Keyboard keep history next to where you type or paste.</li>
 <li>Offline-resilient history and reconnect flush so copies made away from the hub still converge.</li>
 </ul>
-<hr>
-</section>
-<section class="section">
-<h2>Repository</h2>
+
+</div>
+        </section>
+<section id="repository">
+          <h2><button aria-controls="copy-repository" aria-expanded="true"><span>Repository</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-repository">
 <p>The application codebase is private. Public marketing site: <a href="https://clipspan.com/">clipspan.com</a> (sign up for a tester code).</p>
-<p>Portfolio case study: <a href="https://jeremyb.dev/projects/clipspan/">jeremyb.dev/projects/clipspan/</a></p>
-<hr>
-</section>
-<section class="section">
-<h2>Skills Demonstrated</h2>
+<p>Portfolio case study: <a href="../clipspan/index.html">jeremyb.dev/projects/clipspan/</a></p>
+
+</div>
+        </section>
+<section id="skills-demonstrated">
+          <h2><button aria-controls="copy-skills-demonstrated" aria-expanded="true"><span>Skills Demonstrated</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-skills-demonstrated">
 <ul>
 <li>Cross-platform system design (Android IME + Rust desktop + shared sync protocol)</li>
 <li>Android multi-module Gradle project with composite keyboard build (Kotlin + Rust NDK)</li>
@@ -280,19 +228,22 @@ Platform adapter layer
 <li>ADR-driven phased delivery through account sync, history UX, and frictionless first-run / updater packaging</li>
 <li>Privacy-first product defaults (local-only LAN, password-field guard, ciphertext-only relay)</li>
 </ul>
-<hr>
-</section>
-<section class="section">
-<h2>Next Steps</h2>
+
+</div>
+        </section>
+<section id="next-steps">
+          <h2><button aria-controls="copy-next-steps" aria-expanded="true"><span>Next Steps</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-next-steps">
 <ul>
 <li>Move from Google Play testing to a public Play Store listing</li>
 <li>macOS client</li>
 </ul>
-<hr>
-</section>
-    </main>
-  </div>
-  <script type="module" src="/assets/site-shell.js?v=12c744d4"></script>
-  <script type="module" src="/assets/project-reveal.js?v=52bf9732"></script>
-</body>
-</html>
+
+</div>
+        </section>
+<footer>
+<a class="back" href="../../index.html#clipspan">return <em>portfolio</em></a>
+<details><summary>More projects</summary><div><a href="../trellan/index.html">Trellan</a><a href="../darkstock/index.html">Darkstock</a><a href="../wrinkle-website/index.html">Wrinkle Witch</a><a href="../zap-contributions/index.html">Zap</a><a href="../likely-cause/index.html">Likely Cause</a><a href="../wrinkle-crm/index.html">Wrinkle Witch CRM</a><a href="../referral-tracker/index.html">Referral Tracker</a><a href="../ossg/index.html">OSSG</a><a href="../powerbi/index.html">Power BI</a></div></details>
+</footer>
+</article></div>
+</main></body></html>

@@ -1,132 +1,68 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#04070f" />
-  <meta name="description" content="Wrinkle Witch Website &amp; Multi-App Platform · case study · jeremyb.dev portfolio" />
-  <link rel="canonical" href="https://jeremyb.dev/projects/wrinkle-website/" />
-  <meta property="og:type" content="article" />
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:url" content="https://jeremyb.dev/projects/wrinkle-website/" />
-  <meta property="og:title" content="Wrinkle Witch Website &amp; Multi-App Platform | Jeremy B." />
-  <meta property="og:description" content="Wrinkle Witch Website &amp; Multi-App Platform · case study · jeremyb.dev portfolio" />
-  <meta property="og:image" content="https://jeremyb.dev/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Wrinkle Witch Website &amp; Multi-App Platform, case study preview" />
-  <!-- Open Graph: LinkedIn and others use these tags for link previews -->
-  <title>Wrinkle Witch Website &amp; Multi-App Platform | Jeremy B.</title>
-  <script>(function(){try{var t=localStorage.getItem('portfolio-theme');var a={"terminal":"ember"};if(t&&a[t])t=a[t];if(t&&["nebula","matrix","ember","paper"].indexOf(t)>=0)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="/assets/site-shell.css?v=f403c076" />
-  <link rel="stylesheet" href="/assets/project.css?v=8848449a" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#222d2d">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrinkle Witch Website &amp; Multi-App Platform · Jeremy Brown</title>
+<link rel="canonical" href="https://jeremyb.dev/projects/wrinkle-website/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta name="description" content="Static site, FastAPI backend, Streamlit admin, scheduled jobs; Square Bookings, referrals, specials.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Jeremy Brown">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://jeremyb.dev/projects/wrinkle-website/">
+<meta property="og:title" content="Wrinkle Witch Website &amp; Multi-App Platform · Jeremy Brown">
+<meta property="og:description" content="Static site, FastAPI backend, Streamlit admin, scheduled jobs; Square Bookings, referrals, specials.">
+<meta property="og:image" content="https://jeremyb.dev/og-vine.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jeremy Brown, full-stack engineer. A seafoam ferrofluid passionflower surrounds a spark.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wrinkle Witch Website &amp; Multi-App Platform · Jeremy Brown">
+<meta name="twitter:description" content="Static site, FastAPI backend, Streamlit admin, scheduled jobs; Square Bookings, referrals, specials.">
+<meta name="twitter:image" content="https://jeremyb.dev/og-vine.png">
+<meta name="twitter:image:alt" content="Jeremy Brown, full-stack engineer. A seafoam ferrofluid passionflower surrounds a spark.">
+<link rel="stylesheet" href="../../case.css">
+<script defer src="../../case.js"></script>
+
+
 </head>
 <body>
-  <canvas id="theme-fx" aria-hidden="true"></canvas>
-  <div class="site-wrap">
-          <header class="site-header">
-        <div class="container site-header__inner">
-          <a class="site-logo" href="/#hero">JeremyB.dev</a>
-          <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">
-            Menu
-          </button>
-          <nav id="site-nav" class="site-nav" aria-label="Primary">
-            <a href="/#about">About</a>
-            <a href="/#map">Projects</a>
-            <a href="/#skills">Skills</a>
-            <a href="/#contact">Contact</a>
-          </nav>
-          <div class="site-header__actions">
-            <div class="social-links" aria-label="Social and resume">
-              <a
-                href="mailto:contact@jeremyb.dev"
-                title="Email"
-                aria-label="Email contact@jeremyb.dev"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
-                  />
-                </svg>
-              </a>
-              <a
-                href="https://github.com/JeremyB-py"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="GitHub"
-                aria-label="GitHub profile"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
-                  />
-                </svg>
-              </a>
-              <a
-                href="https://www.linkedin.com/in/jeremyb-pydev/"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="LinkedIn"
-                aria-label="LinkedIn profile"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
-                  />
-                </svg>
-              </a>
-              <a
-                id="resume-link"
-                href="/docs/JeremyB_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Resume"
-                aria-label="Resume (PDF)"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"
-                  />
-                </svg>
-              </a>
-            </div>
-            <div
-              class="theme-switcher"
-              role="group"
-              aria-label="Visual theme"
-              title="Themes: versatile and adaptable UI."
-            >
-              <p class="theme-switcher__hint">
-                Themes: versatile and adaptable UI.
-              </p>
-              <div class="theme-buttons" id="theme-buttons"></div>
-            </div>
-          </div>
-        </div>
-      </header>
-    <main class="project-content">
-      <p class="project-back-row">
-        <a href="/">← Back to portfolio</a>
-      </p>
-    <section class="section">
-<h1>Wrinkle Witch Website &amp; Full-Stack Business Platform</h1>
+<div id="fallback" aria-hidden="true"></div><canvas id="vine" aria-hidden="true"></canvas><div id="magnet" aria-hidden="true"></div>
+<header><a class="identity" href="../../index.html"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M20 0c1.6 14 5.5 18.1 20 20-14.2 1.8-18.2 5.6-20 20C18 25.7 14.3 21.8 0 20 14.1 18.1 18.2 14 20 0Z"/><circle cx="32" cy="7" r="3.5"/></svg>
+ <strong>Jeremy Brown</strong><span>Full-stack engineer</span></a>
+<a class="back" href="../../index.html#wrinkle-website">return <em>portfolio</em></a></header>
+<main>
+<div class="title"><h1 style="--length:24">project(<span>"Wrinkle Witch"</span>)</h1>
+<p>Website &amp; Full-Stack Business Platform</p></div>
+<div class="reading">
+<aside><details open><summary>On this page</summary><div><a href="#overview">Overview</a><a href="#architecture-highlights">Architecture Highlights</a><a href="#key-features">Key Features</a><a href="#tech-stack">Tech Stack</a><a href="#media">Media</a><a href="#highlights">Highlights</a><a href="#repository">Repository</a><a href="#skills-demonstrated">Skills Demonstrated</a><a href="#next-steps">Next Steps</a></div></details></aside>
+<article>
+<div class="lead">
 <p>A modular, multi-application platform built for <strong>The Wrinkle Witch</strong>, a local esthetician business. The project combines a static customer website with a backend API service and internal admin apps, all sharing a single set of core business logic and database models inside a monorepo.</p>
 <p>New tools (CRM features, product systems, booking workflows, analytics) can be added without duplicating authentication, database code, or integrations.</p>
-<hr>
-</section>
-<section class="section">
-<h2>Overview</h2>
+
+
+<div class="tech"><span>stack =</span> [<span>"Python"</span>, <span>"FastAPI"</span>, <span>"Streamlit"</span>, <span>"PostgreSQL"</span>, <span>"Railway"</span>, <span>"Cloudflare"</span>, <span>"HTML"</span>, <span>"CSS"</span>, <span>"JavaScript"</span>]</div>
+</div>
+<section id="overview">
+          <h2><button aria-controls="copy-overview" aria-expanded="true"><span>Overview</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-overview">
 <p>The platform has four main parts:</p>
 <p><strong>Customer-facing website (Static HTML)</strong><br>Hosted as static pages for speed and simplicity (ideal for branding/SEO). Public pages call backend APIs when needed (referrals, unsubscribe, specials).</p>
 <p><strong>Backend API service (FastAPI)</strong><br>A dedicated API layer that performs validation, business logic execution, and database writes. Deployed independently (Railway) and reachable via a stable subdomain.</p>
 <p><strong>Internal admin apps (Streamlit)</strong><br>Admin-facing tools for managing clients, referrals, specials/packages, and internal workflows. Protected behind database-backed authentication with roles.</p>
 <p><strong>Scheduled jobs (<code>/jobs</code>)</strong><br>Background tasks (credit expiration, quarterly reset/prizes, appointment sync) run via Railway cron; job status is visible and manually triggerable from the referral app.</p>
 <p>All layers share reusable modules inside <code>/shared</code> (auth, Square OAuth helpers, domain/environment utilities, business_id handling, etc.).</p>
-<hr>
-</section>
-<section class="section">
-<h2>Architecture Highlights</h2>
+
+</div>
+        </section>
+<section id="architecture-highlights">
+          <h2><button aria-controls="copy-architecture-highlights" aria-expanded="true"><span>Architecture Highlights</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-architecture-highlights">
 <h3>Monorepo Structure</h3>
 <ul>
 <li><code>homepage/</code> → Static site (Cloudflare Pages)</li>
@@ -145,11 +81,13 @@
 <li><strong>QR codes</strong> updated to point to stable, branded URLs on the main domain (instead of Streamlit routes)</li>
 </ul>
 <p>This keeps customer experiences fast and consistent while still supporting server-side validation and logging.</p>
-<hr>
-</section>
-<section class="section">
-<h2>Key Features</h2>
-<table>
+
+</div>
+        </section>
+<section id="key-features">
+          <h2><button aria-controls="copy-key-features" aria-expanded="true"><span>Key Features</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-key-features">
+<div class="scroll-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Category</th>
@@ -204,11 +142,13 @@
 <td><code>Testing &amp; CI</code></td>
 <td>Component-level tests across the monorepo (shared modules, referral app, homepage HTML validation). CI with path-based filtering and PR support; git-based change detection for conditional test runs.</td>
 </tr>
-</tbody></table>
-<hr>
-</section>
-<section class="section">
-<h2>Tech Stack</h2>
+</tbody></table></div>
+
+</div>
+        </section>
+<section id="tech-stack">
+          <h2><button aria-controls="copy-tech-stack" aria-expanded="true"><span>Tech Stack</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-tech-stack">
 <ul>
 <li><strong>Frontend (Public):</strong> HTML · CSS · JavaScript (static site)</li>
 <li><strong>Admin UI:</strong> Streamlit + custom styling</li>
@@ -218,25 +158,29 @@
 <li><strong>Deployment:</strong> Cloudflare Pages (static site) · Railway (API service + cron for scheduled jobs)</li>
 <li><strong>Tooling:</strong> pytest · GitHub Actions CI · scheduled jobs (apscheduler/croniter) · structured monorepo</li>
 </ul>
-<hr>
-</section>
-<section class="section">
-<h2>Media</h2>
-<p><strong>Homepage</strong><br><img src="/media/wrinkle_witch_website/Homepage.png" alt="Homepage"></p>
-<p><strong>Dark mode</strong><br><img src="/media/wrinkle_witch_website/Darkmode.png" alt="Dark Mode"></p>
-<p><strong>FastAPI API Setup (CORS Middleware):</strong> FastAPI initialization and <code>CORSMiddleware</code> setup for the production-facing service.<br><img src="/media/wrinkle_witch_website/api_main.png" alt="FastAPI API + CORS Middleware"></p>
-<p><strong>FastAPI Docs (Specials Endpoints):</strong> ReDoc view of the Specials/Packages endpoints used by the static site for homepage content.<br><img src="/media/wrinkle_witch_website/fastapi_redoc_specials.png" alt="FastAPI ReDoc - Specials"></p>
-<p><strong>Admin Specials Manager:</strong> Streamlit admin UI for creating and managing specials/packages content (marketing engine).<br><img src="/media/wrinkle_witch_website/app_specials_manager.png" alt="Admin Specials Manager"></p>
-<p><strong>Admin User Management:</strong> Admin-only UI for user management, supporting role-based access and bcrypt-backed authentication.<br><img src="/media/wrinkle_witch_website/app_user_management.png" alt="Admin User Management"></p>
-<p><strong>Manual Referral Entry:</strong> Customer-facing referral flow with manual code entry fallback when a QR code is unavailable.<br><img src="/media/wrinkle_witch_website/manual_referral_entry.png" alt="Manual Referral Entry"></p>
-<p><strong>Referral Success State:</strong> Confirmation/status messaging after a referral code is successfully processed.<br><img src="/media/wrinkle_witch_website/manual_referral_success.png" alt="Manual Referral Success"></p>
-<p><strong>Booking Flow – Secure Your Appointment (Step 4):</strong> Card step in the multi-step booking flow on <code>booking.html</code> (Square Web Payments SDK).<br><img src="/media/wrinkle_witch_website/booking_flow_card.png" alt="Booking Flow Card Step"></p>
-<p><strong>Referral Program Page:</strong> Top section of the customer-facing <code>referral-program.html</code> page.<br><img src="/media/wrinkle_witch_website/referral_html.png" alt="Referral Program HTML"></p>
-<p><strong>Referral Management (Admin):</strong> Streamlit admin interface for managing and tracking referrals (Clients listed are test clients, not actual clients).<br><img src="/media/wrinkle_witch_website/referral_management.png" alt="Referral Management"></p>
-<hr>
-</section>
-<section class="section">
-<h2>Highlights</h2>
+
+</div>
+        </section>
+<section id="media">
+          <h2><button aria-controls="copy-media" aria-expanded="true"><span>Media</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-media">
+<p><strong>Homepage</strong><br><img width="1797" height="959" loading="lazy" src="../../media/wrinkle_witch_website/Homepage.png" alt="Homepage"></p>
+<p><strong>Dark mode</strong><br><img width="1797" height="963" loading="lazy" src="../../media/wrinkle_witch_website/Darkmode.png" alt="Dark Mode"></p>
+<p><strong>FastAPI API Setup (CORS Middleware):</strong> FastAPI initialization and <code>CORSMiddleware</code> setup for the production-facing service.<br><img width="1525" height="908" loading="lazy" src="../../media/wrinkle_witch_website/api_main.png" alt="FastAPI API + CORS Middleware"></p>
+<p><strong>FastAPI Docs (Specials Endpoints):</strong> ReDoc view of the Specials/Packages endpoints used by the static site for homepage content.<br><img width="1799" height="963" loading="lazy" src="../../media/wrinkle_witch_website/fastapi_redoc_specials.png" alt="FastAPI ReDoc - Specials"></p>
+<p><strong>Admin Specials Manager:</strong> Streamlit admin UI for creating and managing specials/packages content (marketing engine).<br><img width="1494" height="847" loading="lazy" src="../../media/wrinkle_witch_website/app_specials_manager.png" alt="Admin Specials Manager"></p>
+<p><strong>Admin User Management:</strong> Admin-only UI for user management, supporting role-based access and bcrypt-backed authentication.<br><img width="1503" height="945" loading="lazy" src="../../media/wrinkle_witch_website/app_user_management.png" alt="Admin User Management"></p>
+<p><strong>Manual Referral Entry:</strong> Customer-facing referral flow with manual code entry fallback when a QR code is unavailable.<br><img width="1765" height="948" loading="lazy" src="../../media/wrinkle_witch_website/manual_referral_entry.png" alt="Manual Referral Entry"></p>
+<p><strong>Referral Success State:</strong> Confirmation/status messaging after a referral code is successfully processed.<br><img width="1765" height="948" loading="lazy" src="../../media/wrinkle_witch_website/manual_referral_success.png" alt="Manual Referral Success"></p>
+<p><strong>Booking Flow – Secure Your Appointment (Step 4):</strong> Card step in the multi-step booking flow on <code>booking.html</code> (Square Web Payments SDK).<br><img width="1799" height="958" loading="lazy" src="../../media/wrinkle_witch_website/booking_flow_card.png" alt="Booking Flow Card Step"></p>
+<p><strong>Referral Program Page:</strong> Top section of the customer-facing <code>referral-program.html</code> page.<br><img width="1799" height="958" loading="lazy" src="../../media/wrinkle_witch_website/referral_html.png" alt="Referral Program HTML"></p>
+<p><strong>Referral Management (Admin):</strong> Streamlit admin interface for managing and tracking referrals (Clients listed are test clients, not actual clients).<br><img width="1495" height="952" loading="lazy" src="../../media/wrinkle_witch_website/referral_management.png" alt="Referral Management"></p>
+
+</div>
+        </section>
+<section id="highlights">
+          <h2><button aria-controls="copy-highlights" aria-expanded="true"><span>Highlights</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-highlights">
 <ul>
 <li>Unified platform: static site, FastAPI backend, Streamlit admin apps, and scheduled jobs in one monorepo.</li>
 <li>Square Bookings and Web Payments SDK power online appointment booking with optional card-on-file and referral credit support.</li>
@@ -244,16 +188,20 @@
 <li>Staging environment with Playwright E2E and structured logging for production debugging.</li>
 <li>Job dashboard and maintenance messaging keep operations visible without blocking the site.</li>
 </ul>
-<hr>
-</section>
-<section class="section">
-<h2>Repository</h2>
+
+</div>
+        </section>
+<section id="repository">
+          <h2><button aria-controls="copy-repository" aria-expanded="true"><span>Repository</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-repository">
 <p>The repo is private.</p>
-<p>Portfolio case study: <a href="https://jeremyb.dev/projects/wrinkle-website/">jeremyb.dev/projects/wrinkle-website/</a></p>
-<hr>
-</section>
-<section class="section">
-<h2>Skills Demonstrated</h2>
+<p>Portfolio case study: <a href="../wrinkle-website/index.html">jeremyb.dev/projects/wrinkle-website/</a></p>
+
+</div>
+        </section>
+<section id="skills-demonstrated">
+          <h2><button aria-controls="copy-skills-demonstrated" aria-expanded="true"><span>Skills Demonstrated</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-skills-demonstrated">
 <ul>
 <li>Full-stack system design (static frontend + API backend + admin apps + scheduled jobs)</li>
 <li>Modular monorepo architecture with shared utilities</li>
@@ -269,10 +217,12 @@
 <li>QR codes, branded URLs, and customer-facing HTML flows (referral, unsubscribe)</li>
 <li>SEO &amp; ops hygiene (robots.txt, sitemap, security headers, logging)</li>
 </ul>
-<hr>
-</section>
-<section class="section">
-<h2>Next Steps</h2>
+
+</div>
+        </section>
+<section id="next-steps">
+          <h2><button aria-controls="copy-next-steps" aria-expanded="true"><span>Next Steps</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-next-steps">
 <ul>
 <li>Customer accounts (v1.5) with contact-based credit lookup and booking UX improvements</li>
 <li>Wire A/B test variant selection into the homepage slideshow fetch logic</li>
@@ -280,11 +230,12 @@
 <li>Build the &quot;Endorsed Products&quot; system to power the Shop page dynamically</li>
 <li>Continue hardening multi-tenant patterns (business_id from auth context/subdomain)</li>
 </ul>
-<hr>
-</section>
-    </main>
-  </div>
-  <script type="module" src="/assets/site-shell.js?v=12c744d4"></script>
-  <script type="module" src="/assets/project-reveal.js?v=52bf9732"></script>
-</body>
-</html>
+
+</div>
+        </section>
+<footer>
+<a class="back" href="../../index.html#wrinkle-website">return <em>portfolio</em></a>
+<details><summary>More projects</summary><div><a href="../trellan/index.html">Trellan</a><a href="../darkstock/index.html">Darkstock</a><a href="../clipspan/index.html">ClipSpan</a><a href="../zap-contributions/index.html">Zap</a><a href="../likely-cause/index.html">Likely Cause</a><a href="../wrinkle-crm/index.html">Wrinkle Witch CRM</a><a href="../referral-tracker/index.html">Referral Tracker</a><a href="../ossg/index.html">OSSG</a><a href="../powerbi/index.html">Power BI</a></div></details>
+</footer>
+</article></div>
+</main></body></html>

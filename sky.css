@@ -1,0 +1,201 @@
+/* Kalam (SIL OFL, self-hosted in public/fonts). Only downloaded when something renders with it,
+   i.e. the paper theme (and the small "Paper" theme button preview). */
+@font-face {
+  font-family: 'Kalam';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/kalam-400-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Kalam';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/kalam-700-latin.woff2') format('woff2');
+}
+
+#old-sky {
+  --font-sans: system-ui, 'Segoe UI', Roboto, Ubuntu, Cantarell, sans-serif;
+  --font-hand: 'Kalam', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+  --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', 'SF Mono', monospace;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.35);
+  /* Native scrollbars / form controls follow the theme (paper overrides to light) */
+  color-scheme: dark;
+}
+
+/* Nebula (default) — deep space + soft gas clouds (professional, not loud) */
+#old-sky,
+#old-sky[data-theme='nebula'] {
+  --color-bg: #04070f;
+  /* Neon strands on the infinity mirror's rim (src/mirror.ts) */
+  --mirror-neon: #38bdf8, #a78bfa, #f472b6;
+  --color-bg-gradient:
+    radial-gradient(ellipse 110% 75% at 18% 12%, rgba(99, 102, 241, 0.16), transparent 58%),
+    radial-gradient(ellipse 95% 70% at 88% 18%, rgba(56, 189, 248, 0.14), transparent 55%),
+    radial-gradient(ellipse 85% 55% at 48% 95%, rgba(139, 92, 246, 0.12), transparent 62%),
+    radial-gradient(ellipse 70% 45% at 8% 58%, rgba(14, 165, 233, 0.08), transparent 55%),
+    radial-gradient(ellipse 60% 50% at 72% 62%, rgba(236, 72, 153, 0.06), transparent 58%),
+    linear-gradient(180deg, #020617 0%, #0a1228 42%, #0f172a 100%);
+  --color-surface: rgba(15, 23, 42, 0.75);
+  --color-surface-border: rgba(56, 189, 248, 0.22);
+  --color-text: #e8f4fc;
+  --color-text-muted: #94a3b8;
+  --color-accent: #38bdf8;
+  --color-accent-dim: rgba(56, 189, 248, 0.15);
+  --color-link: #7dd3fc;
+  --color-header-bg: rgba(7, 11, 20, 0.85);
+  --font-ui: var(--font-sans);
+  --github-chart-surface: #0a1228;
+  --github-chart-border: rgba(56, 189, 248, 0.3);
+  /* Violet scale, inverted for the dark surface (see .github-chart-wrap img) */
+  --github-chart-color: #8b5cf6;
+}
+
+#old-sky[data-theme='matrix'] {
+  --color-bg: #020805;
+  /* Neon strands on the infinity mirror's rim (src/mirror.ts) */
+  --mirror-neon: #22c55e, #4ade80, #a3e635;
+  --color-bg-gradient: radial-gradient(ellipse 100% 60% at 50% 0%, rgba(34, 197, 94, 0.08), transparent 55%),
+    linear-gradient(180deg, #020805 0%, #051a0d 100%);
+  --color-surface: rgba(6, 26, 14, 0.85);
+  --color-surface-border: rgba(34, 197, 94, 0.35);
+  --color-text: #dcfce7;
+  --color-text-muted: #86efac;
+  --color-accent: #22c55e;
+  --color-accent-dim: rgba(34, 197, 94, 0.12);
+  --color-link: #4ade80;
+  --color-header-bg: rgba(2, 8, 5, 0.92);
+  --font-ui: var(--font-mono);
+  --github-chart-surface: #030d08;
+  --github-chart-border: rgba(34, 197, 94, 0.38);
+  /* none = GitHub green, recolored by this theme's filter */
+  --github-chart-color: none;
+}
+
+/* Ember — warm charcoal + copper glow */
+#old-sky[data-theme='ember'] {
+  --color-bg: #120d0a;
+  /* Neon strands on the infinity mirror's rim (src/mirror.ts) */
+  --mirror-neon: #f97316, #fbbf24, #ef4444;
+  --color-bg-gradient:
+    radial-gradient(ellipse 100% 55% at 50% 0%, rgba(255, 138, 61, 0.1), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 10% 92%, rgba(234, 88, 12, 0.1), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 70%, rgba(190, 18, 60, 0.06), transparent 60%),
+    linear-gradient(180deg, #120d0a 0%, #1d1410 100%);
+  --color-surface: rgba(32, 22, 16, 0.82);
+  --color-surface-border: rgba(255, 138, 61, 0.24);
+  --color-text: #fdeee0;
+  --color-text-muted: #c9b3a3;
+  --color-accent: #ff8a3d;
+  --color-accent-dim: rgba(255, 138, 61, 0.14);
+  --color-link: #ffb38a;
+  --color-header-bg: rgba(18, 13, 10, 0.88);
+  --font-ui: var(--font-sans);
+  --github-chart-surface: #1a120d;
+  --github-chart-border: rgba(255, 138, 61, 0.3);
+  --github-chart-color: none;
+}
+
+/* Paper — refined notebook: warm ruled paper, ballpoint-blue ink, graphite pencil */
+#old-sky[data-theme='paper'] {
+  /* Ink strands on the infinity mirror's rim (src/mirror.ts) */
+  --mirror-neon: #1e40af, #b91c1c, #15803d;
+  --paper-rules: repeating-linear-gradient(
+    transparent 0,
+    transparent calc(1.6rem - 1px),
+    rgba(30, 64, 175, 0.09) calc(1.6rem - 1px),
+    rgba(30, 64, 175, 0.09) 1.6rem
+  );
+  --paper-margin: linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(2.25rem - 2px),
+    rgba(185, 28, 28, 0.3) calc(2.25rem - 2px),
+    rgba(185, 28, 28, 0.3) calc(2.25rem - 1px),
+    transparent calc(2.25rem - 1px)
+  );
+  --paper-base: linear-gradient(180deg, #fbf9f3 0%, #f3efe4 100%);
+  --color-bg: #fbf9f3;
+  /* On body's background, so the rules scroll with the page; spacing = body line-height */
+  --color-bg-gradient: var(--paper-margin), var(--paper-rules), var(--paper-base);
+  --color-surface: #fffdf8;
+  --color-surface-border: rgba(31, 41, 55, 0.14);
+  --color-text: #1f2937;
+  --color-text-muted: #4b5563;
+  --color-accent: #1e40af;
+  --color-accent-dim: rgba(30, 64, 175, 0.08);
+  --color-link: #1d4ed8;
+  --color-header-bg: rgba(251, 249, 243, 0.94);
+  --font-ui: var(--font-hand);
+  --github-chart-surface: #fffdf8;
+  --github-chart-border: rgba(31, 41, 55, 0.14);
+  /* Base color for the contribution chart's own scale (see syncGithubChart in main.ts) */
+  --github-chart-color: #1e40af;
+  --shadow-soft: 0 1px 0 rgba(31, 41, 55, 0.04), 0 2px 10px rgba(31, 41, 55, 0.08);
+  color-scheme: light;
+}
+
+/* The margin rule collides with content on narrow screens */
+@media (max-width: 52rem) {
+  #old-sky[data-theme='paper'] {
+    --color-bg-gradient: var(--paper-rules), var(--paper-base);
+  }
+}
+#old-sky {
+  border-radius: 16px;
+  border: 1px solid var(--color-surface-border);
+  background: var(--color-bg-gradient);
+  color: var(--color-text);
+  margin: 1.5em -8px;
+  overflow: clip;
+  font-family: var(--font-ui);
+}
+#old-sky .sky-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  background: var(--color-header-bg);
+  padding: 6px;
+}
+#old-sky button {
+  font: 600 14px/1.2 var(--font-ui);
+  border-radius: 10px;
+  padding: 11px 6px;
+  flex: 1;
+  color: var(--color-text);
+  border: 1px solid transparent;
+}
+#old-sky button:is([aria-pressed="true"], :hover) {
+  color: var(--color-accent);
+  background: var(--color-accent-dim);
+  border-color: var(--color-accent);
+}
+#old-sky canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  outline-offset: -4px;
+}
+#constellation-status {
+  display: block;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.25;
+  min-height: 48px;
+  padding: 6px;
+  color: var(--color-text);
+}
+@media (max-width: 460px) {
+  #old-sky {
+    margin-inline: -15px;
+  }
+  #old-sky button {
+    padding: 10px 2px;
+    font-size: 13px;
+  }
+}

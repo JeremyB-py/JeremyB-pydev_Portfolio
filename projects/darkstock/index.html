@@ -1,122 +1,56 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#04070f" />
-  <meta name="description" content="Darkstock: An Idle Game for Android · case study · jeremyb.dev portfolio" />
-  <link rel="canonical" href="https://jeremyb.dev/projects/darkstock/" />
-  <meta property="og:type" content="article" />
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:url" content="https://jeremyb.dev/projects/darkstock/" />
-  <meta property="og:title" content="Darkstock: An Idle Game for Android | Jeremy B." />
-  <meta property="og:description" content="Darkstock: An Idle Game for Android · case study · jeremyb.dev portfolio" />
-  <meta property="og:image" content="https://jeremyb.dev/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Darkstock: An Idle Game for Android, case study preview" />
-  <!-- Open Graph: LinkedIn and others use these tags for link previews -->
-  <title>Darkstock: An Idle Game for Android | Jeremy B.</title>
-  <script>(function(){try{var t=localStorage.getItem('portfolio-theme');var a={"terminal":"ember"};if(t&&a[t])t=a[t];if(t&&["nebula","matrix","ember","paper"].indexOf(t)>=0)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="/assets/site-shell.css?v=f403c076" />
-  <link rel="stylesheet" href="/assets/project.css?v=8848449a" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#222d2d">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darkstock: An Idle Game for Android · Jeremy Brown</title>
+<link rel="canonical" href="https://jeremyb.dev/projects/darkstock/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta name="description" content="An idle game for Android from CinderSpark, in development: Godot 4.7, a Kotlin CameraX + ML Kit plugin that scans real barcodes, and bots that play simulated weeks to find bugs and tune pacing.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Jeremy Brown">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://jeremyb.dev/projects/darkstock/">
+<meta property="og:title" content="Darkstock: An Idle Game for Android · Jeremy Brown">
+<meta property="og:description" content="An idle game for Android from CinderSpark, in development: Godot 4.7, a Kotlin CameraX + ML Kit plugin that scans real barcodes, and bots that play simulated weeks to find bugs and tune pacing.">
+<meta property="og:image" content="https://jeremyb.dev/og-vine.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jeremy Brown, full-stack engineer. A seafoam ferrofluid passionflower surrounds a spark.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Darkstock: An Idle Game for Android · Jeremy Brown">
+<meta name="twitter:description" content="An idle game for Android from CinderSpark, in development: Godot 4.7, a Kotlin CameraX + ML Kit plugin that scans real barcodes, and bots that play simulated weeks to find bugs and tune pacing.">
+<meta name="twitter:image" content="https://jeremyb.dev/og-vine.png">
+<meta name="twitter:image:alt" content="Jeremy Brown, full-stack engineer. A seafoam ferrofluid passionflower surrounds a spark.">
+<link rel="stylesheet" href="../../case.css">
+<script defer src="../../case.js"></script>
+
+
 </head>
 <body>
-  <canvas id="theme-fx" aria-hidden="true"></canvas>
-  <div class="site-wrap">
-          <header class="site-header">
-        <div class="container site-header__inner">
-          <a class="site-logo" href="/#hero">JeremyB.dev</a>
-          <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">
-            Menu
-          </button>
-          <nav id="site-nav" class="site-nav" aria-label="Primary">
-            <a href="/#about">About</a>
-            <a href="/#map">Projects</a>
-            <a href="/#skills">Skills</a>
-            <a href="/#contact">Contact</a>
-          </nav>
-          <div class="site-header__actions">
-            <div class="social-links" aria-label="Social and resume">
-              <a
-                href="mailto:contact@jeremyb.dev"
-                title="Email"
-                aria-label="Email contact@jeremyb.dev"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
-                  />
-                </svg>
-              </a>
-              <a
-                href="https://github.com/JeremyB-py"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="GitHub"
-                aria-label="GitHub profile"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
-                  />
-                </svg>
-              </a>
-              <a
-                href="https://www.linkedin.com/in/jeremyb-pydev/"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="LinkedIn"
-                aria-label="LinkedIn profile"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
-                  />
-                </svg>
-              </a>
-              <a
-                id="resume-link"
-                href="/docs/JeremyB_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Resume"
-                aria-label="Resume (PDF)"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"
-                  />
-                </svg>
-              </a>
-            </div>
-            <div
-              class="theme-switcher"
-              role="group"
-              aria-label="Visual theme"
-              title="Themes: versatile and adaptable UI."
-            >
-              <p class="theme-switcher__hint">
-                Themes: versatile and adaptable UI.
-              </p>
-              <div class="theme-buttons" id="theme-buttons"></div>
-            </div>
-          </div>
-        </div>
-      </header>
-    <main class="project-content">
-      <p class="project-back-row">
-        <a href="/">← Back to portfolio</a>
-      </p>
-    <section class="section">
-<h1>Darkstock : An Idle Game for Android</h1>
-<p><strong>Darkstock</strong> is an idle exploration game for Android that I&#39;m building at <a href="https://www.cinderspark.dev/">CinderSpark</a>, where scanning real barcodes finds the creatures for your crew. I&#39;ve made games since 2018, starting with the <a href="https://jeremyb.dev/projects/ossg/">Office Supply Stealth Game</a> in Unity.</p>
+<div id="fallback" aria-hidden="true"></div><canvas id="vine" aria-hidden="true"></canvas><div id="magnet" aria-hidden="true"></div>
+<header><a class="identity" href="../../index.html"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M20 0c1.6 14 5.5 18.1 20 20-14.2 1.8-18.2 5.6-20 20C18 25.7 14.3 21.8 0 20 14.1 18.1 18.2 14 20 0Z"/><circle cx="32" cy="7" r="3.5"/></svg>
+ <strong>Jeremy Brown</strong><span>Full-stack engineer</span></a>
+<a class="back" href="../../index.html#darkstock">return <em>portfolio</em></a></header>
+<main>
+<div class="title"><h1 style="--length:20">project(<span>"Darkstock"</span>)</h1>
+<p>An Idle Game for Android</p></div>
+<div class="reading">
+<aside><details open><summary>On this page</summary><div><a href="#overview">Overview</a><a href="#how-its-built">How it&#39;s built</a><a href="#art-process">Art process</a><a href="#how-i-work-on-it">How I work on it</a><a href="#stack">Stack</a><a href="#repository">Repository</a><a href="#skills-demonstrated">Skills Demonstrated</a></div></details></aside>
+<article>
+<div class="lead">
+<p><strong>Darkstock</strong> is an idle exploration game for Android that I&#39;m building at <a href="https://www.cinderspark.dev/">CinderSpark</a>, where scanning real barcodes finds the creatures for your crew. I&#39;ve made games since 2018, starting with the <a href="../ossg/index.html">Office Supply Stealth Game</a> in Unity.</p>
 <p><strong>Status:</strong> In development (build stage). Started October 2026; no release date yet.</p>
-<hr>
-</section>
-<section class="section">
-<h2>Overview</h2>
+
+
+<div class="tech"><span>stack =</span> [<span>"Godot"</span>, <span>"GDScript"</span>, <span>"Kotlin"</span>, <span>"Android"</span>, <span>"ML Kit"</span>]</div>
+</div>
+<section id="overview">
+          <h2><button aria-controls="copy-overview" aria-expanded="true"><span>Overview</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-overview">
 <p>The whole planet is one giant store. Darkstock is the oldest part of it, sealed off after something called the Recall. Every product on its shelves was copied from a creature, and those creatures, the Preanimates, are still in there.</p>
 <ul>
 <li><strong>Scan real barcodes</strong> to find Preanimates for your crew</li>
@@ -124,10 +58,12 @@
 <li><strong>Fight your way down:</strong> beat the bosses between you and Department Zero, on a new map every run</li>
 <li><strong>Idle play:</strong> your crew keeps exploring while you&#39;re away. No ads, and no paying to win.</li>
 </ul>
-<hr>
-</section>
-<section class="section">
-<h2>How it&#39;s built</h2>
+
+</div>
+        </section>
+<section id="how-its-built">
+          <h2><button aria-controls="copy-how-its-built" aria-expanded="true"><span>How it&#39;s built</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-how-its-built">
 <h3>Engine</h3>
 <p>The game is built in Godot 4.7 with typed GDScript. Features register through a central registry and save into their own versioned sections, so a system can be switched off without deleting it and an old save is refused cleanly instead of loading wrong.</p>
 <h3>Same result every time</h3>
@@ -142,39 +78,49 @@
 <p>Map tiles are drawn once and reused as pictures, screen refreshes are grouped and spread over a few frames, and a built-in profiler finds the spikes, so a late save with a big map stays smooth.</p>
 <h3>Design</h3>
 <p>The game&#39;s design lives in one design codex (lore, creatures, goods, departments, and which parts are in the game yet), and every build milestone updates it.</p>
-<hr>
-</section>
-<section class="section">
-<h2>Art process</h2>
+
+</div>
+        </section>
+<section id="art-process">
+          <h2><button aria-controls="copy-art-process" aria-expanded="true"><span>Art process</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-art-process">
 <p>Each creature starts as a short written description. Next comes a concept drawn in code, then pixel art generated with Retro Diffusion, an AI pixel-art model. I review it and clean it up with scripts, run more rounds when needed (all the creatures were redone at 96 px when the art style changed), and finish with hand edits.</p>
-<p><img src="/media/darkstock/art-process-wattwyrm.png" alt="The Wattwyrm in six steps: description, concept drawn in code, generated pixel art, review and code cleanup, another round at 96 px, and hand edits to the outlet"></p>
+<p><img width="964" height="804" loading="lazy" src="../../media/darkstock/art-process-wattwyrm.png" alt="The Wattwyrm in six steps: description, concept drawn in code, generated pixel art, review and code cleanup, another round at 96 px, and hand edits to the outlet"></p>
 <p>Some hand edits are small, like the Wattwyrm&#39;s outlet. Others add something the generator missed, like the handle on the Steamwoods&#39; iron:</p>
-<p><img src="/media/darkstock/art-process-steamwoods.png" alt="The Steamwoods before and after hand edits: the iron's handle drawn by hand"></p>
+<p><img width="648" height="410" loading="lazy" src="../../media/darkstock/art-process-steamwoods.png" alt="The Steamwoods before and after hand edits: the iron's handle drawn by hand"></p>
 <p>The art is still in progress and may change before release.</p>
-<hr>
-</section>
-<section class="section">
-<h2>How I work on it</h2>
+
+</div>
+        </section>
+<section id="how-i-work-on-it">
+          <h2><button aria-controls="copy-how-i-work-on-it" aria-expanded="true"><span>How I work on it</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-how-i-work-on-it">
 <p>Darkstock has gone through 30 planned rounds of work since October 2026. Each round runs a small crew of Claude Code sessions in parallel, each with its own written plan, and ends with a review, the bot runs, and an emulator check. I make every design decision: the agents write their suggestions as proposals, and nothing counts as settled until I decide it.</p>
-<hr>
-</section>
-<section class="section">
-<h2>Stack</h2>
+
+</div>
+        </section>
+<section id="stack">
+          <h2><button aria-controls="copy-stack" aria-expanded="true"><span>Stack</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-stack">
 <ul>
 <li><strong>Engine:</strong> Godot 4.7, typed GDScript</li>
 <li><strong>Android:</strong> Kotlin plugin with CameraX and ML Kit barcode scanning</li>
 <li><strong>Testing and tuning:</strong> headless simulation bots, the novelty bot, Android emulator checks</li>
 <li><strong>Art:</strong> concepts drawn in code, Retro Diffusion for pixel art, cleanup scripts, hand edits</li>
 </ul>
-<hr>
-</section>
-<section class="section">
-<h2>Repository</h2>
+
+</div>
+        </section>
+<section id="repository">
+          <h2><button aria-controls="copy-repository" aria-expanded="true"><span>Repository</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-repository">
 <p>Private while the game is in development. Follow along at <a href="https://www.cinderspark.dev/#darkstock">cinderspark.dev</a>.</p>
-<hr>
-</section>
-<section class="section">
-<h2>Skills Demonstrated</h2>
+
+</div>
+        </section>
+<section id="skills-demonstrated">
+          <h2><button aria-controls="copy-skills-demonstrated" aria-expanded="true"><span>Skills Demonstrated</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-skills-demonstrated">
 <ul>
 <li>Game architecture with versioned saves and features that can be switched off</li>
 <li>Deterministic simulation for offline progress and repeatable testing</li>
@@ -184,10 +130,11 @@
 <li>Measuring player experience (boredom and overload) with data</li>
 <li>Coordinating AI coding agents across planned rounds of work</li>
 </ul>
-</section>
-    </main>
-  </div>
-  <script type="module" src="/assets/site-shell.js?v=12c744d4"></script>
-  <script type="module" src="/assets/project-reveal.js?v=52bf9732"></script>
-</body>
-</html>
+</div>
+        </section>
+<footer>
+<a class="back" href="../../index.html#darkstock">return <em>portfolio</em></a>
+<details><summary>More projects</summary><div><a href="../trellan/index.html">Trellan</a><a href="../clipspan/index.html">ClipSpan</a><a href="../wrinkle-website/index.html">Wrinkle Witch</a><a href="../zap-contributions/index.html">Zap</a><a href="../likely-cause/index.html">Likely Cause</a><a href="../wrinkle-crm/index.html">Wrinkle Witch CRM</a><a href="../referral-tracker/index.html">Referral Tracker</a><a href="../ossg/index.html">OSSG</a><a href="../powerbi/index.html">Power BI</a></div></details>
+</footer>
+</article></div>
+</main></body></html>

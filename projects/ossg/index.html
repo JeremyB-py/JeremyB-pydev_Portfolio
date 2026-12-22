@@ -1,131 +1,62 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#04070f" />
-  <meta name="description" content="Office Supply Stealth Game · case study · jeremyb.dev portfolio" />
-  <link rel="canonical" href="https://jeremyb.dev/projects/ossg/" />
-  <meta property="og:type" content="article" />
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:url" content="https://jeremyb.dev/projects/ossg/" />
-  <meta property="og:title" content="Office Supply Stealth Game | Jeremy B." />
-  <meta property="og:description" content="Office Supply Stealth Game · case study · jeremyb.dev portfolio" />
-  <meta property="og:image" content="https://jeremyb.dev/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Office Supply Stealth Game, case study preview" />
-  <!-- Open Graph: LinkedIn and others use these tags for link previews -->
-  <title>Office Supply Stealth Game | Jeremy B.</title>
-  <script>(function(){try{var t=localStorage.getItem('portfolio-theme');var a={"terminal":"ember"};if(t&&a[t])t=a[t];if(t&&["nebula","matrix","ember","paper"].indexOf(t)>=0)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="/assets/site-shell.css?v=f403c076" />
-  <link rel="stylesheet" href="/assets/project.css?v=8848449a" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#222d2d">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office Supply Stealth Game · Jeremy Brown</title>
+<link rel="canonical" href="https://jeremyb.dev/projects/ossg/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta name="description" content="2018 Unity platformer: a discarded tape dispenser frames its ex-owner by piling office supplies on his desk. Playable in the browser as the original and as a 2026 AI-assisted modernization with gamepad, touch controls, bug fixes and tests.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Jeremy Brown">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://jeremyb.dev/projects/ossg/">
+<meta property="og:title" content="Office Supply Stealth Game · Jeremy Brown">
+<meta property="og:description" content="2018 Unity platformer: a discarded tape dispenser frames its ex-owner by piling office supplies on his desk. Playable in the browser as the original and as a 2026 AI-assisted modernization with gamepad, touch controls, bug fixes and tests.">
+<meta property="og:image" content="https://jeremyb.dev/og-vine.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jeremy Brown, full-stack engineer. A seafoam ferrofluid passionflower surrounds a spark.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Office Supply Stealth Game · Jeremy Brown">
+<meta name="twitter:description" content="2018 Unity platformer: a discarded tape dispenser frames its ex-owner by piling office supplies on his desk. Playable in the browser as the original and as a 2026 AI-assisted modernization with gamepad, touch controls, bug fixes and tests.">
+<meta name="twitter:image" content="https://jeremyb.dev/og-vine.png">
+<meta name="twitter:image:alt" content="Jeremy Brown, full-stack engineer. A seafoam ferrofluid passionflower surrounds a spark.">
+<link rel="stylesheet" href="../../case.css">
+<script defer src="../../case.js"></script>
+
+<script defer src="../../player.js"></script>
 </head>
 <body>
-  <canvas id="theme-fx" aria-hidden="true"></canvas>
-  <div class="site-wrap">
-          <header class="site-header">
-        <div class="container site-header__inner">
-          <a class="site-logo" href="/#hero">JeremyB.dev</a>
-          <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">
-            Menu
-          </button>
-          <nav id="site-nav" class="site-nav" aria-label="Primary">
-            <a href="/#about">About</a>
-            <a href="/#map">Projects</a>
-            <a href="/#skills">Skills</a>
-            <a href="/#contact">Contact</a>
-          </nav>
-          <div class="site-header__actions">
-            <div class="social-links" aria-label="Social and resume">
-              <a
-                href="mailto:contact@jeremyb.dev"
-                title="Email"
-                aria-label="Email contact@jeremyb.dev"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
-                  />
-                </svg>
-              </a>
-              <a
-                href="https://github.com/JeremyB-py"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="GitHub"
-                aria-label="GitHub profile"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
-                  />
-                </svg>
-              </a>
-              <a
-                href="https://www.linkedin.com/in/jeremyb-pydev/"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="LinkedIn"
-                aria-label="LinkedIn profile"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
-                  />
-                </svg>
-              </a>
-              <a
-                id="resume-link"
-                href="/docs/JeremyB_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Resume"
-                aria-label="Resume (PDF)"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"
-                  />
-                </svg>
-              </a>
-            </div>
-            <div
-              class="theme-switcher"
-              role="group"
-              aria-label="Visual theme"
-              title="Themes: versatile and adaptable UI."
-            >
-              <p class="theme-switcher__hint">
-                Themes: versatile and adaptable UI.
-              </p>
-              <div class="theme-buttons" id="theme-buttons"></div>
-            </div>
-          </div>
-        </div>
-      </header>
-    <main class="project-content">
-      <p class="project-back-row">
-        <a href="/">← Back to portfolio</a>
-      </p>
-    <section class="section">
-<h1>Office Supply Stealth Game</h1>
-<img class="project-logo project-logo--mascot" src="/media/ossg/tape.png" alt="The tape dispenser hero" />
+<div id="fallback" aria-hidden="true"></div><canvas id="vine" aria-hidden="true"></canvas><div id="magnet" aria-hidden="true"></div>
+<header><a class="identity" href="../../index.html"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M20 0c1.6 14 5.5 18.1 20 20-14.2 1.8-18.2 5.6-20 20C18 25.7 14.3 21.8 0 20 14.1 18.1 18.2 14 20 0Z"/><circle cx="32" cy="7" r="3.5"/></svg>
+ <strong>Jeremy Brown</strong><span>Full-stack engineer</span></a>
+<a class="back" href="../../index.html#archive">return <em>portfolio</em></a></header>
+<main>
+<div class="title"><h1 style="--length:15">project(<span>"OSSG"</span>)</h1>
+<p>Office Supply Stealth Game</p></div>
+<div class="reading">
+<aside><details open><summary>On this page</summary><div><a href="#overview">Overview</a><a href="#credits">Credits</a><a href="#media">Media</a><a href="#archival-2018-original">Archival (2018 original)</a><a href="#modernized-2026">Modernized (2026)</a><a href="#comparison">Comparison</a><a href="#controls">Controls</a><a href="#tech-stack">Tech Stack</a><a href="#repository">Repository</a><a href="#skills-demonstrated">Skills Demonstrated</a><a href="#next-steps">Next Steps</a></div></details></aside>
+<article>
+<div class="lead">
+<img width="315" height="218" class="project-logo project-logo--mascot" src="../../media/ossg/tape.png" alt="The tape dispenser hero" />
 
 <p><strong>Office Supply Stealth Game</strong> is a 2D platformer about revenge. You play a tape dispenser who was thrown away. To get back at your ex-owner, you spend each night moving his coworkers&#39; office supplies to his desk to frame him. The goal is to get him fired in as few days as possible.</p>
 <p>It started in 2018 as an indie game built in Unity and C#, and stopped at beta v0.7b. In 2026 it came to the browser in two versions: the <strong>2018 original</strong>, preserved with its bugs, and a <strong>modernized</strong> version updated with an AI coding agent (Claude Code) on a separate branch. Both are playable below.</p>
 <div class="game-player" data-game-player>
   <div class="game-player__switch" role="group" aria-label="Game version">
-    <button type="button" class="game-player__edition" aria-pressed="false" data-edition="archival" data-src="/games/ossg/archival/" data-poster="/media/ossg/archival.jpg" data-poster-alt="Level 1 in the 2018 build" data-caption="2018 original · v0.7b, keyboard only, original bugs kept" data-note="Loads about 15 MB. Keyboard only." data-touch-note="Opens the full-page player. Keyboard only: the 2018 build has no touch controls.">2018 original</button>
-    <button type="button" class="game-player__edition" aria-pressed="true" data-edition="modernized" data-src="/games/ossg/modernized/" data-poster="/media/ossg/modernized.jpg" data-poster-alt="Level 1 in the modernized build, with the on-screen touch controls" data-caption="Modernized · Unity 6, gamepad and touch support" data-note="Loads about 16 MB. Keyboard, gamepad or touch." data-touch-note="Opens the full-page player with on-screen controls.">Modernized (2026)</button>
+    <button type="button" class="game-player__edition" aria-pressed="false" data-edition="archival" data-src="../../games/ossg/archival/" data-poster="../../media/ossg/archival.jpg" data-poster-alt="Level 1 in the 2018 build" data-caption="2018 original · v0.7b, keyboard only, original bugs kept" data-note="Loads about 15 MB. Keyboard only." data-touch-note="Opens the full-page player. Keyboard only: the 2018 build has no touch controls.">2018 original</button>
+    <button type="button" class="game-player__edition" aria-pressed="true" data-edition="modernized" data-src="../../games/ossg/modernized/" data-poster="../../media/ossg/modernized.jpg" data-poster-alt="Level 1 in the modernized build, with the on-screen touch controls" data-caption="Modernized · Unity 6, gamepad and touch support" data-note="Loads about 16 MB. Keyboard, gamepad or touch." data-touch-note="Opens the full-page player with on-screen controls.">Modernized (2026)</button>
   </div>
   <div class="game-player__device">
     <div class="game-player__screen">
       <div class="game-player__poster">
-        <img src="/media/ossg/modernized.jpg" alt="Level 1 in the modernized build, with the on-screen touch controls" width="1280" height="720" />
+        <img loading="lazy" src="../../media/ossg/modernized.jpg" alt="Level 1 in the modernized build, with the on-screen touch controls" width="1280" height="720" />
         <div class="game-player__cta">
-          <a class="game-player__play" href="/games/ossg/modernized/">Play</a>
+          <a class="game-player__play" href="../../games/ossg/modernized/">Play</a>
           <p class="game-player__note">Loads about 16 MB. Keyboard, gamepad or touch.</p>
         </div>
       </div>
@@ -135,16 +66,19 @@
     <p class="game-player__caption">Modernized · Unity 6, gamepad and touch support</p>
     <div class="game-player__actions">
       <button type="button" class="game-player__fullscreen" hidden>Fullscreen</button>
-      <a class="game-player__open" href="/games/ossg/modernized/">Full-page player ↗</a>
+      <a class="game-player__open" href="../../games/ossg/modernized/">Full-page player ↗</a>
     </div>
   </div>
 </div>
 
-<p>Full-page players: <a href="/games/ossg/modernized/">Modernized</a> · <a href="/games/ossg/archival/">2018 original</a></p>
-<hr>
-</section>
-<section class="section">
-<h2>Overview</h2>
+<p>Full-page players: <a href="../../games/ossg/modernized/">Modernized</a> · <a href="../../games/ossg/archival/">2018 original</a></p>
+
+
+<div class="tech"><span>stack =</span> [<span>"Unity"</span>, <span>"C#"</span>, <span>"WebGL"</span>, <span>"Input System"</span>, <span>"Claude Code"</span>]</div>
+</div>
+<section id="overview">
+          <h2><button aria-controls="copy-overview" aria-expanded="true"><span>Overview</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-overview">
 <p>Office Supply Stealth Game was co-developed as an indie game in <strong>Unity 2017.3</strong> with <strong>C#</strong> from August to October 2018. It was one of my early programming projects, covering game state, events, debugging and version control. It stopped at beta <strong>v0.7b</strong> and was never finished commercially.</p>
 <p>It was meant to be a 2D stealth platformer. It never got far enough to feel like a stealth game, but the name stuck. A short opening cutscene to set up the story was also planned and never made.</p>
 <h3>How It Works</h3>
@@ -157,39 +91,47 @@
 <li><strong>Power-ups:</strong> <em>pizza</em> lets you see items through walls, a <em>granola bar</em> adds time to the clock and <em>takeout</em> makes you invincible. There is no indicator yet for when they wear off.</li>
 </ul>
 <p>The title screen explains the basics, and there is sound for most things, with volume settings in the options menu.</p>
-<hr>
-</section>
-<section class="section">
-<h2>Credits</h2>
+
+</div>
+        </section>
+<section id="credits">
+          <h2><button aria-controls="copy-credits" aria-expanded="true"><span>Credits</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-credits">
 <ul>
 <li><strong>Jeremy Brown:</strong> programming and music</li>
 <li><strong><a href="https://www.linkedin.com/in/brody-aubry" target="_blank" rel="noopener noreferrer">Brody Aubry</a>:</strong> artwork</li>
 </ul>
-<hr>
-</section>
-<section class="section">
-<h2>Media</h2>
+
+</div>
+        </section>
+<section id="media">
+          <h2><button aria-controls="copy-media" aria-expanded="true"><span>Media</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-media">
 <div class="media-pair media-pair--even">
   <figure>
-    <img src="/media/ossg/archival.jpg" alt="Level 1 in the 2018 build" width="1280" height="720" loading="lazy" />
+    <img loading="lazy" src="../../media/ossg/archival.jpg" alt="Level 1 in the 2018 build" width="1280" height="720" loading="lazy" />
     <figcaption>2018 original: the start of Level 1, keyboard only.</figcaption>
   </figure>
   <figure>
-    <img src="/media/ossg/modernized.jpg" alt="Level 1 in the modernized build, with the on-screen touch controls" width="1280" height="720" loading="lazy" />
+    <img loading="lazy" src="../../media/ossg/modernized.jpg" alt="Level 1 in the modernized build, with the on-screen touch controls" width="1280" height="720" loading="lazy" />
     <figcaption>Modernized: the same spot, with the on-screen touch controls.</figcaption>
   </figure>
 </div>
 
-<hr>
-</section>
-<section class="section">
-<h2>Archival (2018 original)</h2>
+
+</div>
+        </section>
+<section id="archival-2018-original">
+          <h2><button aria-controls="copy-archival-2018-original" aria-expanded="true"><span>Archival (2018 original)</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-archival-2018-original">
 <p>In 2026 the 2018 project was ported to <strong>Unity 6000.4.6f1</strong> so it could run in a browser. The gameplay is unchanged: only the engine APIs that Unity 6 removed were renamed.</p>
 <p>It keeps its original bugs on purpose. The reset key does nothing, arrow-key players can&#39;t jump, and there are no touch controls. It is built from its own branch through a temporary worktree, so that branch never gets a commit or a changed file.</p>
-<hr>
-</section>
-<section class="section">
-<h2>Modernized (2026)</h2>
+
+</div>
+        </section>
+<section id="modernized-2026">
+          <h2><button aria-controls="copy-modernized-2026" aria-expanded="true"><span>Modernized (2026)</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-modernized-2026">
 <p>An AI-agent-assisted modernization with <strong>Claude Code</strong>, on a separate branch so the archival version stays untouched.</p>
 <h3>Input</h3>
 <ul>
@@ -203,7 +145,7 @@
 </ul>
 <h3>Bug Fixes</h3>
 <p>Eleven 2018 bugs fixed. The most notable:</p>
-<table>
+<div class="scroll-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Bug</th>
@@ -231,7 +173,7 @@
 <td>A static <code>isPowerActive</code> flag was never cleared</td>
 <td>The owning power-up clears it in <code>OnDestroy</code></td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p>The other seven: a null reference in the enemies&#39; line-of-sight check, pick-up and drop working while paused, pausing zeroing <code>fixedDeltaTime</code>, <strong>Q</strong> dropping only some items, a power-up spawn chance that was always 0 (<code>1 / 25</code> integer division), a duplicate <code>AudioManager</code> subscribing to events before destroying itself, and a field initializer that ran before <code>AudioManager.Awake</code>.</p>
 <h3>Browser Behaviour</h3>
 <ul>
@@ -247,11 +189,13 @@
 <li>A <strong>headless-Chrome playtest script</strong> runs a scripted playthrough of a web build: menus by mouse, Level 1 by keyboard, and an emulated phone using the on-screen buttons.</li>
 </ul>
 <p>The browser test caught a real bug the desktop tests missed: after the input upgrade, <strong>WebGL menus stopped registering mouse clicks</strong>. The 2018 <code>StandaloneInputModule</code> still saw pointer movement but never clicks, so the fix swaps each scene&#39;s UI to the Input System&#39;s UI module at load time.</p>
-<hr>
-</section>
-<section class="section">
-<h2>Comparison</h2>
-<table>
+
+</div>
+        </section>
+<section id="comparison">
+          <h2><button aria-controls="copy-comparison" aria-expanded="true"><span>Comparison</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-comparison">
+<div class="scroll-table" tabindex="0"><table>
 <thead>
 <tr>
 <th></th>
@@ -304,12 +248,14 @@
 <td>About 15.1 MB</td>
 <td>About 15.9 MB</td>
 </tr>
-</tbody></table>
-<hr>
-</section>
-<section class="section">
-<h2>Controls</h2>
-<table>
+</tbody></table></div>
+
+</div>
+        </section>
+<section id="controls">
+          <h2><button aria-controls="copy-controls" aria-expanded="true"><span>Controls</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-controls">
+<div class="scroll-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Action</th>
@@ -366,12 +312,14 @@
 <td><code>Esc</code> or <code>P</code></td>
 <td>Menu or Start</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p>On phones and tablets, the modernized version shows on-screen buttons during a level. The 2018 original is keyboard only.</p>
-<hr>
-</section>
-<section class="section">
-<h2>Tech Stack</h2>
+
+</div>
+        </section>
+<section id="tech-stack">
+          <h2><button aria-controls="copy-tech-stack" aria-expanded="true"><span>Tech Stack</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-tech-stack">
 <ul>
 <li><strong>Engine:</strong> Unity 2017.3 (2018), Unity 6000.4.6f1 (2026)</li>
 <li><strong>Language:</strong> C#</li>
@@ -380,16 +328,20 @@
 <li><strong>Testing:</strong> Unity Test Framework (EditMode), headless Chrome playtest script (Node.js), automated screenshot tour</li>
 <li><strong>Tooling:</strong> Claude Code, Git branches and worktrees, shell build scripts</li>
 </ul>
-<hr>
-</section>
-<section class="section">
-<h2>Repository</h2>
+
+</div>
+        </section>
+<section id="repository">
+          <h2><button aria-controls="copy-repository" aria-expanded="true"><span>Repository</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-repository">
 <p>The Unity source is private. The 2018 version and the modernization live on separate branches, and a draft pull request shows the full diff between them.</p>
-<p>Portfolio case study: <a href="https://jeremyb.dev/projects/ossg/">jeremyb.dev/projects/ossg/</a></p>
-<hr>
-</section>
-<section class="section">
-<h2>Skills Demonstrated</h2>
+<p>Portfolio case study: <a href="../ossg/index.html">jeremyb.dev/projects/ossg/</a></p>
+
+</div>
+        </section>
+<section id="skills-demonstrated">
+          <h2><button aria-controls="copy-skills-demonstrated" aria-expanded="true"><span>Skills Demonstrated</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-skills-demonstrated">
 <ul>
 <li>Game programming in C#: game state, events, scoring and progression (2018)</li>
 <li>Modernizing legacy code without touching the original: separate branches, archival builds from a throwaway worktree</li>
@@ -400,19 +352,22 @@
 <li>End-to-end verification in a real browser, which caught a WebGL-only bug the desktop tests missed</li>
 <li>Directing an AI coding agent on a real codebase and reviewing its changes</li>
 </ul>
-<hr>
-</section>
-<section class="section">
-<h2>Next Steps</h2>
+
+</div>
+        </section>
+<section id="next-steps">
+          <h2><button aria-controls="copy-next-steps" aria-expanded="true"><span>Next Steps</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-next-steps">
 <ul>
 <li>Full gamepad navigation in menus (no menu sets a first-selected button yet)</li>
 <li>Velocity-based movement, which would fix falling through desks but changes how the game feels, so it needs playtesting first</li>
 <li>Re-saving the scenes out of Unity 2017 serialization once there is a reason to touch them</li>
 </ul>
-</section>
-    </main>
-  </div>
-  <script type="module" src="/assets/site-shell.js?v=12c744d4"></script>
-  <script type="module" src="/assets/project-reveal.js?v=52bf9732"></script>
-</body>
-</html>
+</div>
+        </section>
+<footer>
+<a class="back" href="../../index.html#archive">return <em>portfolio</em></a>
+<details><summary>More projects</summary><div><a href="../trellan/index.html">Trellan</a><a href="../darkstock/index.html">Darkstock</a><a href="../clipspan/index.html">ClipSpan</a><a href="../wrinkle-website/index.html">Wrinkle Witch</a><a href="../zap-contributions/index.html">Zap</a><a href="../likely-cause/index.html">Likely Cause</a><a href="../wrinkle-crm/index.html">Wrinkle Witch CRM</a><a href="../referral-tracker/index.html">Referral Tracker</a><a href="../portfolio/index.html">jeremyb.dev</a><a href="../claip/index.html">Learning AI</a><a href="../blockchain/index.html">Toy Blockchain</a><a href="../agricultural/index.html">Crop forecasts</a><a href="../powerbi/index.html">Power BI</a></div></details>
+</footer>
+</article></div>
+</main></body></html>

@@ -1,121 +1,55 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#04070f" />
-  <meta name="description" content="Continuous Learning AI Prototype · case study · jeremyb.dev portfolio" />
-  <link rel="canonical" href="https://jeremyb.dev/projects/claip/" />
-  <meta property="og:type" content="article" />
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:url" content="https://jeremyb.dev/projects/claip/" />
-  <meta property="og:title" content="Continuous Learning AI Prototype | Jeremy B." />
-  <meta property="og:description" content="Continuous Learning AI Prototype · case study · jeremyb.dev portfolio" />
-  <meta property="og:image" content="https://jeremyb.dev/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Continuous Learning AI Prototype, case study preview" />
-  <!-- Open Graph: LinkedIn and others use these tags for link previews -->
-  <title>Continuous Learning AI Prototype | Jeremy B.</title>
-  <script>(function(){try{var t=localStorage.getItem('portfolio-theme');var a={"terminal":"ember"};if(t&&a[t])t=a[t];if(t&&["nebula","matrix","ember","paper"].indexOf(t)>=0)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="/assets/site-shell.css?v=f403c076" />
-  <link rel="stylesheet" href="/assets/project.css?v=8848449a" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#222d2d">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Continuous Learning AI Prototype · Jeremy Brown</title>
+<link rel="canonical" href="https://jeremyb.dev/projects/claip/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta name="description" content="Python experiment with JSON knowledge bases, checkpoints, and rollback.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Jeremy Brown">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://jeremyb.dev/projects/claip/">
+<meta property="og:title" content="Continuous Learning AI Prototype · Jeremy Brown">
+<meta property="og:description" content="Python experiment with JSON knowledge bases, checkpoints, and rollback.">
+<meta property="og:image" content="https://jeremyb.dev/og-vine.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jeremy Brown, full-stack engineer. A seafoam ferrofluid passionflower surrounds a spark.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Continuous Learning AI Prototype · Jeremy Brown">
+<meta name="twitter:description" content="Python experiment with JSON knowledge bases, checkpoints, and rollback.">
+<meta name="twitter:image" content="https://jeremyb.dev/og-vine.png">
+<meta name="twitter:image:alt" content="Jeremy Brown, full-stack engineer. A seafoam ferrofluid passionflower surrounds a spark.">
+<link rel="stylesheet" href="../../case.css">
+<script defer src="../../case.js"></script>
+
+
 </head>
 <body>
-  <canvas id="theme-fx" aria-hidden="true"></canvas>
-  <div class="site-wrap">
-          <header class="site-header">
-        <div class="container site-header__inner">
-          <a class="site-logo" href="/#hero">JeremyB.dev</a>
-          <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">
-            Menu
-          </button>
-          <nav id="site-nav" class="site-nav" aria-label="Primary">
-            <a href="/#about">About</a>
-            <a href="/#map">Projects</a>
-            <a href="/#skills">Skills</a>
-            <a href="/#contact">Contact</a>
-          </nav>
-          <div class="site-header__actions">
-            <div class="social-links" aria-label="Social and resume">
-              <a
-                href="mailto:contact@jeremyb.dev"
-                title="Email"
-                aria-label="Email contact@jeremyb.dev"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
-                  />
-                </svg>
-              </a>
-              <a
-                href="https://github.com/JeremyB-py"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="GitHub"
-                aria-label="GitHub profile"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
-                  />
-                </svg>
-              </a>
-              <a
-                href="https://www.linkedin.com/in/jeremyb-pydev/"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="LinkedIn"
-                aria-label="LinkedIn profile"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
-                  />
-                </svg>
-              </a>
-              <a
-                id="resume-link"
-                href="/docs/JeremyB_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Resume"
-                aria-label="Resume (PDF)"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"
-                  />
-                </svg>
-              </a>
-            </div>
-            <div
-              class="theme-switcher"
-              role="group"
-              aria-label="Visual theme"
-              title="Themes: versatile and adaptable UI."
-            >
-              <p class="theme-switcher__hint">
-                Themes: versatile and adaptable UI.
-              </p>
-              <div class="theme-buttons" id="theme-buttons"></div>
-            </div>
-          </div>
-        </div>
-      </header>
-    <main class="project-content">
-      <p class="project-back-row">
-        <a href="/">← Back to portfolio</a>
-      </p>
-    <section class="section">
-<h1>Continuous Learning AI Prototype</h1>
+<div id="fallback" aria-hidden="true"></div><canvas id="vine" aria-hidden="true"></canvas><div id="magnet" aria-hidden="true"></div>
+<header><a class="identity" href="../../index.html"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M20 0c1.6 14 5.5 18.1 20 20-14.2 1.8-18.2 5.6-20 20C18 25.7 14.3 21.8 0 20 14.1 18.1 18.2 14 20 0Z"/><circle cx="32" cy="7" r="3.5"/></svg>
+ <strong>Jeremy Brown</strong><span>Full-stack engineer</span></a>
+<a class="back" href="../../index.html#archive">return <em>portfolio</em></a></header>
+<main>
+<div class="title"><h1 style="--length:22">project(<span>"Learning AI"</span>)</h1>
+<p>Continuous Learning AI Prototype</p></div>
+<div class="reading">
+<aside><details open><summary>On this page</summary><div><a href="#overview">Overview</a><a href="#features">Features</a><a href="#tech-stack">Tech Stack</a><a href="#highlights">Highlights</a><a href="#media">Media</a><a href="#skills-demonstrated">Skills Demonstrated</a><a href="#repository">Repository</a></div></details></aside>
+<article>
+<div class="lead">
 <p>The <strong>Continuous Learning AI Prototype (CLAIP)</strong> is a thought experiment in Python: JSON knowledge stores, checkpoints, and rollback, with a split between learned facts and fixed rules. It is partially implemented.</p>
-<hr>
-</section>
-<section class="section">
-<h2>Overview</h2>
+
+
+<div class="tech"><span>stack =</span> [<span>"Python"</span>, <span>"JSON"</span>, <span>"Modular design"</span>]</div>
+</div>
+<section id="overview">
+          <h2><button aria-controls="copy-overview" aria-expanded="true"><span>Overview</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-overview">
 <p>This prototype investigates how an AI might:</p>
 <ul>
 <li>Adapt its knowledge base dynamically from new inputs.  </li>
@@ -124,11 +58,13 @@
 <li>Perform regular checkpointing and rollbacks to prevent harmful drift.</li>
 </ul>
 <p>The project is primarily a <strong>design and logic study</strong>, bridging concepts from reinforcement learning, memory persistence, and rule-based AI.</p>
-<hr>
-</section>
-<section class="section">
-<h2>Features</h2>
-<table>
+
+</div>
+        </section>
+<section id="features">
+          <h2><button aria-controls="copy-features" aria-expanded="true"><span>Features</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-features">
+<div class="scroll-table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Category</th>
@@ -151,38 +87,46 @@
 <td><strong>Rollback &amp; Version Control</strong></td>
 <td>Prevents corruption or unverified learning events by reverting to prior stable states.</td>
 </tr>
-</tbody></table>
-<hr>
-</section>
-<section class="section">
-<h2>Tech Stack</h2>
+</tbody></table></div>
+
+</div>
+        </section>
+<section id="tech-stack">
+          <h2><button aria-controls="copy-tech-stack" aria-expanded="true"><span>Tech Stack</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-tech-stack">
 <ul>
 <li><strong>Languages:</strong> Python  </li>
 <li><strong>Core Libraries:</strong> JSON, Dataclass, Datetime, OS, Logging, Hashlib, Pickle, Math  </li>
 <li><strong>Concepts Used:</strong> Parameter-efficient fine-tuning (LoRA/QLoRA inspiration), continuous learning frameworks, rule-based AI architectures</li>
 </ul>
-<hr>
-</section>
-<section class="section">
-<h2>Highlights</h2>
+
+</div>
+        </section>
+<section id="highlights">
+          <h2><button aria-controls="copy-highlights" aria-expanded="true"><span>Highlights</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-highlights">
 <ul>
 <li>Designed a clear modular separation between &quot;Knowledge,&quot; &quot;Moral Rules,&quot; and &quot;Self-Evaluation.&quot;  </li>
 <li>Implemented a pseudocode framework for continuous learning cycles.  </li>
 <li>Created a prototype for a checkpoint and rollback engine with JSON snapshots.  </li>
 <li>Used the project as a thought experiment in AI safety and lifelong adaptation.</li>
 </ul>
-<hr>
-</section>
-<section class="section">
-<h2>Media</h2>
+
+</div>
+        </section>
+<section id="media">
+          <h2><button aria-controls="copy-media" aria-expanded="true"><span>Media</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-media">
 <p>Sample blocks of early code within CLAIP.py</p>
-<p><strong>Moral Rules</strong> Immutable moral guidelines the AI will follow.<br><img src="/media/continuous_learning_ai_prototype/moral_rules.png" alt="Moral Rules"></p>
-<p><strong>General Knowledge</strong> Prototype knowledge base, meant for refinement over time.<br><img src="/media/continuous_learning_ai_prototype/GK.png" alt="GK"></p>
-<p><strong>Source Identification</strong> Knowledge sources designed to keep biases in mind.<br><img src="/media/continuous_learning_ai_prototype/Sources.png" alt="Sources"></p>
-<hr>
-</section>
-<section class="section">
-<h2>Skills Demonstrated</h2>
+<p><strong>Moral Rules</strong> Immutable moral guidelines the AI will follow.<br><img width="1037" height="453" loading="lazy" src="../../media/continuous_learning_ai_prototype/moral_rules.png" alt="Moral Rules"></p>
+<p><strong>General Knowledge</strong> Prototype knowledge base, meant for refinement over time.<br><img width="1005" height="394" loading="lazy" src="../../media/continuous_learning_ai_prototype/GK.png" alt="GK"></p>
+<p><strong>Source Identification</strong> Knowledge sources designed to keep biases in mind.<br><img width="1037" height="540" loading="lazy" src="../../media/continuous_learning_ai_prototype/Sources.png" alt="Sources"></p>
+
+</div>
+        </section>
+<section id="skills-demonstrated">
+          <h2><button aria-controls="copy-skills-demonstrated" aria-expanded="true"><span>Skills Demonstrated</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-skills-demonstrated">
 <ul>
 <li>AI architecture &amp; safety design (moral vs. learned knowledge separation)  </li>
 <li>Python modular programming (dataclasses, structured packages)  </li>
@@ -191,15 +135,18 @@
 <li>Research-level conceptualization (LoRA/QLoRA-inspired, parameter-efficient tuning ideas)  </li>
 <li>Rule evaluation protocols and update gating before committing changes</li>
 </ul>
-<hr>
-</section>
-<section class="section">
-<h2>Repository</h2>
+
+</div>
+        </section>
+<section id="repository">
+          <h2><button aria-controls="copy-repository" aria-expanded="true"><span>Repository</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-repository">
 <p>This project is released under the GPL-3.0 license.<br>It can be viewed here:<br><a href="https://github.com/JeremyB-py/Continuous_Learning_AI_Prototype">github.com/JeremyB-py/Continuous_Learning_AI_Prototype</a></p>
-</section>
-    </main>
-  </div>
-  <script type="module" src="/assets/site-shell.js?v=12c744d4"></script>
-  <script type="module" src="/assets/project-reveal.js?v=52bf9732"></script>
-</body>
-</html>
+</div>
+        </section>
+<footer>
+<a class="back" href="../../index.html#archive">return <em>portfolio</em></a>
+<details><summary>More projects</summary><div><a href="../trellan/index.html">Trellan</a><a href="../darkstock/index.html">Darkstock</a><a href="../clipspan/index.html">ClipSpan</a><a href="../wrinkle-website/index.html">Wrinkle Witch</a><a href="../zap-contributions/index.html">Zap</a><a href="../likely-cause/index.html">Likely Cause</a><a href="../wrinkle-crm/index.html">Wrinkle Witch CRM</a><a href="../referral-tracker/index.html">Referral Tracker</a><a href="../portfolio/index.html">jeremyb.dev</a><a href="../ossg/index.html">OSSG</a><a href="../blockchain/index.html">Toy Blockchain</a><a href="../agricultural/index.html">Crop forecasts</a><a href="../powerbi/index.html">Power BI</a></div></details>
+</footer>
+</article></div>
+</main></body></html>
