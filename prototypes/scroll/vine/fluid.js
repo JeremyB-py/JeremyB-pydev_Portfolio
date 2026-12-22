@@ -1,0 +1,894 @@
+// Draw tapered capsules into a height field, then light their joined surface.
+// The field is viewport sized. Each capsule touches only its own bounding box.
+const vertex = `#version 300 es
+layout(location=0) in vec4 ends;
+layout(location=1) in vec4 radii;
+uniform vec2 size;
+out vec2 p;
+flat out vec4 line;
+flat out vec4 profile;
+void main() {
+  vec2 v=ends.zw-ends.xy;
+  float len=max(.001,length(v));
+  vec2 dir=len>.001?v/len:vec2(1,0);
+  vec2 corner=vec2(gl_VertexID & 1,gl_VertexID >> 1);
+  float reach=max(radii.x,radii.y)*(radii.w<0.?2.65:1.)+2.;
+  p=mix(vec2(-reach),vec2(len+reach,reach),corner);
+  vec2 xy=ends.xy+dir*p.x+vec2(-dir.y,dir.x)*p.y;
+  line=vec4(len,0.,0.,0.);
+  profile=radii;
+  gl_Position=vec4((2.*xy/size-1.)*vec2(1,-1),0.,1.);
+}`;
+const field = `#version 300 es
+precision highp float;
+in vec2 p;
+flat in vec4 line;
+flat in vec4 profile;
+out vec4 color;
+void main(){
+ float t=clamp(p.x/line.x,0.,1.);
+ float r=mix(profile.x,profile.y,t);
+ float d=length(vec2(p.x-line.x*t,p.y));
+ float cover=smoothstep(-.7,.7,r-d);
+ float z=sqrt(max(0.,r*r-d*d));
+ // Raised filaments can cross a broad petal. Negative lift also
+ // reserves the spare alpha channel for a small halo around free beads.
+ z+=abs(profile.w)*smoothstep(0.,max(.1,.72*r),z);
+ float halo=profile.w<0.?1.-smoothstep(.66,2.65,d/max(r,.1)):0.;
+ color=vec4(sqrt(z/100.),profile.z*cover,cover,halo);
+}`;
+const screen = `#version 300 es
+out vec2 uv;
+void main(){
+ uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+ gl_Position=vec4(uv*2.-1.,0.,1.);
+}`;
+const light = `#version 300 es
+precision highp float;
+uniform sampler2D surface;
+uniform vec2 pixel;
+uniform float scale;
+uniform float clockTime;
+uniform float pageY;
+in vec2 uv;
+out vec4 color;
+float heightAt(vec2 offset){
+ float v=texture(surface,uv+offset*pixel).r;
+ return v*v*100.;
+}
+float stripe(float delta,float spread){
+ float k=delta/spread;
+ return 1./(1.+k*k*k*k);
+}
+void main(){
+ vec4 f=texture(surface,uv);
+ vec4 glow=vec4(.085,.44,.325,.45)*f.a;
+ if(f.b<.01){color=glow;return;}
+ float a=1.+min(2.4,f.r*5.)*scale;
+ vec2 x=vec2(a,0),y=x.yx;
+ vec2 grad=vec2(heightAt(-x)-heightAt(x),heightAt(-y)-heightAt(y))*scale/(2.*a);
+ // Small travelling surface slopes disturb the reflections inside the liquid.
+ vec2 q=vec2(gl_FragCoord.x,-gl_FragCoord.y)/scale+vec2(0.,pageY);
+ float wave=sin(q.y*.062+clockTime*1.7+sin(q.x*.071-clockTime));
+ vec2 flow=vec2(sin(q.x*.13+wave*1.9+clockTime*.81),
+                 cos(q.y*.11-wave+sin(q.x*.085-clockTime*.95)));
+ grad+=smoothstep(.12,.42,f.r)*(.13*flow+vec2(.03,.05)*wave);
+ // A staggered triangular lattice changes height in travelling groups.
+ // Conical slopes catch the same strip lights as the silhouette peaks.
+ if(f.r>.135){
+   vec2 pitch=vec2(19.,32.91);
+   vec2 p=q+flow*1.72;
+   vec2 first=mod(p,pitch)-pitch*.5;
+   vec2 second=mod(p+pitch*.5,pitch)-pitch*.5;
+   vec2 offset=dot(first,first)<dot(second,second)?first:second;
+   vec2 origin=p-offset;
+   float radius=length(offset);
+   float growth=smoothstep(-.6,1.,sin(dot(origin,vec2(.083,.054))-clockTime*1.67+wave*.46));
+   grad+=vec2(offset.x,-offset.y)/(radius+.43)*(.15+growth*.95)
+        *(1.-smoothstep(2.,9.,radius))*smoothstep(.135,.36,f.r);
+ }
+ vec3 n=normalize(vec3(grad,1.));
+ vec3 r=reflect(vec3(0.,0.,-1.),n);
+ float u=r.x*.78+r.y*.625;
+ float v=r.y*.78-r.x*.625;
+ float shine=stripe(v-.52+.18*u*u,.125)*smoothstep(-.65,.5,-u+.28*r.z)
+           +stripe(v-.78,.035)*smoothstep(-.2,.5,r.z)
+           +stripe(u+.83,.046)*smoothstep(-.4,.2,v)
+           +stripe(r.z+.62,.11)*(.5+.35*u)
+           +stripe(u-.86,.09)*.45*smoothstep(.2,.84,-v);
+ float base=.038+.1*smoothstep(.1,1.,v)+.105*stripe(u+.36,.43)+.16*pow(1.-n.z,2.);
+ // Keep both ends of the reflection curve inside the seafoam palette.
+ float rim=stripe(u-.56-.12*wave,.22)*.46+stripe(v+.56,.16)*.63;
+ vec3 dark=vec3(.006,.092,.077) + vec3(.14,.83,.65)*base;
+ vec3 mid=dark + vec3(.07,.62,.46)*rim;
+ vec3 mint=vec3(.69,1.,.887);
+ vec3 metal=mix(mid, mint, smoothstep(0.,1.,shine+.14*rim));
+ vec3 accent=mix(vec3(.01,.33,.23),vec3(.36,.98,.75),.52+.46*v);
+ accent=mix(accent,vec3(.82,1.,.93),clamp(shine,0.,1.));
+ vec3 finalColor=mix(metal,accent,f.g);
+ finalColor=mix(finalColor,mint,f.a*f.g*.32);
+ color=vec4(finalColor*f.b,f.b)+glow*(1.-f.b);
+}`;
+
+function renderer(canvas) {
+  const gl = canvas.getContext("webgl2", {
+    alpha: true,
+    antialias: false,
+    depth: false,
+    powerPreference: "low-power",
+  });
+  if (!gl) return null;
+  function program(v, f) {
+    const p = gl.createProgram();
+    for (const [type, src] of [
+      [gl.VERTEX_SHADER, v],
+      [gl.FRAGMENT_SHADER, f],
+    ]) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+        throw Error(gl.getShaderInfoLog(s));
+      gl.attachShader(p, s);
+      gl.deleteShader(s);
+    }
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS))
+      throw Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  const draw = program(vertex, field),
+    shade = program(screen, light);
+  const size = gl.getUniformLocation(draw, "size"),
+    pixel = gl.getUniformLocation(shade, "pixel"),
+    scale = gl.getUniformLocation(shade, "scale"),
+    clockTime = gl.getUniformLocation(shade, "clockTime"),
+    pageY = gl.getUniformLocation(shade, "pageY");
+  const vao = gl.createVertexArray(),
+    buffer = gl.createBuffer();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  for (let i = 0; i < 2; i++) {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, 16 * i);
+    gl.vertexAttribDivisor(i, 1);
+  }
+  const fp = !!gl.getExtension("EXT_color_buffer_float");
+  const tex = gl.createTexture(),
+    fb = gl.createFramebuffer();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+    gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR);
+  for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+    gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(
+    gl.FRAMEBUFFER,
+    gl.COLOR_ATTACHMENT0,
+    gl.TEXTURE_2D,
+    tex,
+    0,
+  );
+  let w = 0,
+    h = 0;
+  return (segments, width, height, density, time) => {
+    const W = Math.round(width * density),
+      H = Math.round(height * density);
+    if (w !== W || h !== H) {
+      canvas.width = w = W;
+      canvas.height = h = H;
+      gl.viewport(0, 0, w, h);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        fp ? gl.RGBA16F : gl.RGBA8,
+        w,
+        h,
+        0,
+        gl.RGBA,
+        fp ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE,
+        null,
+      );
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendEquation(gl.MAX);
+    gl.useProgram(draw);
+    gl.uniform2f(size, width, height);
+    gl.bindVertexArray(vao);
+    gl.bufferData(gl.ARRAY_BUFFER, segments, gl.STREAM_DRAW);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, segments.length / 8);
+    gl.bindVertexArray(null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.disable(gl.BLEND);
+    gl.useProgram(shade);
+    gl.uniform2f(pixel, 1 / w, 1 / h);
+    gl.uniform1f(scale, density);
+    gl.uniform1f(clockTime, time);
+    gl.uniform1f(pageY, scrollY);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+}
+// Pull existing material in the plane of the screen. This pass operates on
+// the actual stem, branch, leaf and bud segments, including their motion.
+// The field and its first derivative vanish at the edge of the disk.
+function attractSurface(lines, field, strength) {
+  const { x, y, touch } = field;
+  const reach = touch ? 108 : 135;
+  let distance = reach,
+    nearest = null;
+  const falloff = (d) => ease(1 - d / reach);
+  for (let i = 0; i < lines.length; i += 8) {
+    // Skip the dot products and square roots for segments outside the field.
+    const margin = reach + Math.max(lines[i + 4], lines[i + 5]);
+    if (
+      (x + margin < lines[i] && x + margin < lines[i + 2]) ||
+      (x - margin > lines[i] && x - margin > lines[i + 2]) ||
+      (y + margin < lines[i + 1] && y + margin < lines[i + 3]) ||
+      (y - margin > lines[i + 1] && y - margin > lines[i + 3])
+    )
+      continue;
+    const dx = lines[i + 2] - lines[i],
+      dy = lines[i + 3] - lines[i + 1];
+    const x0 = x - lines[i],
+      y0 = y - lines[i + 1];
+    const t = clamp((x0 * dx + y0 * dy) / (dx * dx + dy * dy || 1));
+    const gap = Math.max(
+      0,
+      Math.hypot(x0 - t * dx, y0 - t * dy) -
+        lines[i + 4] * (1 - t) -
+        lines[i + 5] * t,
+    );
+    if (gap >= reach) continue;
+    for (let j = 0; j <= 2; j += 2) {
+      const a = x - lines[i + j],
+        b = y - lines[i + j + 1];
+      const weight = falloff(Math.hypot(a, b));
+      const k = (touch ? 0.97 : 0.65) * strength * weight;
+      lines[i + j] += a * k;
+      lines[i + j + 1] += b * k;
+    }
+    if (gap < distance) {
+      distance = gap;
+      nearest = {
+        x: lines[i] * (1 - t) + lines[i + 2] * t,
+        y: lines[i + 1] * (1 - t) + lines[i + 3] * t,
+        amount: strength * falloff(gap),
+      };
+    }
+  }
+  return nearest;
+}
+
+function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
+  let render,
+    last = 0,
+    raf = 0,
+    timer,
+    activeUntil = 0,
+    resetAt = 0,
+    sampleCount = 0;
+  let quality = 1,
+    hold,
+    pointer = null,
+    magnet = null;
+  let birth = performance.now();
+  // Any deliberate scroll skips the opening flourish. No input is delayed.
+  addEventListener(
+    "scroll",
+    () => {
+      birth = -2000;
+    },
+    { once: true, passive: true },
+  );
+  function init() {
+    try {
+      render = renderer(canvas);
+    } catch (error) {
+      console.warn(error);
+      render = null;
+    }
+    document.body.classList.toggle("live", !!render);
+    wake();
+  }
+  function wake() {
+    activeUntil = performance.now() + 240;
+    clearTimeout(timer);
+    if (!raf && render && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    render = null;
+    document.body.classList.remove("live");
+    finale?.drawFallback();
+  });
+  canvas.addEventListener("webglcontextrestored", init);
+  const ring = $("#magnet");
+  let strength = 0,
+    releasedAt = 0,
+    pull = null,
+    suppress = null;
+  function cancel() {
+    clearTimeout(hold);
+    if (magnet?.touch) releasedAt = performance.now();
+    pointer = magnet = null;
+    document.body.classList.remove("magnetic");
+    wake();
+  }
+  function attract(x, y, touch) {
+    magnet = { x, y, touch };
+    if (touch) {
+      document.body.classList.add("magnetic");
+      ring.style.transform = "translate(" + (x - 44) + "px," + (y - 44) + "px)";
+    }
+    wake();
+  }
+  function excluded(e) {
+    return e.target.closest("header,nav,a,input,button:not(.row)");
+  }
+  addEventListener(
+    "pointerdown",
+    (e) => {
+      suppress = null;
+      if (e.button !== 0) return;
+      cancel();
+      if (!e.isPrimary || excluded(e)) return;
+      const candidate = (pointer = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        row: e.target.closest(".row"),
+      });
+      hold = setTimeout(() => {
+        if (pointer !== candidate) return;
+        birth = -2000;
+        attract(candidate.x, candidate.y, true);
+        if (candidate.row) suppress = candidate.row;
+      }, 270);
+    },
+    { passive: true },
+  );
+  addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType === "mouse" && !pointer) {
+        attract(e.clientX, e.clientY, false);
+      } else if (pointer?.id === e.pointerId) {
+        if (magnet?.touch) attract(e.clientX, e.clientY, true);
+        else if (Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) > 13)
+          cancel();
+      }
+    },
+    { passive: true },
+  );
+  // Do not intercept the browser's pan or pinch. Only consume the synthetic
+  // click that would toggle a project on release after a successful hold.
+  addEventListener(
+    "click",
+    (e) => {
+      if (
+        suppress &&
+        e.detail &&
+        suppress.contains(e.target) &&
+        performance.now() - releasedAt < 750
+      ) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+      suppress = null;
+    },
+    true,
+  );
+  addEventListener("contextmenu", (e) => {
+    if (pointer && !excluded(e)) e.preventDefault();
+  });
+  addEventListener("pointerup", (e) => {
+    if (pointer?.id === e.pointerId) cancel();
+  });
+  addEventListener("pointercancel", cancel);
+  addEventListener("blur", cancel);
+  document.addEventListener("pointerleave", (e) => {
+    if (e.pointerType === "mouse") cancel();
+  });
+  document.addEventListener("visibilitychange", () => {
+    cancelAnimationFrame(raf);
+    raf = last = 0;
+    cancel();
+  });
+  // Reuse the staging buffer. A full bloom adds about a thousand segments
+  // while the visitor is scrolling or holding a magnet over the flower.
+  let segments = new Float32Array(2048 * 8);
+  const springs = items.map(() => ({
+    prev: 0,
+    phase: 0.5,
+    load: 0,
+    shift: 0,
+    velocity: 0,
+  }));
+  // WebGL clears its drawing buffer between frames. Copy on demand in
+  // the drawing task instead of paying to preserve every frame.
+  wake.snapshot = (context) => frame(performance.now(), context);
+  function frame(now, capture) {
+    if (!capture) raf = 0;
+    if (!render || document.hidden || (!capture && $("#reflection")?.open))
+      return;
+    if (calm.checked) birth = -2000;
+    const age = now - birth;
+    const high =
+      (now < activeUntil ||
+        age < 1250 ||
+        magnet?.touch ||
+        (strength > 0.02 && !magnet)) &&
+      !calm.checked;
+    if (high && last && now - last < 100) {
+      if (!sampleCount) resetAt = now;
+      if (++sampleCount === 32) {
+        const dt = (now - resetAt) / 31;
+        quality =
+          dt > 23
+            ? Math.max(0.58, quality - 0.15)
+            : dt < 18
+              ? Math.min(1, quality + 0.06)
+              : quality;
+        sampleCount = 0;
+      }
+    } else sampleCount = 0;
+    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+    last = now;
+    if (magnet) pull = magnet;
+    strength += ((magnet ? 1 : 0) - strength) * (1 - Math.exp(-dt * 11));
+    if (strength < 0.01 && !magnet) pull = null;
+    if (calm.checked) {
+      strength = 0;
+      pull = null;
+    }
+    let settling = false;
+    const view = getView();
+    const w = view.w,
+      h = view.fluidH,
+      small = w <= 720;
+    const flowering = finale?.position.progress > 0;
+    if (flowering) finale.align();
+    const density =
+      Math.min(
+        devicePixelRatio,
+        flowering ? 1.25 : small ? 1.65 : 1.24,
+        Math.sqrt((flowering ? 1280000 : 1900000) / (w * h)),
+      ) * quality;
+    let used = 0;
+    const time = calm.checked ? 0 : now * 0.001;
+    const { sin, cos, PI } = Math;
+    const seg = (x, y, u, v, a, b = a, accent = 0, lift = 0) => {
+      if (used === segments.length) {
+        const next = new Float32Array(used * 2);
+        next.set(segments);
+        segments = next;
+      }
+      segments[used++] = x;
+      segments[used++] = y;
+      segments[used++] = u;
+      segments[used++] = v;
+      segments[used++] = a;
+      segments[used++] = b;
+      segments[used++] = accent;
+      segments[used++] = lift;
+    };
+    const bead = (x, y, r, g = 0, lift = 0) =>
+      seg(x, y, x + 0.01, y, r, r, g, lift);
+    function chain(n, at, accent = 0) {
+      let [x, y, r] = at(0);
+      for (let i = 1; i <= n; i++) {
+        const [u, v, s] = at(i / n);
+        seg(x, y, u, v, r, s, accent);
+        x = u;
+        y = v;
+        r = s;
+      }
+    }
+    const side = view.left,
+      unit = Math.min(side * (finale ? 0.212 : 0.175), 39),
+      base = side * 0.49;
+    const y0 = view.rootY - scrollY,
+      bloom = finale?.position,
+      end = bloom
+        ? Math.max(items.at(-1).y, bloom.y + 0.17 * bloom.r)
+        : view.end - scrollY;
+    const tau = PI * 2;
+    const sw = (seed) => 0.5 + 0.5 * sin(seed * 71.79 + seed * seed * 7.51);
+    const trunkX = (y) =>
+      base +
+      unit *
+        (0.86 * sin((y - y0) * 0.013 + time * 0.13) +
+          0.34 * sin((y - y0) * 0.029 - time * 0.18));
+    const trunkR = (y) =>
+      unit *
+      (0.66 +
+        0.17 * sin((y - y0) * 0.032 + time * 0.33) +
+        0.13 * cos((y - y0) * 0.049 - time * 0.54));
+    // A moving crest pools material at a wide base. Neighboring peaks
+    // rise in sequence and fan out from the same point of attraction.
+    function crown(x, y, r, angle, span, n, len, seed, force = 0) {
+      const phase = time * (1.4 + sw(seed) * 0.7) + seed * 3;
+      const lean = sin(phase * 0.9) * (0.125 + 0.16 * force);
+      const count = quality < 0.8 ? Math.max(4, n - 2) : n;
+      for (let j = 0; j < count; j++) {
+        const f = j / (count - 1) - 0.5,
+          k = seed * 19 + j;
+        const a = angle + f * span;
+        const sway =
+          lean + 0.095 * sin(phase - j * 0.58) + 0.09 * (sw(k) - 0.5);
+        const pulse = ease(
+          0.53 +
+            0.36 * sin(phase * 1.4 - j * 0.91) +
+            0.19 * cos(phase * 2.09 - j * 1.33),
+        );
+        const depth =
+          (0.13 + 0.92 * pulse) *
+          (0.62 + sw(k + 4) * 0.55) *
+          (1 - 0.55 * f * f);
+        const toe = (0.64 + 0.14 * sw(k)) * r;
+        const sx = x + cos(a) * toe,
+          sy = y + sin(a) * toe;
+        const size = Math.max(
+          0.8,
+          ((r * span) / count) * (1.04 + sw(k + 2) * 0.36),
+        );
+        const reach = r - toe + len * (0.19 + depth) * (0.95 + 0.48 * force);
+        const dx = cos(a + sway),
+          dy = sin(a + sway);
+        const mx = sx + dx * reach * 0.43,
+          my = sy + dy * reach * 0.43;
+        seg(sx, sy, mx, my, size, size * 0.51);
+        seg(mx, my, sx + dx * reach, sy + dy * reach, size * 0.51, 0.42);
+      }
+    }
+    // Two tapered lobes sweeping to a common point form a folded leaf.
+    function leaf(x, y, angle, length, seed) {
+      const a = angle + 0.055 * sin(time * 0.94 + seed);
+      const dx = cos(a),
+        dy = sin(a);
+      for (const edge of [-1, 1]) {
+        chain(11, (t) => {
+          const bulge = sin(PI * t);
+          const arc = length * (bulge * (edge * 0.099 + 0.105) + 0.09 * t * t);
+          return [
+            x + dx * length * t - dy * arc,
+            y + dy * length * t + dx * arc,
+            0.55 + length * (0.104 * bulge + 0.036 * (1 - t)),
+          ];
+        });
+      }
+    }
+    function tendril(x, y, length, dir, seed) {
+      const a = time * 0.53 + seed;
+      chain(36, (t) => {
+        const radius = length * (1 - 0.83 * t),
+          theta = PI * 2.36 * t + 0.1 * t * sin(a);
+        return [
+          x + dir * (length - radius * cos(theta)),
+          y - radius * sin(theta) - length * t * 0.96,
+          0.55 + length * 0.128 * (1 - t),
+        ];
+      });
+    }
+    const start = Math.max(-130, y0 + unit * 0.68);
+    const stop = Math.min(h + 100, start + (end - start) * ease(age / 920));
+    if (y0 > -140) {
+      const size = unit * 1.55,
+        cy = y0 + unit * 0.88;
+      chain(44, (t) => [
+        view.rootX + (base - view.rootX) * t,
+        y0 +
+          sin(t * PI) * 4 +
+          unit * t ** 10 * 0.95 +
+          1.4 * sin(time * 0.71 + t * 7),
+        0.8 + t * 1.65 + (size - 2) * t ** 11,
+      ]);
+      bead(base, cy, size);
+      crown(base, cy, size, -1.15, 2.55, 9, unit * 2.23, 7);
+      crown(base, cy, size, 0.77, 1.5, 6, unit * 1.94, 9);
+      leaf(base - unit * 0.3, cy - unit * 0.5, -2.25, unit * 3.16, 2);
+      tendril(base, cy - unit * 0.38, unit * 1.54, 1, 2);
+      leaf(base + unit * 0.45, cy + 0.38 * unit, 0.47, unit * 2.18, 6);
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.22 + sin(time * 0.46 + i) * 0.1;
+        bead(
+          base + cos(a) * unit * 2.8,
+          cy + sin(a) * unit * 2.55,
+          unit * (0.06 + 0.11 * sw(i)),
+        );
+      }
+    }
+    if (stop > start) {
+      const steps = Math.ceil((stop - start) / 8);
+      chain(steps, (t) => {
+        const y = start + t * (stop - start);
+        return [trunkX(y), y, trunkR(y)];
+      });
+      chain(steps, (t) => {
+        const y = start + t * (stop - start);
+        const phase = (y - y0) * 0.032 + time * 0.19;
+        return [
+          trunkX(y) + unit * 1.16 * sin(phase),
+          y,
+          unit * (0.19 + 0.085 * cos(phase * 2.25)),
+        ];
+      });
+      // Bind growth points to the document, so a tendril stays on its stem
+      // when the user scrolls. Stagger the direction and silhouette.
+      const spacing = small ? 91 : 147;
+      for (let j = Math.max(1, Math.floor((start - y0) / spacing)); ; j++) {
+        const y = y0 + spacing * (j + 0.17 * sw(j));
+        if (y > stop) break;
+        const x = trunkX(y),
+          dir = j % 2 ? 1 : -1;
+        const size = unit * (0.85 + sw(j) * 0.41);
+        const a = dir === 1 ? -0.68 : -2.35;
+        leaf(x, y, a, size * (2.3 + 0.7 * sw(j + 2)), j);
+        leaf(x, y + 3, a + 0.92 * dir, size * 1.65, j + 9);
+        if (j % 3 !== 2) tendril(x, y + 6, size * 0.97, -dir, j);
+        const r = trunkR(y) + unit * 0.11;
+        crown(x, y, r, dir === 1 ? PI : 0, 2.12, 6, size * 1.23, j * 7);
+      }
+    }
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i],
+        { y, p, grip, activity, pressure } = it;
+      const spring = springs[i];
+      if (y < -100 || y > h + 80 || y > stop + 1) {
+        spring.prev = p;
+        spring.load = spring.shift = spring.velocity = 0;
+        continue;
+      }
+      const bud =
+        age > 1250 ? 1 : ease((stop - y + Math.max(0, age - 920) * 0.7) / 135);
+      if (bud < 0.01) continue;
+      const x = trunkX(y),
+        s = Math.max(unit * 0.94, trunkR(y));
+      const scene = scenes?.[i];
+      const prune = (scene?.pruning || 0) * ease((p - 0.65) / 0.35);
+      const length =
+        (1 - 0.98 * prune) *
+        bud *
+        (Math.max(it.hook + 5, side + view.width * (0.19 + 0.8 * p)) - x);
+      // The edge sweeps the branch as a whole. Displaced fluid spreads
+      // along it in shallow pools instead of bending into a hanging arc.
+      const steps = Math.ceil(dt * 120),
+        step = dt / steps;
+      const change = p - spring.prev;
+      spring.prev = p;
+      if (calm.checked) {
+        spring.load = spring.velocity = spring.shift = 0;
+      } else {
+        const drive = Math.max(-1, Math.min(1, (change / dt) * 0.17));
+        for (let sub = 0; sub < steps; sub++) {
+          spring.load += (pressure - spring.load) * (1 - Math.exp(-step * 11));
+          spring.phase +=
+            (0.5 + 0.22 * sin(it.lift * 0.011 + i * 1.43) - spring.phase) *
+            (1 - Math.exp(-step * 6));
+          spring.velocity +=
+            step * (-drive * 1800 - spring.shift * 108 - spring.velocity * 20);
+          spring.shift += spring.velocity * step;
+        }
+      }
+      const load = Math.abs(spring.load);
+      const normal = Math.sign(spring.load);
+      if (
+        Math.abs(spring.velocity) > 1 ||
+        Math.abs(pressure - spring.load) > 0.005
+      )
+        settling = true;
+      const tip = x + length;
+      const along = (t) =>
+        x + t * length + spring.shift * sin(PI * t) * Math.min(1, length / 90);
+      const at = (t) => {
+        const wave =
+          sin(t * 7 + time * 0.78 + i) + 0.25 * sin(t * 19 - time * 0.79);
+        return y + sin(PI * t) * wave * (1.6 + activity * 2) * (1 - load * 0.8);
+      };
+      bead(x, y, s * 1.06);
+      crown(x, y, s, -0.16, 2.19, 7, unit * 1.62, i * 7 + 4, activity);
+      if (i % 2 === 0)
+        crown(x, y, s, PI, 2.21, 6, unit * 1.09, i * 13, activity);
+      const branchR = (small ? 2.65 : 3.8) * (1 + load * 0.72);
+      chain(40, (t) => [
+        along(t),
+        at(t),
+        branchR * (0.94 + 0.18 * sin(i + time + t * 17)) * (1 - 0.32 * t) +
+          s * 0.67 * (1 - t) ** 9 +
+          branchR * t ** 12,
+      ]);
+      if (load > 0.01) {
+        // The outer face rests against the edge. The inward face thickens
+        // unevenly as the contact patch travels sideways.
+        for (const [m, width, depth] of [
+          [spring.phase, 0.39, 1],
+          [0.15, 0.21, 0.35 + spring.phase * 0.45],
+          [0.85, 0.21, 0.8 - spring.phase * 0.45],
+        ]) {
+          const b = branchR * load * depth * 2.55;
+          chain(20, (t) => {
+            const k = m + (t - 0.5) * width;
+            const bulge = b * sin(PI * t) ** 2;
+            return [
+              along(k),
+              at(k) + normal * bulge * 0.48,
+              branchR * 0.55 + bulge * 0.86,
+            ];
+          });
+          if (b > 1)
+            crown(
+              along(m),
+              at(m) + normal * b * 0.48,
+              b,
+              normal * 1.57,
+              1.95,
+              8,
+              b * 0.91,
+              i * 12,
+              load,
+            );
+        }
+      }
+      const node = Math.min(length * 0.44, side * 0.99);
+      const nodeY = at(node / length);
+      if (length > unit * 2) {
+        const z = unit * Math.min(1, length / 120);
+        leaf(x + node, nodeY, 0.63, z * (1.25 + sw(i) * 0.72), i * 4);
+        if (i % 2) tendril(x + node, nodeY, z * 0.64, 1, i);
+        if (p > 0.24) {
+          const u = 0.78,
+            r = branchR * 1.84;
+          const px = along(u),
+            py = at(u);
+          leaf(px, py, 0.47, r * 3.4 * ease((p - 0.24) / 0.6), i + 2);
+          crown(px, py, r, -1.22, 1.95, 6, r * (0.6 + activity), i * 4);
+        }
+      }
+      bead(tip, at(1), branchR * (1.45 + activity * 0.8));
+      if (activity > 0.05)
+        crown(
+          tip,
+          at(1),
+          branchR * 2.1,
+          -0.26,
+          2.4,
+          8,
+          activity * 17,
+          i,
+          activity,
+        );
+      if (grip > 0.01 && tip >= it.hook) {
+        const u = it.hook;
+        const ty = at(clamp((u - x) / length));
+        const drop = Math.max(1.6, it.drop + y - ty) * grip;
+        seg(u, ty, u, ty + drop, branchR * 1.6, 1.35);
+        bead(u, ty + drop, branchR * 1.3);
+      }
+      if (prune > 0) {
+        bead(tip, at(1), branchR * (1.5 + 1.6 * sin(PI * prune)), 1);
+        bead(trunkX(y - prune * 15), y - prune * 15, unit * prune * 1.28, 1);
+      }
+      if (scene?.progress > 0 && p > 0.05) {
+        const q = scene.progress;
+        if (q >= 0.5 && q < 0.645) {
+          const step = ease((q - 0.5) / 0.145);
+          const t = step * clamp((scene.launchX - x) / length);
+          bead(along(t), at(t), 7, 1);
+        }
+        if (q > 0.76) {
+          const a = clamp((q - 0.76) * 10);
+          bead(x + s * 0.58, y - s * 0.52, a * (small ? 5 : 10), 1);
+          bead(x + s * 1.1 + 6, y - 12, a * 3, 1);
+        }
+      }
+    }
+    if (view.activityH) {
+      const y = view.activityTop - scrollY + 36;
+      if (y >= -30 && y <= h + 30) {
+        const x = trunkX(y),
+          grow = ease((h - y) / (h * 0.55));
+        const width = side + view.width * (0.26 + 0.7 * grow) - x;
+        chain(42, (t) => [
+          x + width * t,
+          y + 2 * sin(12 * t + time * 0.6),
+          1.3 + (1 - t) * 2.2,
+        ]);
+        bead(x, y, unit * 1.2);
+        leaf(x, y, -0.65, unit * 2, 21);
+        bead(x + width, y + 2 * sin(12 + time * 0.6), 4, 1);
+      }
+    }
+    // The trunk bends toward the contact flower underneath its petals.
+    if (bloom && bloom.y < h + bloom.r && bloom.y > -bloom.r) {
+      const y = bloom.y + 0.17 * bloom.r;
+      const x = trunkX(y);
+      const growth = 0.52 + 0.48 * bloom.amount;
+      chain(48, (t) => {
+        const f = t * growth;
+        return [
+          x + (bloom.x - x) * f,
+          y + bloom.r * (0.16 * sin(f * PI * 1.7) - 0.03 * f),
+          unit * (0.58 + 0.2 * cos(f * 12 + time * 0.3)),
+        ];
+      });
+      leaf(x, y, -0.7, unit * 2.2, 34);
+      if (bloom.amount > 0) bead(x, y, unit * 0.77 * bloom.amount, 1);
+    }
+    if (flowering) liquidFlower(bloom, time, seg, bead, quality);
+    if (pull && strength > 0.01) {
+      const hit = attractSurface(segments.subarray(0, used), pull, strength);
+      if (hit && hit.amount > 0.025) {
+        const r = (pull.touch ? 22 : 12) * hit.amount;
+        bead(hit.x, hit.y, r);
+        crown(
+          hit.x,
+          hit.y,
+          r,
+          -1.5,
+          tau - 0.32,
+          16,
+          (pull.touch ? 30 : 17) * hit.amount,
+          4,
+          0.95,
+        );
+      }
+    }
+    // These targets stay fixed even when the cursor pulls the surrounding
+    // fluid. Their HTML hit boxes and accessible labels sit over the beads.
+    if (view.nodes.length && y0 > -70 && y0 < h) {
+      let fromX = base,
+        fromY = y0 + unit * 0.88;
+      for (const [i, node] of view.nodes.entries()) {
+        const { x, y: pageY, el } = node,
+          y = pageY - scrollY;
+        const growth = calm.checked
+          ? 1
+          : ease((now - $("#roots").revealedAt - 85 * i) / 420);
+        const focus = el.matches(":hover,:focus-visible,:active");
+        const radius = (small ? 13 : 15) * growth * (focus ? 1.16 : 1);
+        if (growth < 1) settling = true;
+        if (growth > 0) {
+          chain(10, (t) => [
+            fromX + (x - fromX) * t * growth,
+            fromY + (y - fromY) * t * growth + 3 * sin(t * PI),
+            growth * (5 + 1.3 * sin(5 * t + time)),
+          ]);
+          bead(x, y, radius + 3 * growth);
+          bead(x, y, radius, 1, -(i === 0 ? unit * 1.65 : 5) * growth);
+          if (focus) crown(x, y, radius, 1.6, 2.8, 7, 8, 14);
+        }
+        fromX = x;
+        fromY = y;
+      }
+      const last = view.nodes.at(-1);
+      chain(13, (t) => [
+        last.x + (view.rootX - last.x) * t,
+        last.y - scrollY + (y0 - last.y + scrollY) * ease(t),
+        5 - 4.2 * t,
+      ]);
+    }
+    render(segments.subarray(0, used), w, h, density, time);
+    if (capture) {
+      capture.drawImage(canvas, 0, 0, w, h);
+      return;
+    }
+    stats?.set(
+      "Vine",
+      density.toFixed(2) + "× · " + (high ? "active" : "idle"),
+    );
+    if (!calm.checked) {
+      if (high || settling) raf = requestAnimationFrame(frame);
+      else
+        timer = setTimeout(
+          () => {
+            if (!raf) raf = requestAnimationFrame(frame);
+          },
+          quality < 0.8 ? 72 : 38,
+        );
+    }
+  }
+  init();
+  return wake;
+}

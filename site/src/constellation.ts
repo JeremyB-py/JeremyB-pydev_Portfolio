@@ -20,6 +20,9 @@ export interface ConstellationOptions {
    * fires `constellation:hub` on the canvas instead of navigating.
    */
   hubHint?: string;
+  /** Embedded maps can use a local palette and a different route layout. */
+  themeRoot?: HTMLElement;
+  onProject?: (slug: string) => void;
 }
 
 /** Detail of the `constellation:hub` event */
@@ -1057,6 +1060,7 @@ export function initConstellation(
   let hoveredHub = false;
   let framesDrawn = 0;
   const hubHint = options.hubHint;
+  const themeRoot = options.themeRoot ?? document.documentElement;
   /** Last mouse position (canvas CSS px) while the mouse is over the canvas; re-picked every frame */
   let pointer: { x: number; y: number } | null = null;
   let lastPointerType = 'mouse';
@@ -1115,9 +1119,9 @@ export function initConstellation(
 
   /** Read theme colors once per theme change instead of every frame. */
   function refreshTheme(): void {
-    const cs = getComputedStyle(document.documentElement);
+    const cs = getComputedStyle(themeRoot);
     const accent = cs.getPropertyValue('--color-accent').trim() || '#38bdf8';
-    const attr = document.documentElement.getAttribute('data-theme');
+    const attr = themeRoot.getAttribute('data-theme');
     const style: CanvasStyle =
       attr === 'matrix' || attr === 'paper' || attr === 'ember' ? attr : 'nebula';
     const link = cs.getPropertyValue('--color-link').trim() || accent;
@@ -1768,11 +1772,13 @@ export function initConstellation(
         !archiveHubHovered &&
         archiveMoonIdx === archiveSpotIdx &&
         archiveSpotFade > 0.04;
-      const showLabel = !isArchiveMoon || isHi || showArchiveSpotlight;
+      // The case study embeds the map in a narrower reading column.
+      const compact = !!options.themeRoot && w < 480;
+      const showLabel = compact ? isHi || s.tier === 'featured' : !isArchiveMoon || isHi || showArchiveSpotlight;
 
       if (showLabel) {
         const idleLabelAlpha =
-          s.tier === 'outer' || s.tier === 'archive' ? 0.18 : 0.22;
+          options.themeRoot ? 0.66 : s.tier === 'outer' || s.tier === 'archive' ? 0.18 : 0.22;
         const labelAlpha = isHi
           ? 1
           : isArchiveMoon
@@ -1788,13 +1794,14 @@ export function initConstellation(
               : 0.52 * spotFade
             : labelAlpha;
         c.fillStyle = isPaper ? withAlpha(text, 0.94) : text;
-        setFont(isMatrix ? `15px ${monoFont}` : `16px ${uiFont}`);
+        setFont(compact ? '13px ' + (isMatrix ? monoFont : uiFont) : isMatrix ? '15px ' + monoFont : '16px ' + uiFont);
         c.textAlign = 'center';
         c.textBaseline = 'alphabetic';
         const labelY = isMatrix
           ? pos.y - matrixNodeGlyphFs * 0.52 - 12
           : pos.y - radius - 10;
-        c.fillText(shortLabel, pos.x, labelY);
+        const pad = compact ? c.measureText(shortLabel).width / 2 + 5 : 0;
+        c.fillText(shortLabel, compact ? Math.max(pad, Math.min(w - pad, pos.x)) : pos.x, labelY);
         c.globalAlpha = 1;
       }
     });
@@ -1853,6 +1860,7 @@ export function initConstellation(
     }
     const s = stars[idx];
     if (!s) return;
+    if (options.onProject) return options.onProject(s.project.slug);
     window.location.assign(`${baseUrl}projects/${encodeURIComponent(s.project.slug)}/`);
   }
 
@@ -1951,7 +1959,7 @@ export function initConstellation(
     refreshTheme();
     redrawStatic();
   });
-  themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  themeObs.observe(themeRoot, { attributes: true, attributeFilter: ['data-theme'] });
 
   function publishDevStats(): void {
     if (!import.meta.env.DEV) return;

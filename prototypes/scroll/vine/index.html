@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#222d2d">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--METADATA-->
+<style>/*STYLE*/</style>
+</head>
+<body>
+<div id="fallback" aria-hidden="true"></div>
+<div id="vine-track" aria-hidden="true"><canvas id="vine"></canvas></div>
+<div id="magnet" aria-hidden="true"></div>
+<header>
+ <div class="identity"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M20 0c1.6 14 5.5 18.1 20 20-14.2 1.8-18.2 5.6-20 20C18 25.7 14.3 21.8 0 20 14.1 18.1 18.2 14 20 0Z"/><circle cx="32" cy="7" r="3.5"/></svg>
+ <strong>Jeremy Brown</strong><span>Full-stack engineer</span></div>
+ <div class="tools">
+ <span id="hint"><i></i><span></span></span>
+ <button id="fold" disabled>Fold all</button>
+ <button id="settings" aria-label="Display settings" aria-controls="options" aria-expanded="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button>
+ </div>
+ <div id="options" hidden>
+ <div class="modes" role="group" aria-label="Section behavior"><button id="auto" aria-pressed="true">Auto retract</button><button id="keep" aria-pressed="false">Keep open</button></div>
+ <label><input type="checkbox" id="snap" checked>Soft snap</label>
+ <label><input type="checkbox" id="calm">Reduced motion</label>
+ <label><input type="checkbox" id="stats">Frame rate</label>
+ <button id="mobileFold">Fold all</button>
+ </div>
+</header>
+<main>
+<section class="intro" tabindex="-1">
+<h1><span>def</span> real_work(<em>real_thought</em>):</h1>
+<div class="about">
+<p>I’m Jeremy, a Python developer in St. Louis. After ten years in logistics, I founded <a href="https://www.cinderspark.dev/">CinderSpark</a> to build software and games.</p>
+<a id="skip" href="#contact">skip_to(<span>"contact info"</span>)</a>
+</div>
+<div id="roots" role="group" aria-label="Early projects" hidden>
+<a href="projects/blockchain/index.html"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m10 2 7 4v8l-7 4-7-4V6zM3 6l7 4 7-4m-7 4v8"/></svg><span>Blockchain</span></a>
+<a href="projects/claip/index.html"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="5" cy="6" r="2.5"/><circle cx="15" cy="6" r="2.5"/><circle cx="10" cy="15" r="2.5"/><path d="M7.5 6h5M6 8l3 5m2 0 3-5"/></svg><span>Learning AI</span></a>
+<a href="projects/agricultural/index.html"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 18v-7C10 5 14 3 18 3c0 5-3 8-8 8M10 14C5 14 2 11 2 7c5 0 8 3 8 7"/></svg><span>Crop forecasts</span></a>
+<button id="mirror" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 10c-3-5-7-6-8-1s4 8 8 1 8-4 8 0-4 6-8 0Z"/></svg><span>jeremyb.dev</span></button>
+</div>
+</section>
+<div id="bar"><span>Selected work <b>/ 06</b></span><button id="start"><i aria-hidden="true"></i>Scroll to unfold</button></div>
+<div id="blocks"><!--LIST--></div>
+<!--ACTIVITY-->
+<section id="end" aria-label="Contact">
+<div id="bloom">
+<canvas id="flower" aria-hidden="true"></canvas>
+<div id="contact" tabindex="-1">
+<h2>contact <span>= {</span></h2>
+<a href="mailto:contact@jeremyb.dev">contact@jeremyb.dev</a>
+<a href="https://www.linkedin.com/in/jeremyb-pydev/" target="_blank" rel="noopener">LinkedIn</a>
+<a href="https://github.com/JeremyB-py" target="_blank" rel="noopener">GitHub</a>
+<a href="https://www.cinderspark.dev/" target="_blank" rel="noopener">CinderSpark</a>
+<span aria-hidden="true">}</span>
+</div>
+</div>
+<button id="return">return <em>fruition</em></button>
+</section>
+</main>
+<nav aria-label="Project outline"></nav>
+<dialog id="reflection" aria-labelledby="mirror-title">
+<canvas aria-hidden="true"></canvas>
+<div>
+<h2 id="mirror-title">mirror(<em>self</em>)</h2>
+<a href="projects/portfolio/index.html">Case study</a>
+<a href="https://github.com/JeremyB-py/JeremyB-pydev_Portfolio" target="_blank" rel="noopener">Code</a>
+<button id="pause-mirror" type="button">Pause</button>
+<button id="mirror-close" type="button" autofocus>Close</button>
+</div>
+</dialog>
+<script>
+"use strict";
+/*SCRIPT*/
+</script>
+</body></html>

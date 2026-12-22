@@ -1,0 +1,250 @@
+@font-face {
+  font-family: Manrope;
+  src: url(MANROPE);
+  font-weight: 200 800;
+}
+@font-face {
+  font-family: Plex;
+  src: url(PLEX);
+  font-weight: 500;
+}
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --ink: #e5e3df;
+  --night: #152421;
+  --sky: #18231f;
+  --slate: #303237;
+  --tide: #33544e;
+  --edge-sky: #303a40;
+  --bar: #222d2dfa;
+  --rim: #23605285;
+  --glass-a: #2c3339ec;
+  --glass-b: #151b22de;
+  --glass-c: #202a30e8;
+  --glass: linear-gradient(
+    115deg,
+    var(--glass-a),
+    var(--glass-b) 66%,
+    var(--glass-c)
+  );
+  --paper: #202b2d;
+  --dim: #c2c1bb;
+  --accent: #78ffe2;
+  --foam: #9effe1;
+  --mono: 500 14px Plex, monospace;
+  --head: clamp(60px, 9svh, 88px);
+  --row: clamp(48px, 8.25svh, 88px);
+  --edge: clamp(18px, 5vw, 110px);
+  --scene: clamp(290px, 45svh, 630px);
+}
+html {
+  overflow-anchor: none;
+  scrollbar-color: #70938a #192522;
+  background: var(--slate);
+  scrollbar-width: thin;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    500 16px Manrope,
+    Arial,
+    sans-serif;
+  isolation: isolate;
+}
+body::before {
+  content: "";
+  inset: 0 0 -120px;
+  position: fixed;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse at 65% 8%, var(--sky) 6%, transparent 62%),
+    radial-gradient(ellipse at 17% 74%, var(--tide), transparent 52%),
+    linear-gradient(122deg, var(--slate), var(--edge-sky));
+}
+
+html {
+  overflow-y: auto;
+  -webkit-text-size-adjust: 100%;
+}
+main,
+nav {
+  touch-action: pan-y pinch-zoom;
+}
+[hidden] {
+  display: none !important;
+}
+#fallback,
+#vine {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+#fallback {
+  width: 52vw;
+  left: -9vw;
+  transform: scaleX(-1);
+  background: url(ARTWORK) right center/100% 100% no-repeat;
+}
+.live #fallback {
+  display: none;
+}
+.scene {
+  isolation: isolate;
+}
+
+/* Keep one CSS pixel per logical pixel while mobile browser bars slide. */
+@media (max-width: 720px) {
+  #vine {
+    height: 100lvh;
+    bottom: auto;
+  }
+}
+body:not(.live) #vine {
+  visibility: hidden;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+button:disabled {
+  opacity: 0.47;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+button:enabled:hover:not(.row, nav button) {
+  color: var(--accent);
+}
+header {
+  height: var(--head);
+  padding: 0 var(--edge);
+  position: fixed;
+  z-index: 4;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bar);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid #bfefdf0d;
+}
+.identity,
+.tools {
+  display: flex;
+  align-items: center;
+}
+.identity strong {
+  font-size: 20px;
+  font-weight: 800;
+  margin-left: 10px;
+  letter-spacing: -0.05em;
+}
+.identity span {
+  font-size: 14px;
+  color: var(--dim);
+  margin-left: 18px;
+  border-left: 1px solid #ccc;
+  padding-left: 18px;
+}
+.tools {
+  font-size: 14px;
+  gap: 18px;
+  font-weight: 650;
+}
+
+#hint {
+  font-weight: 560;
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#hint i {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid #65746f;
+  box-shadow: inset 0 0 0 4px #192020;
+  background: #101212;
+}
+.magnetic #hint i {
+  background: #06765c;
+  box-shadow:
+    0 0 0 4px #26d6a234,
+    inset 0 0 0 2px #96ffe0;
+}
+.magnetic #hint {
+  color: var(--accent);
+}
+#hint span:after {
+  content: "Move to attract";
+}
+@media (pointer: coarse), (max-width: 720px) {
+  #hint span:after {
+    content: "Hold to attract";
+  }
+}
+.magnetic #hint span:after {
+  content: "Magnet active";
+}
+#options .modes {
+  display: flex;
+  align-items: center;
+  background: #111b1c;
+  border-radius: 20px;
+  padding: 3px;
+  margin: 5px 0;
+}
+.modes button {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.modes button[aria-pressed="true"] {
+  background: var(--foam);
+  color: var(--night);
+}
+@media (max-width: 380px) {
+  #hint {
+    font-size: 11px;
+    gap: 4px;
+  }
+}
+#magnet {
+  position: fixed;
+  pointer-events: none;
+  width: 88px;
+  height: 88px;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  border: 1px solid #85ffe3aa;
+  box-shadow:
+    0 0 0 6px #57e8b630,
+    inset 0 0 20px #6affc649;
+  opacity: 0;
+  transition: opacity 0.14s;
+}
+.magnetic #magnet {
+  opacity: 1;
+}

@@ -1,7 +1,5 @@
 name: Deploy portfolio site to GitHub Pages
 
-# Deploy on every push to main so changes outside site/projects/media (e.g. root README)
-# still trigger a rebuild when needed. Vite already hashes JS/CSS for cache busting.
 on:
   push:
     branches: [main]
@@ -24,16 +22,21 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: npm
-          cache-dependency-path: site/package-lock.json
+          cache-dependency-path: |
+            site/package-lock.json
+            prototypes/scroll/package-lock.json
 
       - name: Install and build
-        working-directory: site
-        run: npm ci && npm run build
+        working-directory: prototypes/scroll
+        run: |
+          npm ci --prefix ../../site
+          npm ci
+          node vine/build.mjs
 
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: site/dist
+          publish_dir: prototypes/scroll/dist/vine
