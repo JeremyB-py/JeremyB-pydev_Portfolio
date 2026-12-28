@@ -78,6 +78,7 @@ export async function buildCases({
     "clipspan/android-history-screenshot-full1.png",
     "clipspan/ubuntu-history-screenshot-left.png",
     "wrinkle_witch_website/FAQ.png",
+    "wrinkle_witch_website/booking_flow_card.png",
   ]);
   const game = stripTypeScriptTypes(
     await load("../../site/src/game-player.ts"),

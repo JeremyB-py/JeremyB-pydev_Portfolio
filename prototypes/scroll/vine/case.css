@@ -328,6 +328,32 @@ figure {
 figcaption {
   font-size: 0.9em;
 }
+.booking-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.3vw, 20px);
+  text-align: center;
+  color: var(--foam);
+  font-weight: 600;
+}
+.booking-gallery figure {
+  margin: 0;
+}
+.booking-gallery a {
+  display: block;
+  cursor: zoom-in;
+}
+.booking-gallery img {
+  margin: 0.5em auto 0;
+  width: 100%;
+  max-width: 320px;
+}
+@media (max-width: 720px) {
+  .booking-gallery {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
 footer {
   margin: 3em 0 0;
   display: flex;

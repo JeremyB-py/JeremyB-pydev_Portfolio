@@ -6,6 +6,27 @@ New tools (CRM features, product systems, booking workflows, analytics) can be a
 
 ---
 
+## Booking flow
+
+Clients can book a facial on their phone without calling the studio. They choose a service, pick an available time, then review their details before confirming through Square.
+
+<div class="booking-gallery">
+  <figure>
+    <figcaption>Choose a service</figcaption>
+    <a href="../media/wrinkle_witch_website/booking-services.png"><img src="../media/wrinkle_witch_website/booking-services.png" alt="A custom facial selected with its price and duration" width="780" height="1536"></a>
+  </figure>
+  <figure>
+    <figcaption>Pick a time</figcaption>
+    <a href="../media/wrinkle_witch_website/booking-times.png"><img src="../media/wrinkle_witch_website/booking-times.png" alt="Available appointments for January 14 with 10:30 AM selected" width="780" height="1536"></a>
+  </figure>
+  <figure>
+    <figcaption>Get confirmation</figcaption>
+    <a href="../media/wrinkle_witch_website/booking-confirmed.png"><img src="../media/wrinkle_witch_website/booking-confirmed.png" alt="Confirmation showing the facial, booking ID and January 14 appointment at 10:30 AM" width="780" height="1536"></a>
+  </figure>
+</div>
+
+These screenshots use sample services, prices and appointment details. Select an image to see it full size.
+
 ## Overview
 
 The platform has four main parts:
@@ -106,9 +127,6 @@ This keeps customer experiences fast and consistent while still supporting serve
 
 **Referral Success State:** Confirmation/status messaging after a referral code is successfully processed.  
 ![Manual Referral Success](../media/wrinkle_witch_website/manual_referral_success.png)
-
-**Booking Flow – Secure Your Appointment (Step 4):** Card step in the multi-step booking flow on `booking.html` (Square Web Payments SDK).  
-![Booking Flow Card Step](../media/wrinkle_witch_website/booking_flow_card.png)
 
 **Referral Program Page:** Top section of the customer-facing `referral-program.html` page.  
 ![Referral Program HTML](../media/wrinkle_witch_website/referral_html.png)
