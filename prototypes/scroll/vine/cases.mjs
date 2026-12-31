@@ -1,4 +1,5 @@
 import { escape, metadata } from "./metadata.mjs";
+import { createHash } from "node:crypto";
 import { createRequire, stripTypeScriptTypes } from "node:module";
 import { mkdir, writeFile, cp } from "node:fs/promises";
 import { readFileSync } from "node:fs";
@@ -22,6 +23,17 @@ const extra = {
   powerbi: "Power BI",
 };
 const pageLink = (slug) => "../" + slug + "/index.html";
+
+// Case studies share cached assets. Refresh their URLs whenever the
+// theme or renderer changes, even for visitors with an older cached copy.
+async function caseAsset(name, contents) {
+  await writeFile(out + "/" + name, contents);
+  const version = createHash("sha256")
+    .update(contents)
+    .digest("hex")
+    .slice(0, 12);
+  return "../../" + name + "?v=" + version;
+}
 
 // Use the original renderer and theme variables only on the portfolio page.
 async function buildSky(load) {
@@ -83,16 +95,16 @@ export async function buildCases({
   const game = stripTypeScriptTypes(
     await load("../../site/src/game-player.ts"),
   ).replace("export function", "function");
-  await writeFile(
-    out + "/case.css",
+  const stylesheet = await caseAsset(
+    "case.css",
     css +
       (await load("vine/case.css")) +
       "\n/*\n" +
       licenses.join("\n") +
       "\n*/",
   );
-  await writeFile(
-    out + "/case.js",
+  const script = await caseAsset(
+    "case.js",
     '"use strict";\n' + fluid + "\n" + (await load("vine/case.js")),
   );
   await writeFile(out + "/player.js", game + "\ninitGamePlayers();\n");
@@ -194,8 +206,8 @@ export async function buildCases({
 <meta name="theme-color" content="#ffffff">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${metadata(slug, title, summary)}
-<link rel="stylesheet" href="../../case.css">
-<script defer src="../../case.js"></script>
+<link rel="stylesheet" href="${stylesheet}">
+<script defer src="${script}"></script>
 ${portfolio ? '<link rel="stylesheet" href="../../sky.css"><script defer src="../../sky.js"></script>' : ""}
 ${slug === "ossg" ? '<script defer src="../../player.js"></script>' : ""}
 </head>

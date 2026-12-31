@@ -221,7 +221,7 @@ article:not([data-reverse]) .fold-face .row:before {
   border-radius: inherit;
 }
 .row:hover:before {
-  background-color: #53d4e66e;
+  background-color: var(--glass-hover);
 }
 .row:focus-visible {
   outline-offset: -4px;
@@ -277,8 +277,8 @@ article:not([data-reverse]) .fold-face .row:before {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 1px solid #136e7f52;
-  background: #d0f1f668;
+  border: 1px solid var(--control-rim);
+  background: var(--wash);
 }
 .plus:before,
 .plus:after {

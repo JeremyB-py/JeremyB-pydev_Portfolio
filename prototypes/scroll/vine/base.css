@@ -34,6 +34,10 @@
   --dim: #466267;
   --accent: #006476;
   --foam: #005e70;
+  --turquoise: #58dcf1;
+  --wash: #d0f1f668;
+  --control-rim: #136e7f52;
+  --glass-hover: #53d4e66e;
   --mono: 500 14px Plex, monospace;
   --head: clamp(60px, 9svh, 88px);
   --row: clamp(48px, 8.25svh, 88px);
@@ -129,7 +133,7 @@ button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-button:enabled:hover:not(.row, nav button) {
+button:enabled:hover:not(.row, nav button, .game-player button) {
   color: var(--accent);
 }
 header {
@@ -163,7 +167,7 @@ header {
   font-size: 14px;
   color: var(--dim);
   margin-left: 18px;
-  border-left: 1px solid #ccc;
+  border-left: 1px solid var(--rim);
   padding-left: 18px;
 }
 .tools {

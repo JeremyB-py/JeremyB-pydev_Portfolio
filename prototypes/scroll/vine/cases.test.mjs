@@ -7,6 +7,12 @@ const manifest = JSON.parse(
   readFileSync("../../site/public/projects.json", "utf8"),
 );
 const home = pathToFileURL("dist/vine/index.html").href;
+const palette = () => {
+  const root = getComputedStyle(document.documentElement);
+  return ["--ink", "--foam", "--glass", "--turquoise", "--accent"].map((key) =>
+    root.getPropertyValue(key).trim().replace(/\s+/g, " "),
+  );
+};
 const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || "chrome",
 });
@@ -25,8 +31,12 @@ try {
     page.on("pageerror", (e) => errors.push(e.message));
     page.setDefaultTimeout(5000);
     await page.context().setOffline(true);
+    await page.goto(home);
+    const expectedPalette = await page.evaluate(palette);
+    assert(expectedPalette.every(Boolean));
     for (const { slug } of manifest) {
       await page.goto(new URL("projects/" + slug + "/index.html", home).href);
+      assert.deepEqual(await page.evaluate(palette), expectedPalette, slug);
       await page.evaluate(() => document.fonts.ready);
       const info = await page.evaluate(async () => {
         const refs = Array.from(
@@ -43,6 +53,10 @@ try {
         const broken = refs.filter(
           (v) => v.startsWith("#") && !document.getElementById(v.slice(1)),
         );
+        for (const name of ["case.css", "case.js"]) {
+          if (!refs.some((v) => v.startsWith("../../" + name + "?v=")))
+            broken.push("Unversioned " + name);
+        }
         const files = refs
           .map((v) => new URL(v, location.href))
           .filter((u) => u.protocol === "file:")

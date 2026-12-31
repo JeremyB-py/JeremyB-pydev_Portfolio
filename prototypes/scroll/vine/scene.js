@@ -1,3 +1,16 @@
+// Read the portfolio palette once, outside the animation loop.
+const scenePalette = (() => {
+  const root = getComputedStyle(document.documentElement);
+  const color = (key) => root.getPropertyValue(key).trim();
+  return {
+    ink: color("--ink"),
+    paper: color("--paper"),
+    stone: "#c6dfe5",
+    turquoise: color("--turquoise"),
+    deep: color("--accent"),
+  };
+})();
+
 // Cache the streetscape, code blocks and roof independently of playback.
 function createScene(item, index) {
   const find = (selector) => item.pane.querySelector(selector);
@@ -13,11 +26,7 @@ function createScene(item, index) {
   drop.hidden = true;
   drop.setAttribute("aria-hidden", "true");
   document.body.append(drop);
-  const ink = "#202422",
-    paper = "#f8f8f3",
-    stone = "#d5d8d2",
-    seafoam = "#58dcf1",
-    deep = "#006479";
+  const { ink, paper, stone, turquoise, deep } = scenePalette;
   const parts = [
     { x: -99, width: 98 },
     { x: 0, width: 100 },
@@ -71,7 +80,7 @@ function createScene(item, index) {
     paper,
     stone,
     deep,
-    seafoam,
+    turquoise,
     ramp,
   };
   function setup(c) {
@@ -130,22 +139,22 @@ function createScene(item, index) {
     for (const side of [-1, 1]) {
       c.save();
       c.scale(side, 1);
-      c.strokeStyle = "#b7bcb5";
+      c.strokeStyle = "#9ebfc7";
       for (let i = 0; i < 6; i++) {
         const x = 137 + i * 47,
           y = 130 + Math.sin(i * 9 + side * 2) * 32;
-        box(c, x, y, 37, horiz - y, "#e6e8e3", "#cdd0c8");
-        box(c, x + 5, y - 6, 21, 6, "#d6d9d3");
+        box(c, x, y, 37, horiz - y, "#dceff3", "#bddce2");
+        box(c, x + 5, y - 6, 21, 6, "#cae2e8");
         for (let a = 0; a < 4; a++)
           for (let b = y + 8; b < 208; b += 11)
-            box(c, x + 5 + a * 8, b, 4, 6, "#f6f7f4");
+            box(c, x + 5 + a * 8, b, 4, 6, "#f7fdff");
       }
       for (const [x, y, s] of [
         [187, 138, 1],
         [225, 152, 0.83],
         [273, 179, 0.58],
       ]) {
-        const leaf = "#c0c6bd";
+        const leaf = "#a8d2db";
         disk(c, x, y, 22 * s, leaf);
         disk(c, x - 9 * s, y + 19 * s, 21 * s, leaf);
         disk(c, x + 10 * s, y + 20 * s, 23 * s, leaf);
@@ -155,7 +164,7 @@ function createScene(item, index) {
             [x, horiz],
             [x, y - 7],
           ],
-          "#778076",
+          "#588894",
           1.5,
         );
         for (let k = 0; k < 4; k++)
@@ -165,20 +174,20 @@ function createScene(item, index) {
               [x, y + k * 9 + 8],
               [x + (k % 2 ? -1 : 1) * 13 * s, y + k * 9 - 3],
             ],
-            "#778076",
+            "#588894",
             1.3,
           );
       }
       for (let i = 0; i < 19; i++)
-        box(c, 154 + 7 * i, 191, 4, 24, paper, "#939a92", 0.7);
-      for (const y of [195, 208]) box(c, 156, y, 129, 2, "#9fa69b");
+        box(c, 154 + 7 * i, 191, 4, 24, paper, "#76a2ad", 0.7);
+      for (const y of [195, 208]) box(c, 156, y, 129, 2, "#88aeb9");
       for (let i = 0; i < 8; i++)
         disk(
           c,
           150 + i * 10,
           215,
           10 + 6 * Math.sin(i * 4),
-          i % 2 ? "#929b90" : "#727d70",
+          i % 2 ? "#70a1ac" : "#51828f",
         );
       for (let i = 0; i < 3; i++) {
         const x = 162 + i * 68,
@@ -192,20 +201,20 @@ function createScene(item, index) {
             [x + 9, y - 4],
             [x + 13, y - 2],
           ],
-          "#979c95",
+          "#77a4b0",
           1.3,
         );
       }
       c.restore();
     }
-    box(c, -half, horiz, half * 2, 20, "#f7f8f5");
+    box(c, -half, horiz, half * 2, 20, "#f4fcfd");
     line(
       c,
       [
         [-half * 0.86, horiz],
         [half * 0.86, horiz],
       ],
-      "#787e77",
+      "#57828c",
       1.4,
     );
     line(
@@ -214,7 +223,7 @@ function createScene(item, index) {
         [-250, 221],
         [250, 221],
       ],
-      "#b5b9b0",
+      "#98c4ce",
     );
     c.globalAlpha = 1;
     // Leave the loose sections' footprints visible under the moving façade.
@@ -225,8 +234,8 @@ function createScene(item, index) {
         95,
         part.width,
         118,
-        "#e9ebe6",
-        "#8b918a",
+        "#e0f3f6",
+        "#6f96a2",
         1,
       );
       c.setLineDash([4, 4]);
@@ -237,7 +246,7 @@ function createScene(item, index) {
         part.width - 8,
         109,
         null,
-        "#999f97",
+        "#80a8b1",
         1.4,
       );
       c.setLineDash([]);
@@ -253,7 +262,7 @@ function createScene(item, index) {
         28 + i * 7,
         231 + i * 6,
         2.8,
-        "#aebcb7",
+        "#94c2ca",
         paper,
       );
     return sheet;
@@ -400,14 +409,14 @@ function createScene(item, index) {
     return sprite(part.width + 8, 130, (c) => {
       const a = part.width / 2;
       box(c, -a, -59, part.width, 118, paper);
-      type(c, -a + 3, -56, part.width - 6, 112, index * 4, "#38423e");
+      type(c, -a + 3, -56, part.width - 6, 112, index * 4, "#254953");
       casing(c, -a + 1.6, -58, part.width - 3.2, 116, 3.8);
       if (index === 1) {
         box(c, -34, -23, 68, 81, paper);
         casing(c, -33, -22, 66, 79, 3);
         box(c, -24, -15, 48, 74, ink);
-        type(c, -21, 10, 43, 46, 6, "#e7eee6");
-        box(c, -19, -10, 38, 17, "#e7eee6");
+        type(c, -21, 10, 43, 46, 6, "#d6f3f7");
+        box(c, -19, -10, 38, 17, "#d6f3f7");
         for (const x of [-6, 7]) trim(c, x, -10, x, 7, 2.5);
         casing(c, -27, -15, 54, 72);
         disk(c, 17, 29, 3, paper, ink);
@@ -422,7 +431,7 @@ function createScene(item, index) {
       } else {
         box(c, -32, -34, 64, 68, paper);
         box(c, -26, -28, 52, 56, ink);
-        type(c, -24, -26, 48, 52, 3 + index, "#dae3dc");
+        type(c, -24, -26, 48, 52, 3 + index, "#c9e9ef");
         trim(c, -26, 0, 26, 0, 4.5, paper, ink);
         trim(c, 0, -28, 0, 28, 4.5, paper, ink);
         casing(c, -29, -31, 58, 62);
@@ -458,7 +467,7 @@ function createScene(item, index) {
       line(c, gable, null, 0, paper);
       c.save();
       c.clip();
-      type(c, -64, -38, 128, 78, 5, "#4a504c");
+      type(c, -64, -38, 128, 78, 5, "#365d67");
       c.restore();
       edgePath(c, gable);
       const peak = [
@@ -467,7 +476,7 @@ function createScene(item, index) {
         [76, 11],
       ];
       line(c, peak, ink, 12);
-      edgePath(c, peak, 6, seafoam, deep);
+      edgePath(c, peak, 6, turquoise, deep);
       // Wrap tiny code around the round attic window as well.
       disk(c, 0, 8, 21, ink);
       c.save();
@@ -480,11 +489,11 @@ function createScene(item, index) {
         c.rotate((2 * Math.PI) / ringText.length);
       }
       c.restore();
-      disk(c, 0, 8, 15, seafoam, paper, 1);
+      disk(c, 0, 8, 15, turquoise, paper, 1);
       trim(c, 0, -7, 0, 23, 3);
       trim(c, -15, 8, 15, 8, 3);
       trim(c, -167, 44, 167, 44, 11);
-      trim(c, -167, 44, 167, 44, 6, seafoam, deep);
+      trim(c, -167, 44, 167, 44, 6, turquoise, deep);
     });
   }
   function measure() {
@@ -567,7 +576,7 @@ function createScene(item, index) {
       if (light > 0) {
         c.globalAlpha = light;
         if (i === 1) {
-          for (const x of [-19, -5, 8]) box(c, x, -10, 11, 17, seafoam);
+          for (const x of [-19, -5, 8]) box(c, x, -10, 11, 17, turquoise);
         } else {
           for (const x of [-25, 2])
             for (const y of [-27, 2]) box(c, x, y, 23, 25, "#49dbf293");
@@ -588,7 +597,7 @@ function createScene(item, index) {
       c.save();
       c.translate(px, py);
       c.rotate(tilt * f);
-      c.shadowColor = "rgba(15,30,27," + 0.26 * clamp(f) + ")";
+      c.shadowColor = "rgba(10,49,58," + 0.26 * clamp(f) + ")";
       c.shadowBlur = scale * 5;
       c.shadowOffsetY = scale * 3;
       blocks[section](c, x, y, w, h);
@@ -620,12 +629,12 @@ function createScene(item, index) {
     if (t >= 0.76 && reveal < 1) {
       c.globalAlpha = 1 - reveal;
       disk(c, 0, apex, 10 + reveal * 18, null, deep, 2);
-      disk(c, 0, apex, 9, seafoam, deep);
+      disk(c, 0, apex, 9, turquoise, deep);
       c.globalAlpha = 1;
     }
     for (const side of [-1, 1])
       for (let j = 0; j < 4; j++)
-        disk(c, side * (136 + 8 * j), 211, 7 + 3 * (j % 3), "#485449", ink);
+        disk(c, side * (136 + 8 * j), 211, 7 + 3 * (j % 3), "#325e68", ink);
     // Follow the same corner through the entire drag.
     if (t > 0.058 && t < 0.55) {
       const pos = (i) => positions[i];
@@ -639,7 +648,7 @@ function createScene(item, index) {
       c.save();
       c.globalAlpha = ramp(t, 0.058, 0.09) - ramp(t, 0.49, 0.55);
       c.translate(x, y);
-      c.shadowColor = "#10101055";
+      c.shadowColor = "#052f3b55";
       c.shadowBlur = 4;
       const cursor = [
         [0, 0],

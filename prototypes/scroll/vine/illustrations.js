@@ -14,13 +14,13 @@ function illustrate(index, tools) {
     paper,
     stone,
     deep,
-    seafoam,
+    turquoise,
     ramp,
     impact,
   } = tools;
-  const shadow = "#a2b1ac",
+  const shadow = "#86adb8",
     pale = "#d3f4f9",
-    gray = "#647671";
+    gray = "#486f7b";
   const { sin, cos, PI } = Math;
   function pose(c, x, y, draw, zoom = 1, rotation = 0, opacity = 1) {
     if (zoom <= 0 || opacity <= 0) return;
@@ -58,7 +58,7 @@ function illustrate(index, tools) {
   }
   function code(c, x, y, w, h, offset = 0, dark = false, size = 6) {
     box(c, x, y, w, h, dark ? ink : paper);
-    type(c, x, y, w, h, offset, dark ? "#c3dfd5" : "#57645f", size);
+    type(c, x, y, w, h, offset, dark ? "#bceaf2" : "#3c636d", size);
   }
   function ground(c, y) {
     line(
@@ -94,7 +94,7 @@ function illustrate(index, tools) {
     c.restore();
   }
   function check(c, x, y, r = 13) {
-    disk(c, x, y, r, seafoam, ink, 2.5);
+    disk(c, x, y, r, turquoise, ink, 2.5);
     line(
       c,
       [
@@ -108,7 +108,7 @@ function illustrate(index, tools) {
   }
   function wire(c, points, width = 6, on = false) {
     line(c, points, ink, width + 3);
-    line(c, points, on ? seafoam : paper, width);
+    line(c, points, on ? turquoise : paper, width);
     if (!on)
       for (let j = 1; j < points.length; j++)
         trim(c, ...points[j - 1], ...points[j], width - 0.7, paper, ink);
@@ -134,9 +134,9 @@ function illustrate(index, tools) {
       line(c, path, ink, 3, ink);
       c.save();
       c.clip();
-      type(c, -32, -38, 65, 78, 4, seafoam, 5.7);
+      type(c, -32, -38, 65, 78, 4, turquoise, 5.7);
       c.restore();
-      disk(c, 8, -12, 11, seafoam, ink, 3);
+      disk(c, 8, -12, 11, turquoise, ink, 3);
       disk(c, 8, -12, 5, ink);
       line(
         c,
@@ -144,7 +144,7 @@ function illustrate(index, tools) {
           [-26, 19],
           [0, -5],
         ],
-        seafoam,
+        turquoise,
         3,
       );
     });
@@ -160,11 +160,11 @@ function illustrate(index, tools) {
           ink,
           3.4,
         );
-        disk(c, s * 29, -43, 4.5, seafoam, ink);
+        disk(c, s * 29, -43, 4.5, turquoise, ink);
       }
       oval(c, 0, 24, 15, 23, ink);
-      for (let j = 0; j < 3; j++) box(c, -11, 19 + 7 * j, 22, 3, seafoam);
-      oval(c, 0, -3, 29, 25, seafoam, ink, 3);
+      for (let j = 0; j < 3; j++) box(c, -11, 19 + 7 * j, 22, 3, turquoise);
+      oval(c, 0, -3, 29, 25, turquoise, ink, 3);
       for (const s of [-1, 1]) {
         oval(c, s * 13, -6, 6, 9, ink);
         disk(c, s * 13 - 1, -9, 2, paper);
@@ -231,7 +231,7 @@ function illustrate(index, tools) {
           box(c, x, -19, w, 38, ink);
           x += w + 2;
         }
-        trim(c, -31, -2, 31, -2, 5, deep, seafoam);
+        trim(c, -31, -2, 31, -2, 5, deep, turquoise);
       },
       (c) => pose(c, 0, 0, (d) => moth(d, 0), 0.41),
       (c) => {
@@ -254,7 +254,7 @@ function illustrate(index, tools) {
                 2.6,
                 paper,
               );
-              trim(c, 0, -23, 0, 9, 3, deep, seafoam);
+              trim(c, 0, -23, 0, 9, 3, deep, turquoise);
               trim(c, -13, 11, 13, 11, 6);
               trim(c, 0, 13, 0, 30, 7);
               disk(c, 0, 30, 4, deep, ink, 2);
@@ -277,7 +277,7 @@ function illustrate(index, tools) {
           ],
           ink,
           3,
-          seafoam,
+          turquoise,
         );
         type(c, -12, -24, 24, 21, 3, deep, 5);
         trim(c, -28, 26, 0, 26, 6);
@@ -287,7 +287,7 @@ function illustrate(index, tools) {
     const tiles = icons.map((draw) => {
       const tile = sprite(92, 92, (c) => {
         panel(c, -42, -42, 84, 84, pale);
-        trim(c, -40, -36, 40, -36, 6, seafoam, deep);
+        trim(c, -40, -36, 40, -36, 6, turquoise, deep);
         draw(c);
       });
       const muted = sprite(92, 92, (c) => {
@@ -315,16 +315,16 @@ function illustrate(index, tools) {
     // cached bitmap on a memory-constrained device can only hide lettering.
     const texture = sprite(188, 188, (c) => {
       casing(c, -90, -90, 180, 180, 6);
-      type(c, -79, -79, 158, 158, 3, "#344c43", 6);
+      type(c, -79, -79, 158, 158, 3, "#23505b", 6);
     });
     const paths = routes.map((path) => path.map((i) => nodes[i]));
     function explore(c, time) {
       box(c, -90, -90, 180, 180, ink);
       texture(c);
-      box(c, -84, -84, 168, 168, null, seafoam, 3);
+      box(c, -84, -84, 168, 168, null, turquoise, 3);
       for (const path of paths) line(c, path, "#61b9c8", 3.2);
       nodes.forEach(([x, y], i) => {
-        disk(c, x, y, i === 8 ? 11 : 8, ink, seafoam, 3);
+        disk(c, x, y, i === 8 ? 11 : 8, ink, turquoise, 3);
         disk(c, x, y, i === 8 ? 5 : 3, paper);
       });
 
@@ -416,7 +416,7 @@ function illustrate(index, tools) {
   function clipboard() {
     const image = sprite(118, 87, (c) => {
       panel(c, -56, -40, 112, 80, pale, 3.7);
-      disk(c, 27, -20, 10, seafoam, deep);
+      disk(c, 27, -20, 10, turquoise, deep);
       line(
         c,
         [
@@ -434,7 +434,7 @@ function illustrate(index, tools) {
       );
       c.save();
       c.clip();
-      type(c, -54, -27, 108, 62, 4, seafoam, 6);
+      type(c, -54, -27, 108, 62, 4, turquoise, 6);
       c.restore();
       line(
         c,
@@ -484,7 +484,7 @@ function illustrate(index, tools) {
         2,
       );
       c.setLineDash([]);
-      text(c, "APP", -54, -49, 16, paper);
+      text(c, "APP", -54, -49, 16, deep);
       for (let j = 0; j < 7; j++) {
         const y = -99 + 19 * j;
         panel(c, 24, y, 46, 18, stone, 3);
@@ -493,7 +493,7 @@ function illustrate(index, tools) {
       }
       disk(c, 47, -24, 24, paper, ink, 3);
       box(c, 32, -28, 30, 8, ink);
-      text(c, "ANDROID", 47, -110, 15, paper);
+      text(c, "ANDROID", 47, -110, 15, deep);
     });
     const keys = sprite(106, 77, (c) => {
       box(c, -52, -37, 104, 74, shadow);
@@ -549,7 +549,7 @@ function illustrate(index, tools) {
               [-97, -24],
               [start, -24],
             ],
-            seafoam,
+            turquoise,
             5,
           );
         const n = turn * (route.length - 1),
@@ -560,7 +560,7 @@ function illustrate(index, tools) {
         if (turn) {
           const road = route.slice(0, i + 1).concat([[x, y]]);
           line(c, road, ink, 16);
-          line(c, road, seafoam, 10);
+          line(c, road, turquoise, 10);
           c.setLineDash([4, 6]);
           line(c, road, deep, 1.8);
           c.setLineDash([]);
@@ -571,7 +571,7 @@ function illustrate(index, tools) {
             (c) => {
               keys(c);
               casing(c, -52, -37, 104, 74, 3);
-              text(c, "KEYBOARD", 0, -19, 15, seafoam);
+              text(c, "KEYBOARD", 0, -19, 15, turquoise);
             },
             keyboard,
           );
@@ -719,11 +719,11 @@ function illustrate(index, tools) {
         [-5, 8],
         [0, 0],
       ];
-      line(c, edge, ink, 2, seafoam);
+      line(c, edge, ink, 2, turquoise);
       trim(c, 0, 0, -18, -9, 3, deep, paper);
     });
     // Each strand keeps its identity through the tangle and the braid.
-    const colors = [paper, seafoam, "#388592"];
+    const colors = [paper, turquoise, "#388592"];
     const weave = Array.from({ length: 3 }, (_, k) =>
       Array.from({ length: 61 }, (_, j) => {
         const u = j / 60,
@@ -817,12 +817,12 @@ function illustrate(index, tools) {
                 return [75 * f + 19 * sin(f * PI * 2), -101 * f];
               });
               line(c, points, ink, 7);
-              line(c, points, seafoam, 3);
+              line(c, points, turquoise, 3);
               for (const j of [8, 13, 18, 24]) {
                 const [x, y] = points[j];
                 pose(c, x, y, leaf, 1, j % 2 ? 1.7 : 0.15);
               }
-              disk(c, 75, -101, 6, seafoam, ink, 2);
+              disk(c, 75, -101, 6, turquoise, ink, 2);
             },
             shoot,
           );
@@ -835,9 +835,9 @@ function illustrate(index, tools) {
             (c) => {
               storefront(c);
               cards.forEach((draw, k) => pose(c, (k - 1) * 89, 42, draw, 0.8));
-              trim(c, -148, -98, 148, -98, 6, seafoam, deep);
+              trim(c, -148, -98, 148, -98, 6, turquoise, deep);
               for (let j = -5; j <= 5; j++)
-                disk(c, j * 28, -16, 4, seafoam, deep, 1.5);
+                disk(c, j * 28, -16, 4, turquoise, deep, 1.5);
             },
             0.416 * grow,
           );
@@ -897,8 +897,8 @@ function illustrate(index, tools) {
           if (!approach) continue;
           line(c, path, gray, 2 + 7 * working);
           if (working) {
-            line(c, path, seafoam, 4 * working);
-            disk(c, ...path[18], 7 * working, seafoam, deep, 2);
+            line(c, path, turquoise, 4 * working);
+            disk(c, ...path[18], 7 * working, turquoise, deep, 2);
           }
         }
         screen(c);
@@ -953,7 +953,7 @@ function illustrate(index, tools) {
               reshape === 1 ? deep : ink,
             );
           }
-          panel(c, socket, y - 14, 33, 28, insert === 1 ? seafoam : paper, 3);
+          panel(c, socket, y - 14, 33, 28, insert === 1 ? turquoise : paper, 3);
           for (const s of [-1, 1]) box(c, socket, y + 6 * s - 2.6, 8, 5.2, ink);
           if (fail > 0.64)
             for (let k = -1; k <= 1; k++) {
@@ -972,7 +972,7 @@ function illustrate(index, tools) {
             }
           pulse(c, 17, y, insert, 28);
           const row = -33 + j * 26;
-          text(c, talk[j], 100, row, 17, insert === 1 ? seafoam : paper);
+          text(c, talk[j], 100, row, 17, insert === 1 ? turquoise : paper);
           if (insert === 1) check(c, 161, row - 6, 9);
           else text(c, fail > 0.65 ? "×" : "–", 161, row, 18, paper);
         }
@@ -987,7 +987,7 @@ function illustrate(index, tools) {
     const machines = sprite(424, 258, (c) => {
       for (let i = 0; i < 3; i++) {
         const x = 128 * (i - 1);
-        oval(c, x, 47, 53, 5, "#a2b1ac88", null);
+        oval(c, x, 47, 53, 5, "#86adb888", null);
         text(c, ["WEB", "API", "DB"][i], x, 79, 18);
       }
       panel(c, -178, -49, 100, 89);
@@ -1001,7 +1001,7 @@ function illustrate(index, tools) {
         code(c, -43, y, 86, 29, j + 2, true);
         casing(c, -43, y, 86, 29, 3.6);
         box(c, -39, y + 5, 29, 19, ink);
-        disk(c, -31, y + 14, 4, seafoam);
+        disk(c, -31, y + 14, 4, turquoise);
         disk(c, -19, y + 14, 3, paper);
       }
       for (let j = 2; j >= 0; j--) {
@@ -1010,7 +1010,7 @@ function illustrate(index, tools) {
         code(c, 86, y, 84, 19, j + 1, true);
         oval(c, 128, y, 42, 12, stone, ink, 2.4);
         oval(c, 128, y, 30, 6, paper, gray, 1.2);
-        disk(c, 98, y + 15, 3, seafoam);
+        disk(c, 98, y + 15, 3, turquoise);
       }
     });
     const shelf = sprite(422, 260, (c) => {
@@ -1069,7 +1069,7 @@ function illustrate(index, tools) {
               ],
               ink,
               2.5,
-              seafoam,
+              turquoise,
             );
             trim(c, 0, 0, 26, -14, 3, deep, paper);
           },
@@ -1080,9 +1080,9 @@ function illustrate(index, tools) {
       casing(c, 131, 14, 44, 30, 3);
       panel(c, 126, 7, 54, 9, stone, 3);
       panel(c, -204, 46, 408, 14, stone);
-      trim(c, -201, 51, 201, 51, 6, seafoam, deep);
+      trim(c, -201, 51, 201, 51, 6, turquoise, deep);
       panel(c, -100, 61, 200, 42, ink, 3);
-      text(c, "EXPERIENCE", 0, 91, 26, seafoam);
+      text(c, "EXPERIENCE", 0, 91, 26, turquoise);
     });
     return {
       target,
@@ -1158,7 +1158,7 @@ function illustrate(index, tools) {
         );
         const ripple = ramp(t, impact, 0.835);
         pulse(c, targetX, target, ripple, 39);
-        if (ripple < 1) disk(c, targetX, target, 10 * (1 - ripple), seafoam);
+        if (ripple < 1) disk(c, targetX, target, 10 * (1 - ripple), turquoise);
       },
     };
   }
