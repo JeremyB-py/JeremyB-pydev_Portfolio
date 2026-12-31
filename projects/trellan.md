@@ -12,18 +12,33 @@ Brokerages use Trellan as a private internal system. To protect client data, I c
 
 Bea has 58 days to renew her license. She’s submitted 12 hours of coursework, but only six count so far. I wanted her to see which hours were still waiting for review and what she could do next.
 
-<div class="booking-gallery">
+<div class="demo-gallery">
   <figure>
     <figcaption>See the deadline</figcaption>
-    <a href="../media/trellan/renewal-reminder.png"><img src="../media/trellan/renewal-reminder.png" width="780" height="1612" alt="Bea’s Trellan home screen flags her New Mexico license renewal and links to her course hours."></a>
+    <a href="../media/trellan/renewal-reminder.png">
+      <picture>
+        <source media="(min-width: 721px)" srcset="../media/trellan/renewal-reminder-desktop.png" width="1250" height="814">
+        <img src="../media/trellan/renewal-reminder.png" width="780" height="1612" alt="Bea’s Trellan home screen flags her New Mexico license renewal and links to her course hours.">
+      </picture>
+    </a>
   </figure>
   <figure>
     <figcaption>Check the hours</figcaption>
-    <a href="../media/trellan/course-hours.png"><img src="../media/trellan/course-hours.png" width="780" height="1612" alt="Six hours approved, six awaiting licensing review and 24 still needed. The next step is to make up a core course."></a>
+    <a href="../media/trellan/course-hours.png">
+      <picture>
+        <source media="(min-width: 721px)" srcset="../media/trellan/course-hours-desktop.png" width="1250" height="814">
+        <img src="../media/trellan/course-hours.png" width="780" height="1612" alt="Six hours approved, six awaiting licensing review and 24 still needed. The next step is to make up a core course.">
+      </picture>
+    </a>
   </figure>
   <figure>
     <figcaption>Find a course</figcaption>
-    <a href="../media/trellan/course-search.png"><img src="../media/trellan/course-search.png" width="780" height="1612" alt="The approved-course list opens with Core Course already in the search field and a New Mexico course in the results."></a>
+    <a href="../media/trellan/course-search.png">
+      <picture>
+        <source media="(min-width: 721px)" srcset="../media/trellan/course-search-desktop.png" width="1250" height="814">
+        <img src="../media/trellan/course-search.png" width="780" height="1612" alt="The approved-course list opens with Core Course already in the search field and a New Mexico course in the results.">
+      </picture>
+    </a>
   </figure>
 </div>
 
@@ -50,8 +65,13 @@ The other lead developer built the first version from August to October 2026. I 
 My largest area is continuing education and licensing: course approvals, the review queue, the compliance console, and the rules for each license cycle. I also added Colorado as a second state, which meant routing each person to the right supervising broker per state, letting people who work in both states choose one at sign-in, and splitting the document library by state.
 
 <figure>
-  <a href="../media/trellan/licensing-view.png"><img src="../media/trellan/licensing-view.png" width="1250" height="814" alt="Trellan demo showing Bea’s continuing education record in the desktop view for licensing staff."></a>
-  <figcaption>When licensing staff open Bea’s record from the work queue, they see the same six approved hours and six pending hours she sees on her phone.</figcaption>
+  <a href="../media/trellan/licensing-view-phone.png">
+    <picture>
+      <source media="(min-width: 721px)" srcset="../media/trellan/licensing-view.png" width="1250" height="814">
+      <img src="../media/trellan/licensing-view-phone.png" width="780" height="1612" alt="Bea’s continuing education record in Trellan’s view for licensing staff.">
+    </picture>
+  </a>
+  <figcaption>When licensing staff open Bea’s record from the work queue, they see the same six approved hours and six pending hours she sees.</figcaption>
 </figure>
 
 ### Speed

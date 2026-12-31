@@ -124,7 +124,7 @@ export async function buildCases({
     const source = marked
       .parse(md.replace(/^# .+$/m, ""))
       .replace(
-        /(src|href|poster|data-src|data-poster)="\.\.\/media\/([^"]+)"/g,
+        /(src|srcset|href|poster|data-src|data-poster)="\.\.\/media\/([^"]+)"/g,
         (_, attr, file) => {
           if (file.includes("..") || file.includes("\\"))
             throw Error("Bad media path");

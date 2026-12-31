@@ -41,12 +41,12 @@ try {
       const info = await page.evaluate(async () => {
         const refs = Array.from(
           document.querySelectorAll(
-            "[href],[src],[data-src],[poster],[data-poster]",
+            "[href],[src],[srcset],[data-src],[poster],[data-poster]",
           ),
         )
           .flatMap((el) =>
-            ["src", "href", "data-src", "poster", "data-poster"].map((a) =>
-              el.getAttribute(a),
+            ["src", "srcset", "href", "data-src", "poster", "data-poster"].map(
+              (a) => el.getAttribute(a),
             ),
           )
           .filter(Boolean);
@@ -81,6 +81,24 @@ try {
         if (!existsSync(fileURLToPath(file))) errors.push("missing " + file);
       if (info.broken.length || info.width > width || !info.webgl)
         errors.push({ slug, ...info, files: undefined });
+      if (slug === "trellan") {
+        const screenshots = page.locator("figure picture img");
+        assert.equal(await screenshots.count(), 4);
+        for (const w of [width, 720, 721, width]) {
+          if (w !== page.viewportSize().width)
+            await page.setViewportSize({ width: w, height });
+          await page.waitForFunction(
+            (desktop) =>
+              [...document.querySelectorAll("figure picture img")].every(
+                (img) =>
+                  img.naturalWidth > 0 &&
+                  img.naturalWidth > img.naturalHeight === desktop &&
+                  img.closest("a").href === img.currentSrc,
+              ),
+            w > 720,
+          );
+        }
+      }
       if (["darkstock", "trellan", "ossg", "wrinkle-website"].includes(slug)) {
         await page.waitForTimeout(980);
         await page.screenshot({

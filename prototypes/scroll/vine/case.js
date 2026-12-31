@@ -8,6 +8,15 @@ const contents = $("aside details");
 const phone = matchMedia("(max-width: 930px)");
 const view = { nodes: [] };
 const links = contents.querySelectorAll("a");
+// Keep full-size links in sync with the browser's choice after rotation.
+for (const image of document.querySelectorAll("figure a picture img")) {
+  const link = image.closest("a");
+  const syncLink = () => {
+    if (image.currentSrc) link.href = image.currentSrc;
+  };
+  image.addEventListener("load", syncLink);
+  syncLink();
+}
 const items = Array.from(
   document.querySelectorAll("article section"),
   (section, i) => ({

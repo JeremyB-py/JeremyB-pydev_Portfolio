@@ -341,6 +341,26 @@ figure a img {
 figure a:is(:hover, :focus-visible) img {
   outline: 2px solid var(--accent);
 }
+figure picture {
+  display: block;
+  cursor: zoom-in;
+}
+figure picture img {
+  width: 100%;
+  max-width: 340px;
+}
+@media (min-width: 721px) {
+  figure picture img {
+    max-width: none;
+  }
+}
+.demo-gallery figcaption {
+  text-align: center;
+  font-weight: 600;
+}
+.demo-gallery img {
+  margin-top: 0.5em;
+}
 .booking-gallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
