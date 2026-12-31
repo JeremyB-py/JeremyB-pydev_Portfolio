@@ -42,7 +42,7 @@
 <div class="title"><h1 style="--length:18">project(<span>"Trellan"</span>)</h1>
 <p>Brokerage Platform for Adealia</p></div>
 <div class="reading">
-<aside><details open><summary>On this page</summary><div><a href="#overview">Overview</a><a href="#what-ive-built">What I&#39;ve built</a><a href="#how-i-work-on-it">How I work on it</a><a href="#stack">Stack</a><a href="#repository">Repository</a><a href="#skills-demonstrated">Skills Demonstrated</a></div></details></aside>
+<aside><details open><summary>On this page</summary><div><a href="#a-broker-s-renewal">A broker’s renewal</a><a href="#overview">Overview</a><a href="#what-ive-built">What I&#39;ve built</a><a href="#how-i-work-on-it">How I work on it</a><a href="#stack">Stack</a><a href="#repository">Repository</a><a href="#skills-demonstrated">Skills Demonstrated</a></div></details></aside>
 <article>
 <div class="lead">
 <p><strong>Trellan</strong> is Adealia&#39;s platform for real estate brokerages. Brokers and office staff use it to track licenses and continuing education, move people through onboarding and offboarding, run events, and ask an assistant questions that it answers from the firm&#39;s own documents, with the source cited. I work on it remotely through my studio, <a href="https://www.cinderspark.dev/">CinderSpark</a>, as one of its two lead developers.</p>
@@ -51,6 +51,28 @@
 
 <div class="tech"><span>stack =</span> [<span>"Python"</span>, <span>"Flask"</span>, <span>"PostgreSQL"</span>, <span>"pgvector"</span>, <span>"Claude"</span>, <span>"GitLab CI"</span>, <span>"Docker"</span>]</div>
 </div>
+<section id="a-broker-s-renewal">
+          <h2><button aria-controls="copy-a-broker-s-renewal" aria-expanded="true"><span>A broker’s renewal</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-a-broker-s-renewal">
+<p>Bea has 58 days to renew her license. She’s submitted 12 hours of coursework, but only six count so far. I wanted her to see which hours were still waiting for review and what she could do next.</p>
+<div class="booking-gallery">
+  <figure>
+    <figcaption>See the deadline</figcaption>
+    <a href="../../media/trellan/renewal-reminder.png"><img loading="lazy" src="../../media/trellan/renewal-reminder.png" width="780" height="1612" alt="Bea’s Trellan home screen flags her New Mexico license renewal and links to her course hours."></a>
+  </figure>
+  <figure>
+    <figcaption>Check the hours</figcaption>
+    <a href="../../media/trellan/course-hours.png"><img loading="lazy" src="../../media/trellan/course-hours.png" width="780" height="1612" alt="Six hours approved, six awaiting licensing review and 24 still needed. The next step is to make up a core course."></a>
+  </figure>
+  <figure>
+    <figcaption>Find a course</figcaption>
+    <a href="../../media/trellan/course-search.png"><img loading="lazy" src="../../media/trellan/course-search.png" width="780" height="1612" alt="The approved-course list opens with Core Course already in the search field and a New Mexico course in the results."></a>
+  </figure>
+</div>
+
+<p>These screenshots come from Trellan’s demo. The people and license records are fictional. Select any image to see it full size.</p>
+</div>
+        </section>
 <section id="overview">
           <h2><button aria-controls="copy-overview" aria-expanded="true"><span>Overview</span><i aria-hidden="true"></i></button></h2>
           <div class="copy" id="copy-overview">
@@ -71,6 +93,11 @@
           <div class="copy" id="copy-what-ive-built">
 <h3>Compliance and a second state</h3>
 <p>My largest area is continuing education and licensing: course approvals, the review queue, the compliance console, and the rules for each license cycle. I also added Colorado as a second state, which meant routing each person to the right supervising broker per state, letting people who work in both states choose one at sign-in, and splitting the document library by state.</p>
+<figure>
+  <a href="../../media/trellan/licensing-view.png"><img loading="lazy" src="../../media/trellan/licensing-view.png" width="1250" height="814" alt="Trellan demo showing Bea’s continuing education record in the desktop view for licensing staff."></a>
+  <figcaption>When licensing staff open Bea’s record from the work queue, they see the same six approved hours and six pending hours she sees on her phone.</figcaption>
+</figure>
+
 <h3>Speed</h3>
 <p>I made the server answer about twice as fast on average, and the slowest admin page went from 1.6 s to 0.5 s. Static files are now requested at their version and cached for a year, so after a deploy a browser fetches only what changed, and the icon font went from 2.36 MB to 69 KB by keeping only the icons the app uses.</p>
 <h3>Releases</h3>
