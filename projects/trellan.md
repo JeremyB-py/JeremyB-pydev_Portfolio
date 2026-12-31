@@ -4,6 +4,8 @@
 
 **Status:** In production and used daily by 800+ brokers. Ongoing contract since November 2026.
 
+Brokerages use Trellan as a private internal system. To protect client data, I captured every screenshot in this case study using a demo version with fictional brokers and license records.
+
 ---
 
 ## A broker’s renewal
@@ -25,7 +27,7 @@ Bea has 58 days to renew her license. She’s submitted 12 hours of coursework, 
   </figure>
 </div>
 
-These screenshots come from Trellan’s demo. The people and license records are fictional. Select any image to see it full size.
+Select any image to see it full size.
 
 ## Overview
 
