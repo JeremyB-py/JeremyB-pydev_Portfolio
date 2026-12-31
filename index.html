@@ -61,6 +61,10 @@
   --dim: #466267;
   --accent: #006476;
   --foam: #005e70;
+  --turquoise: #58dcf1;
+  --wash: #d0f1f668;
+  --control-rim: #136e7f52;
+  --glass-hover: #53d4e66e;
   --mono: 500 14px Plex, monospace;
   --head: clamp(60px, 9svh, 88px);
   --row: clamp(48px, 8.25svh, 88px);
@@ -156,7 +160,7 @@ button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-button:enabled:hover:not(.row, nav button) {
+button:enabled:hover:not(.row, nav button, .game-player button) {
   color: var(--accent);
 }
 header {
@@ -190,7 +194,7 @@ header {
   font-size: 14px;
   color: var(--dim);
   margin-left: 18px;
-  border-left: 1px solid #ccc;
+  border-left: 1px solid var(--rim);
   padding-left: 18px;
 }
 .tools {
@@ -501,7 +505,7 @@ article:not([data-reverse]) .fold-face .row:before {
   border-radius: inherit;
 }
 .row:hover:before {
-  background-color: #53d4e66e;
+  background-color: var(--glass-hover);
 }
 .row:focus-visible {
   outline-offset: -4px;
@@ -557,8 +561,8 @@ article:not([data-reverse]) .fold-face .row:before {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 1px solid #136e7f52;
-  background: #d0f1f668;
+  border: 1px solid var(--control-rim);
+  background: var(--wash);
 }
 .plus:before,
 .plus:after {
@@ -3436,13 +3440,13 @@ function illustrate(index, tools) {
     paper,
     stone,
     deep,
-    seafoam,
+    turquoise,
     ramp,
     impact,
   } = tools;
-  const shadow = "#a2b1ac",
+  const shadow = "#86adb8",
     pale = "#d3f4f9",
-    gray = "#647671";
+    gray = "#486f7b";
   const { sin, cos, PI } = Math;
   function pose(c, x, y, draw, zoom = 1, rotation = 0, opacity = 1) {
     if (zoom <= 0 || opacity <= 0) return;
@@ -3480,7 +3484,7 @@ function illustrate(index, tools) {
   }
   function code(c, x, y, w, h, offset = 0, dark = false, size = 6) {
     box(c, x, y, w, h, dark ? ink : paper);
-    type(c, x, y, w, h, offset, dark ? "#c3dfd5" : "#57645f", size);
+    type(c, x, y, w, h, offset, dark ? "#bceaf2" : "#3c636d", size);
   }
   function ground(c, y) {
     line(
@@ -3516,7 +3520,7 @@ function illustrate(index, tools) {
     c.restore();
   }
   function check(c, x, y, r = 13) {
-    disk(c, x, y, r, seafoam, ink, 2.5);
+    disk(c, x, y, r, turquoise, ink, 2.5);
     line(
       c,
       [
@@ -3530,7 +3534,7 @@ function illustrate(index, tools) {
   }
   function wire(c, points, width = 6, on = false) {
     line(c, points, ink, width + 3);
-    line(c, points, on ? seafoam : paper, width);
+    line(c, points, on ? turquoise : paper, width);
     if (!on)
       for (let j = 1; j < points.length; j++)
         trim(c, ...points[j - 1], ...points[j], width - 0.7, paper, ink);
@@ -3556,9 +3560,9 @@ function illustrate(index, tools) {
       line(c, path, ink, 3, ink);
       c.save();
       c.clip();
-      type(c, -32, -38, 65, 78, 4, seafoam, 5.7);
+      type(c, -32, -38, 65, 78, 4, turquoise, 5.7);
       c.restore();
-      disk(c, 8, -12, 11, seafoam, ink, 3);
+      disk(c, 8, -12, 11, turquoise, ink, 3);
       disk(c, 8, -12, 5, ink);
       line(
         c,
@@ -3566,7 +3570,7 @@ function illustrate(index, tools) {
           [-26, 19],
           [0, -5],
         ],
-        seafoam,
+        turquoise,
         3,
       );
     });
@@ -3582,11 +3586,11 @@ function illustrate(index, tools) {
           ink,
           3.4,
         );
-        disk(c, s * 29, -43, 4.5, seafoam, ink);
+        disk(c, s * 29, -43, 4.5, turquoise, ink);
       }
       oval(c, 0, 24, 15, 23, ink);
-      for (let j = 0; j < 3; j++) box(c, -11, 19 + 7 * j, 22, 3, seafoam);
-      oval(c, 0, -3, 29, 25, seafoam, ink, 3);
+      for (let j = 0; j < 3; j++) box(c, -11, 19 + 7 * j, 22, 3, turquoise);
+      oval(c, 0, -3, 29, 25, turquoise, ink, 3);
       for (const s of [-1, 1]) {
         oval(c, s * 13, -6, 6, 9, ink);
         disk(c, s * 13 - 1, -9, 2, paper);
@@ -3653,7 +3657,7 @@ function illustrate(index, tools) {
           box(c, x, -19, w, 38, ink);
           x += w + 2;
         }
-        trim(c, -31, -2, 31, -2, 5, deep, seafoam);
+        trim(c, -31, -2, 31, -2, 5, deep, turquoise);
       },
       (c) => pose(c, 0, 0, (d) => moth(d, 0), 0.41),
       (c) => {
@@ -3676,7 +3680,7 @@ function illustrate(index, tools) {
                 2.6,
                 paper,
               );
-              trim(c, 0, -23, 0, 9, 3, deep, seafoam);
+              trim(c, 0, -23, 0, 9, 3, deep, turquoise);
               trim(c, -13, 11, 13, 11, 6);
               trim(c, 0, 13, 0, 30, 7);
               disk(c, 0, 30, 4, deep, ink, 2);
@@ -3699,7 +3703,7 @@ function illustrate(index, tools) {
           ],
           ink,
           3,
-          seafoam,
+          turquoise,
         );
         type(c, -12, -24, 24, 21, 3, deep, 5);
         trim(c, -28, 26, 0, 26, 6);
@@ -3709,7 +3713,7 @@ function illustrate(index, tools) {
     const tiles = icons.map((draw) => {
       const tile = sprite(92, 92, (c) => {
         panel(c, -42, -42, 84, 84, pale);
-        trim(c, -40, -36, 40, -36, 6, seafoam, deep);
+        trim(c, -40, -36, 40, -36, 6, turquoise, deep);
         draw(c);
       });
       const muted = sprite(92, 92, (c) => {
@@ -3737,16 +3741,16 @@ function illustrate(index, tools) {
     // cached bitmap on a memory-constrained device can only hide lettering.
     const texture = sprite(188, 188, (c) => {
       casing(c, -90, -90, 180, 180, 6);
-      type(c, -79, -79, 158, 158, 3, "#344c43", 6);
+      type(c, -79, -79, 158, 158, 3, "#23505b", 6);
     });
     const paths = routes.map((path) => path.map((i) => nodes[i]));
     function explore(c, time) {
       box(c, -90, -90, 180, 180, ink);
       texture(c);
-      box(c, -84, -84, 168, 168, null, seafoam, 3);
+      box(c, -84, -84, 168, 168, null, turquoise, 3);
       for (const path of paths) line(c, path, "#61b9c8", 3.2);
       nodes.forEach(([x, y], i) => {
-        disk(c, x, y, i === 8 ? 11 : 8, ink, seafoam, 3);
+        disk(c, x, y, i === 8 ? 11 : 8, ink, turquoise, 3);
         disk(c, x, y, i === 8 ? 5 : 3, paper);
       });
 
@@ -3838,7 +3842,7 @@ function illustrate(index, tools) {
   function clipboard() {
     const image = sprite(118, 87, (c) => {
       panel(c, -56, -40, 112, 80, pale, 3.7);
-      disk(c, 27, -20, 10, seafoam, deep);
+      disk(c, 27, -20, 10, turquoise, deep);
       line(
         c,
         [
@@ -3856,7 +3860,7 @@ function illustrate(index, tools) {
       );
       c.save();
       c.clip();
-      type(c, -54, -27, 108, 62, 4, seafoam, 6);
+      type(c, -54, -27, 108, 62, 4, turquoise, 6);
       c.restore();
       line(
         c,
@@ -3906,7 +3910,7 @@ function illustrate(index, tools) {
         2,
       );
       c.setLineDash([]);
-      text(c, "APP", -54, -49, 16, paper);
+      text(c, "APP", -54, -49, 16, deep);
       for (let j = 0; j < 7; j++) {
         const y = -99 + 19 * j;
         panel(c, 24, y, 46, 18, stone, 3);
@@ -3915,7 +3919,7 @@ function illustrate(index, tools) {
       }
       disk(c, 47, -24, 24, paper, ink, 3);
       box(c, 32, -28, 30, 8, ink);
-      text(c, "ANDROID", 47, -110, 15, paper);
+      text(c, "ANDROID", 47, -110, 15, deep);
     });
     const keys = sprite(106, 77, (c) => {
       box(c, -52, -37, 104, 74, shadow);
@@ -3971,7 +3975,7 @@ function illustrate(index, tools) {
               [-97, -24],
               [start, -24],
             ],
-            seafoam,
+            turquoise,
             5,
           );
         const n = turn * (route.length - 1),
@@ -3982,7 +3986,7 @@ function illustrate(index, tools) {
         if (turn) {
           const road = route.slice(0, i + 1).concat([[x, y]]);
           line(c, road, ink, 16);
-          line(c, road, seafoam, 10);
+          line(c, road, turquoise, 10);
           c.setLineDash([4, 6]);
           line(c, road, deep, 1.8);
           c.setLineDash([]);
@@ -3993,7 +3997,7 @@ function illustrate(index, tools) {
             (c) => {
               keys(c);
               casing(c, -52, -37, 104, 74, 3);
-              text(c, "KEYBOARD", 0, -19, 15, seafoam);
+              text(c, "KEYBOARD", 0, -19, 15, turquoise);
             },
             keyboard,
           );
@@ -4141,11 +4145,11 @@ function illustrate(index, tools) {
         [-5, 8],
         [0, 0],
       ];
-      line(c, edge, ink, 2, seafoam);
+      line(c, edge, ink, 2, turquoise);
       trim(c, 0, 0, -18, -9, 3, deep, paper);
     });
     // Each strand keeps its identity through the tangle and the braid.
-    const colors = [paper, seafoam, "#388592"];
+    const colors = [paper, turquoise, "#388592"];
     const weave = Array.from({ length: 3 }, (_, k) =>
       Array.from({ length: 61 }, (_, j) => {
         const u = j / 60,
@@ -4239,12 +4243,12 @@ function illustrate(index, tools) {
                 return [75 * f + 19 * sin(f * PI * 2), -101 * f];
               });
               line(c, points, ink, 7);
-              line(c, points, seafoam, 3);
+              line(c, points, turquoise, 3);
               for (const j of [8, 13, 18, 24]) {
                 const [x, y] = points[j];
                 pose(c, x, y, leaf, 1, j % 2 ? 1.7 : 0.15);
               }
-              disk(c, 75, -101, 6, seafoam, ink, 2);
+              disk(c, 75, -101, 6, turquoise, ink, 2);
             },
             shoot,
           );
@@ -4257,9 +4261,9 @@ function illustrate(index, tools) {
             (c) => {
               storefront(c);
               cards.forEach((draw, k) => pose(c, (k - 1) * 89, 42, draw, 0.8));
-              trim(c, -148, -98, 148, -98, 6, seafoam, deep);
+              trim(c, -148, -98, 148, -98, 6, turquoise, deep);
               for (let j = -5; j <= 5; j++)
-                disk(c, j * 28, -16, 4, seafoam, deep, 1.5);
+                disk(c, j * 28, -16, 4, turquoise, deep, 1.5);
             },
             0.416 * grow,
           );
@@ -4319,8 +4323,8 @@ function illustrate(index, tools) {
           if (!approach) continue;
           line(c, path, gray, 2 + 7 * working);
           if (working) {
-            line(c, path, seafoam, 4 * working);
-            disk(c, ...path[18], 7 * working, seafoam, deep, 2);
+            line(c, path, turquoise, 4 * working);
+            disk(c, ...path[18], 7 * working, turquoise, deep, 2);
           }
         }
         screen(c);
@@ -4375,7 +4379,7 @@ function illustrate(index, tools) {
               reshape === 1 ? deep : ink,
             );
           }
-          panel(c, socket, y - 14, 33, 28, insert === 1 ? seafoam : paper, 3);
+          panel(c, socket, y - 14, 33, 28, insert === 1 ? turquoise : paper, 3);
           for (const s of [-1, 1]) box(c, socket, y + 6 * s - 2.6, 8, 5.2, ink);
           if (fail > 0.64)
             for (let k = -1; k <= 1; k++) {
@@ -4394,7 +4398,7 @@ function illustrate(index, tools) {
             }
           pulse(c, 17, y, insert, 28);
           const row = -33 + j * 26;
-          text(c, talk[j], 100, row, 17, insert === 1 ? seafoam : paper);
+          text(c, talk[j], 100, row, 17, insert === 1 ? turquoise : paper);
           if (insert === 1) check(c, 161, row - 6, 9);
           else text(c, fail > 0.65 ? "×" : "–", 161, row, 18, paper);
         }
@@ -4409,7 +4413,7 @@ function illustrate(index, tools) {
     const machines = sprite(424, 258, (c) => {
       for (let i = 0; i < 3; i++) {
         const x = 128 * (i - 1);
-        oval(c, x, 47, 53, 5, "#a2b1ac88", null);
+        oval(c, x, 47, 53, 5, "#86adb888", null);
         text(c, ["WEB", "API", "DB"][i], x, 79, 18);
       }
       panel(c, -178, -49, 100, 89);
@@ -4423,7 +4427,7 @@ function illustrate(index, tools) {
         code(c, -43, y, 86, 29, j + 2, true);
         casing(c, -43, y, 86, 29, 3.6);
         box(c, -39, y + 5, 29, 19, ink);
-        disk(c, -31, y + 14, 4, seafoam);
+        disk(c, -31, y + 14, 4, turquoise);
         disk(c, -19, y + 14, 3, paper);
       }
       for (let j = 2; j >= 0; j--) {
@@ -4432,7 +4436,7 @@ function illustrate(index, tools) {
         code(c, 86, y, 84, 19, j + 1, true);
         oval(c, 128, y, 42, 12, stone, ink, 2.4);
         oval(c, 128, y, 30, 6, paper, gray, 1.2);
-        disk(c, 98, y + 15, 3, seafoam);
+        disk(c, 98, y + 15, 3, turquoise);
       }
     });
     const shelf = sprite(422, 260, (c) => {
@@ -4491,7 +4495,7 @@ function illustrate(index, tools) {
               ],
               ink,
               2.5,
-              seafoam,
+              turquoise,
             );
             trim(c, 0, 0, 26, -14, 3, deep, paper);
           },
@@ -4502,9 +4506,9 @@ function illustrate(index, tools) {
       casing(c, 131, 14, 44, 30, 3);
       panel(c, 126, 7, 54, 9, stone, 3);
       panel(c, -204, 46, 408, 14, stone);
-      trim(c, -201, 51, 201, 51, 6, seafoam, deep);
+      trim(c, -201, 51, 201, 51, 6, turquoise, deep);
       panel(c, -100, 61, 200, 42, ink, 3);
-      text(c, "EXPERIENCE", 0, 91, 26, seafoam);
+      text(c, "EXPERIENCE", 0, 91, 26, turquoise);
     });
     return {
       target,
@@ -4580,11 +4584,24 @@ function illustrate(index, tools) {
         );
         const ripple = ramp(t, impact, 0.835);
         pulse(c, targetX, target, ripple, 39);
-        if (ripple < 1) disk(c, targetX, target, 10 * (1 - ripple), seafoam);
+        if (ripple < 1) disk(c, targetX, target, 10 * (1 - ripple), turquoise);
       },
     };
   }
 }
+
+// Read the portfolio palette once, outside the animation loop.
+const scenePalette = (() => {
+  const root = getComputedStyle(document.documentElement);
+  const color = (key) => root.getPropertyValue(key).trim();
+  return {
+    ink: color("--ink"),
+    paper: color("--paper"),
+    stone: "#c6dfe5",
+    turquoise: color("--turquoise"),
+    deep: color("--accent"),
+  };
+})();
 
 // Cache the streetscape, code blocks and roof independently of playback.
 function createScene(item, index) {
@@ -4601,11 +4618,7 @@ function createScene(item, index) {
   drop.hidden = true;
   drop.setAttribute("aria-hidden", "true");
   document.body.append(drop);
-  const ink = "#202422",
-    paper = "#f8f8f3",
-    stone = "#d5d8d2",
-    seafoam = "#58dcf1",
-    deep = "#006479";
+  const { ink, paper, stone, turquoise, deep } = scenePalette;
   const parts = [
     { x: -99, width: 98 },
     { x: 0, width: 100 },
@@ -4659,7 +4672,7 @@ function createScene(item, index) {
     paper,
     stone,
     deep,
-    seafoam,
+    turquoise,
     ramp,
   };
   function setup(c) {
@@ -4718,22 +4731,22 @@ function createScene(item, index) {
     for (const side of [-1, 1]) {
       c.save();
       c.scale(side, 1);
-      c.strokeStyle = "#b7bcb5";
+      c.strokeStyle = "#9ebfc7";
       for (let i = 0; i < 6; i++) {
         const x = 137 + i * 47,
           y = 130 + Math.sin(i * 9 + side * 2) * 32;
-        box(c, x, y, 37, horiz - y, "#e6e8e3", "#cdd0c8");
-        box(c, x + 5, y - 6, 21, 6, "#d6d9d3");
+        box(c, x, y, 37, horiz - y, "#dceff3", "#bddce2");
+        box(c, x + 5, y - 6, 21, 6, "#cae2e8");
         for (let a = 0; a < 4; a++)
           for (let b = y + 8; b < 208; b += 11)
-            box(c, x + 5 + a * 8, b, 4, 6, "#f6f7f4");
+            box(c, x + 5 + a * 8, b, 4, 6, "#f7fdff");
       }
       for (const [x, y, s] of [
         [187, 138, 1],
         [225, 152, 0.83],
         [273, 179, 0.58],
       ]) {
-        const leaf = "#c0c6bd";
+        const leaf = "#a8d2db";
         disk(c, x, y, 22 * s, leaf);
         disk(c, x - 9 * s, y + 19 * s, 21 * s, leaf);
         disk(c, x + 10 * s, y + 20 * s, 23 * s, leaf);
@@ -4743,7 +4756,7 @@ function createScene(item, index) {
             [x, horiz],
             [x, y - 7],
           ],
-          "#778076",
+          "#588894",
           1.5,
         );
         for (let k = 0; k < 4; k++)
@@ -4753,20 +4766,20 @@ function createScene(item, index) {
               [x, y + k * 9 + 8],
               [x + (k % 2 ? -1 : 1) * 13 * s, y + k * 9 - 3],
             ],
-            "#778076",
+            "#588894",
             1.3,
           );
       }
       for (let i = 0; i < 19; i++)
-        box(c, 154 + 7 * i, 191, 4, 24, paper, "#939a92", 0.7);
-      for (const y of [195, 208]) box(c, 156, y, 129, 2, "#9fa69b");
+        box(c, 154 + 7 * i, 191, 4, 24, paper, "#76a2ad", 0.7);
+      for (const y of [195, 208]) box(c, 156, y, 129, 2, "#88aeb9");
       for (let i = 0; i < 8; i++)
         disk(
           c,
           150 + i * 10,
           215,
           10 + 6 * Math.sin(i * 4),
-          i % 2 ? "#929b90" : "#727d70",
+          i % 2 ? "#70a1ac" : "#51828f",
         );
       for (let i = 0; i < 3; i++) {
         const x = 162 + i * 68,
@@ -4780,20 +4793,20 @@ function createScene(item, index) {
             [x + 9, y - 4],
             [x + 13, y - 2],
           ],
-          "#979c95",
+          "#77a4b0",
           1.3,
         );
       }
       c.restore();
     }
-    box(c, -half, horiz, half * 2, 20, "#f7f8f5");
+    box(c, -half, horiz, half * 2, 20, "#f4fcfd");
     line(
       c,
       [
         [-half * 0.86, horiz],
         [half * 0.86, horiz],
       ],
-      "#787e77",
+      "#57828c",
       1.4,
     );
     line(
@@ -4802,7 +4815,7 @@ function createScene(item, index) {
         [-250, 221],
         [250, 221],
       ],
-      "#b5b9b0",
+      "#98c4ce",
     );
     c.globalAlpha = 1;
     // Leave the loose sections' footprints visible under the moving façade.
@@ -4813,8 +4826,8 @@ function createScene(item, index) {
         95,
         part.width,
         118,
-        "#e9ebe6",
-        "#8b918a",
+        "#e0f3f6",
+        "#6f96a2",
         1,
       );
       c.setLineDash([4, 4]);
@@ -4825,7 +4838,7 @@ function createScene(item, index) {
         part.width - 8,
         109,
         null,
-        "#999f97",
+        "#80a8b1",
         1.4,
       );
       c.setLineDash([]);
@@ -4841,7 +4854,7 @@ function createScene(item, index) {
         28 + i * 7,
         231 + i * 6,
         2.8,
-        "#aebcb7",
+        "#94c2ca",
         paper,
       );
     return sheet;
@@ -4988,14 +5001,14 @@ function createScene(item, index) {
     return sprite(part.width + 8, 130, (c) => {
       const a = part.width / 2;
       box(c, -a, -59, part.width, 118, paper);
-      type(c, -a + 3, -56, part.width - 6, 112, index * 4, "#38423e");
+      type(c, -a + 3, -56, part.width - 6, 112, index * 4, "#254953");
       casing(c, -a + 1.6, -58, part.width - 3.2, 116, 3.8);
       if (index === 1) {
         box(c, -34, -23, 68, 81, paper);
         casing(c, -33, -22, 66, 79, 3);
         box(c, -24, -15, 48, 74, ink);
-        type(c, -21, 10, 43, 46, 6, "#e7eee6");
-        box(c, -19, -10, 38, 17, "#e7eee6");
+        type(c, -21, 10, 43, 46, 6, "#d6f3f7");
+        box(c, -19, -10, 38, 17, "#d6f3f7");
         for (const x of [-6, 7]) trim(c, x, -10, x, 7, 2.5);
         casing(c, -27, -15, 54, 72);
         disk(c, 17, 29, 3, paper, ink);
@@ -5010,7 +5023,7 @@ function createScene(item, index) {
       } else {
         box(c, -32, -34, 64, 68, paper);
         box(c, -26, -28, 52, 56, ink);
-        type(c, -24, -26, 48, 52, 3 + index, "#dae3dc");
+        type(c, -24, -26, 48, 52, 3 + index, "#c9e9ef");
         trim(c, -26, 0, 26, 0, 4.5, paper, ink);
         trim(c, 0, -28, 0, 28, 4.5, paper, ink);
         casing(c, -29, -31, 58, 62);
@@ -5046,7 +5059,7 @@ function createScene(item, index) {
       line(c, gable, null, 0, paper);
       c.save();
       c.clip();
-      type(c, -64, -38, 128, 78, 5, "#4a504c");
+      type(c, -64, -38, 128, 78, 5, "#365d67");
       c.restore();
       edgePath(c, gable);
       const peak = [
@@ -5055,7 +5068,7 @@ function createScene(item, index) {
         [76, 11],
       ];
       line(c, peak, ink, 12);
-      edgePath(c, peak, 6, seafoam, deep);
+      edgePath(c, peak, 6, turquoise, deep);
       // Wrap tiny code around the round attic window as well.
       disk(c, 0, 8, 21, ink);
       c.save();
@@ -5068,11 +5081,11 @@ function createScene(item, index) {
         c.rotate((2 * Math.PI) / ringText.length);
       }
       c.restore();
-      disk(c, 0, 8, 15, seafoam, paper, 1);
+      disk(c, 0, 8, 15, turquoise, paper, 1);
       trim(c, 0, -7, 0, 23, 3);
       trim(c, -15, 8, 15, 8, 3);
       trim(c, -167, 44, 167, 44, 11);
-      trim(c, -167, 44, 167, 44, 6, seafoam, deep);
+      trim(c, -167, 44, 167, 44, 6, turquoise, deep);
     });
   }
   function measure() {
@@ -5155,7 +5168,7 @@ function createScene(item, index) {
       if (light > 0) {
         c.globalAlpha = light;
         if (i === 1) {
-          for (const x of [-19, -5, 8]) box(c, x, -10, 11, 17, seafoam);
+          for (const x of [-19, -5, 8]) box(c, x, -10, 11, 17, turquoise);
         } else {
           for (const x of [-25, 2])
             for (const y of [-27, 2]) box(c, x, y, 23, 25, "#49dbf293");
@@ -5176,7 +5189,7 @@ function createScene(item, index) {
       c.save();
       c.translate(px, py);
       c.rotate(tilt * f);
-      c.shadowColor = "rgba(15,30,27," + 0.26 * clamp(f) + ")";
+      c.shadowColor = "rgba(10,49,58," + 0.26 * clamp(f) + ")";
       c.shadowBlur = scale * 5;
       c.shadowOffsetY = scale * 3;
       blocks[section](c, x, y, w, h);
@@ -5208,12 +5221,12 @@ function createScene(item, index) {
     if (t >= 0.76 && reveal < 1) {
       c.globalAlpha = 1 - reveal;
       disk(c, 0, apex, 10 + reveal * 18, null, deep, 2);
-      disk(c, 0, apex, 9, seafoam, deep);
+      disk(c, 0, apex, 9, turquoise, deep);
       c.globalAlpha = 1;
     }
     for (const side of [-1, 1])
       for (let j = 0; j < 4; j++)
-        disk(c, side * (136 + 8 * j), 211, 7 + 3 * (j % 3), "#485449", ink);
+        disk(c, side * (136 + 8 * j), 211, 7 + 3 * (j % 3), "#325e68", ink);
     // Follow the same corner through the entire drag.
     if (t > 0.058 && t < 0.55) {
       const pos = (i) => positions[i];
@@ -5227,7 +5240,7 @@ function createScene(item, index) {
       c.save();
       c.globalAlpha = ramp(t, 0.058, 0.09) - ramp(t, 0.49, 0.55);
       c.translate(x, y);
-      c.shadowColor = "#10101055";
+      c.shadowColor = "#052f3b55";
       c.shadowBlur = 4;
       const cursor = [
         [0, 0],
