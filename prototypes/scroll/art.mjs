@@ -1,6 +1,6 @@
 // Static lighting study for the prototype margin. Render once at build time.
 import { deflateSync } from "node:zlib";
-export function artwork() {
+export function artwork(turquoise = false) {
   const w = 1050,
     h = 1400,
     H = new Float32Array(w * h).fill(-32);
@@ -163,9 +163,16 @@ export function artwork() {
         87 * strip(a - 0.67, 0.085) * max(0, -b) +
         68 * strip(q + 0.66, 0.096) +
         rnd() * 2;
-      raw[k] = min(255, lum * 0.955);
-      raw[k + 1] = min(255, lum * 0.976);
-      raw[k + 2] = min(255, lum);
+      if (turquoise) {
+        // Match the reflective vine when WebGL is unavailable.
+        raw[k] = min(178, max(0, lum - 105) * 1.2);
+        raw[k + 1] = min(255, 46 + lum * 1.36);
+        raw[k + 2] = min(255, 72 + lum * 1.5);
+      } else {
+        raw[k] = min(255, lum * 0.955);
+        raw[k + 1] = min(255, lum * 0.976);
+        raw[k + 2] = min(255, lum);
+      }
       raw[k + 3] = 255;
     }
   const int = (v) => {

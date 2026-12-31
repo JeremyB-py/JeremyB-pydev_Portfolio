@@ -16,7 +16,7 @@ const projects = [
     text: "My coding agent kept patching one bug at a time. I asked it to find what they had in common.",
     detail: "One fix cleared them all.",
     phases: ["Patch a symptom", "Trace the cause", "One shared fix"],
-    alt: "A cursor keeps dragging pieces of a house made of code back down. A seafoam drop builds a roof that holds the whole house together.",
+    alt: "A cursor keeps dragging pieces of a house made of code back down. A turquoise drop builds a roof that holds the whole house together.",
   },
   {
     name: "Darkstock",
@@ -114,7 +114,7 @@ for (const [key, dir, file] of [
 }
 css = css.replace(
   "ARTWORK",
-  "data:image/png;base64," + artwork().toString("base64"),
+  "data:image/png;base64," + artwork(true).toString("base64"),
 );
 // Reuse the portfolio's frame-time meter in the optional diagnostics view.
 const meter = (

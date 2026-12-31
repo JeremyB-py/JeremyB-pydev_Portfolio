@@ -190,8 +190,8 @@ export async function buildCases({
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#222d2d">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${metadata(slug, title, summary)}
 <link rel="stylesheet" href="../../case.css">

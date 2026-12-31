@@ -13,16 +13,16 @@ try {
   await page.context().setOffline(true);
   await page.setContent(`<!doctype html><style>
   ${css.slice(0, css.indexOf("* {"))}
-  body { margin:0; color:#f1f5ef; background:radial-gradient(ellipse at 76% 51%,#264e44,transparent 46%),linear-gradient(125deg,#192520,#1c2829 56%,#35454d); height:630px; font:700 32px Manrope; }
+  body { margin:0; color:#102f34; background:radial-gradient(ellipse at 65% 8%,#fff 6%,transparent 62%),radial-gradient(ellipse at 17% 74%,#c9f0f5,transparent 52%),linear-gradient(122deg,#f5fbfc,#fff); height:630px; font:700 32px Manrope; }
   canvas { position:absolute; inset:0; width:100%; height:100%; }
   main {position:absolute; left:75px; top:116px}
-  small {display:flex;align-items:center;gap:14px; color:#74ffda; font:500 29px Plex; letter-spacing:-1px}
+  small {display:flex;align-items:center;gap:14px; color:#005e70; font:500 29px Plex; letter-spacing:-1px}
   h1 {font:800 86px/1.1 Manrope; letter-spacing:-5px; margin:57px 0 8px}
-  p {font:500 45px/1.1 Manrope; margin:0;letter-spacing:-2px; color:#c4d7d2}
+  p {font:500 45px/1.1 Manrope; margin:0;letter-spacing:-2px; color:#365960}
   div {margin-top:49px;font:700 35px Manrope;letter-spacing:-1.7px}
-  span {margin-inline-end:0.34em;font:500 31px Plex; color:#adbfba}
-  em {font:italic 42px Georgia; color:#74ffda}
-  aside {position:absolute;left:880px;top:265px;color:#74ffda;filter:drop-shadow(0 0 22px #30ffc590)}
+  span {margin-inline-end:0.34em;font:500 31px Plex; color:#466267}
+  em {font:italic 42px Georgia; color:#005e70}
+  aside {position:absolute;left:862px;top:265px;color:#005e70;filter:drop-shadow(0 0 22px #19c5ed99)}
   aside svg {width:100px;height:100px}
   </style><canvas></canvas><main><small>${mark}jeremyb.dev</small>
   <h1>Jeremy Brown</h1><p>Full-stack engineer</p>
@@ -39,9 +39,9 @@ try {
     const seg = (x, y, u, v, a, b = a, g = 0, h = 0) =>
       lines.push(x, y, u, v, a, b, g, h);
     const bead = (x, y, r, g, h) => seg(x, y, x + 0.01, y, r, r, g, h);
-    const x = 930,
+    const x = 912,
       y = 315,
-      r = 245;
+      r = 227;
     // Grow the same two-lobed leaves from a stem rooted in the underscore.
     const root = thoughtOrigin(document.querySelector("em"));
     const chain = segmentChain(seg);

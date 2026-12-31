@@ -17,8 +17,8 @@
   right: var(--edge);
   top: calc(100% + 6px);
   padding: 10px 18px;
-  background: #202b2dfa;
-  border: 1px solid #8ce3d129;
+  background: #fffffffa;
+  border: 1px solid #08677833;
   box-shadow: 0 14px 34px #15151518;
   border-radius: 16px;
   font-size: 14px;
@@ -38,7 +38,7 @@
 }
 #mobileFold {
   display: none;
-  border-top: 1px solid #94e7d229;
+  border-top: 1px solid #02657829;
   width: 100%;
 }
 main {
@@ -125,7 +125,7 @@ h1 span {
 }
 #bar span {
   font-size: 12px;
-  background: #13221ebd;
+  background: #d1f0f4bd;
   padding: 5px 8px;
   border-radius: 15px;
 }
@@ -160,8 +160,36 @@ h2 {
   position: relative;
   margin: 0;
   z-index: 1;
-  transform: translateY(calc(var(--lift) - var(--rise, 0px)));
+  transform: translateY(var(--heading, 0px)) scaleY(var(--turn, 1));
+  transform-origin: top;
   font: var(--mono);
+}
+article[data-reverse] h2,
+article:not([data-reverse]) .fold-face {
+  transform-origin: bottom;
+}
+.fold-face {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  transform-origin: top;
+  pointer-events: none;
+  font: var(--mono);
+}
+.fold-face .row {
+  display: flex;
+  align-items: center;
+}
+article[data-reverse][data-open] h2 .row,
+article:not([data-reverse])[data-open] .fold-face .row {
+  border-radius: 0 0 14px 14px;
+}
+article[data-reverse] h2 .row:before,
+article:not([data-reverse]) .fold-face .row:before {
+  inset: 0 0 calc(5px + 7px * var(--pool, 0));
+}
+[data-reverse] .pane {
+  border-radius: 16px 16px 0 0;
 }
 .row {
   position: relative;
@@ -180,10 +208,10 @@ h2 {
   background: var(--glass);
   border: 1px solid var(--rim);
   box-shadow:
-    inset 0 1px 1px #9fffe108,
-    0 7px 16px -9px #051414a6;
-  -webkit-backdrop-filter: blur(7px) saturate(0.78);
-  backdrop-filter: blur(7px) saturate(0.78);
+    inset 0 1px 1px #fffffffe,
+    0 7px 16px -9px #06495c4d;
+  -webkit-backdrop-filter: blur(7px) saturate(1.1);
+  backdrop-filter: blur(7px) saturate(1.1);
 }
 .row:before {
   content: "";
@@ -193,7 +221,7 @@ h2 {
   border-radius: inherit;
 }
 .row:hover:before {
-  background-color: #102f2859;
+  background-color: #53d4e66e;
 }
 .row:focus-visible {
   outline-offset: -4px;
@@ -202,24 +230,25 @@ h2 {
 .interactive .slot {
   transform: translateY(calc(-1 * var(--rise, 0px)));
   clip-path: inset(
-    var(--lift) 0 calc(12px + var(--push, 0px)) round 0 0 16px 16px
+    var(--lift) 0 calc(12px + max(var(--push, 0px), var(--cut, 0px))) round 0 0
+      16px 16px
   );
 }
 .row span {
-  text-shadow: 0 1px 3px #0e232258;
+  text-shadow: 0 1px 3px #ffffffbf;
 }
 .row,
 .story,
 .story p,
 .story a {
-  color: #f7fcfb;
+  color: var(--ink);
 }
 .row .call,
 .story a {
   color: var(--foam);
 }
 .number {
-  color: #eef9f6;
+  color: var(--ink);
   font-size: 13px;
   width: clamp(38px, 4vw, 72px);
 }
@@ -231,13 +260,13 @@ h2 {
   transform-origin: center;
 }
 .call span {
-  color: #f0f6f4;
+  color: var(--dim);
 }
 .comment {
   position: absolute;
   left: 59%;
   font-size: clamp(12px, 1vw, 16px);
-  color: #f2faf7;
+  color: var(--dim);
   opacity: var(--fade);
 }
 .plus {
@@ -248,8 +277,8 @@ h2 {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 1px solid #26635659;
-  background: #12211e33;
+  border: 1px solid #136e7f52;
+  background: #d0f1f668;
 }
 .plus:before,
 .plus:after {
@@ -264,7 +293,7 @@ h2 {
 }
 [data-open] .plus {
   background: var(--foam);
-  color: var(--night);
+  color: var(--on-accent);
 }
 .slot {
   overflow: clip;
@@ -294,16 +323,16 @@ article[data-open] {
   height: var(--scene);
   position: relative;
   background:
-    radial-gradient(ellipse at 48% 73%, #142e29a8, transparent 72%),
-    linear-gradient(#b6ece907 1px, transparent 1px) center/24px 24px,
-    linear-gradient(90deg, #b6ece907 1px, transparent 1px) center/24px 24px,
-    #304849f5;
+    radial-gradient(ellipse at 48% 73%, #99dce67a, transparent 72%),
+    linear-gradient(#0966760d 1px, transparent 1px) center/24px 24px,
+    linear-gradient(90deg, #0966760d 1px, transparent 1px) center/24px 24px,
+    #ecf8faf5;
   border-radius: 12px;
-  border: 1px solid #b1f7e516;
+  border: 1px solid #126c7f30;
   overflow: hidden;
 }
 .caption span {
-  color: #d3ded9;
+  color: var(--dim);
   font: var(--mono);
   font-size: 12px;
   text-transform: uppercase;
@@ -340,7 +369,7 @@ article[data-open] {
   white-space: nowrap;
 }
 .scene {
-  color: #e6eeeb;
+  color: var(--ink);
 }
 .thought span {
   color: var(--foam);
@@ -372,7 +401,7 @@ article[data-open] {
   text-underline-offset: 4px;
 }
 .story a:hover {
-  color: #fff;
+  color: var(--ink);
 }
 #end {
   display: flex;
@@ -402,23 +431,23 @@ nav {
   transform: translate(50%, -50%);
   border-radius: 30px;
   padding: 8px 4px;
-  background: #24302fd9;
-  color: #e8f8f3;
-  box-shadow: 0 0 0 1px #8ce3d129;
+  background: #ffffffd9;
+  color: var(--ink);
+  box-shadow: 0 0 0 1px #08677833;
   backdrop-filter: blur(12px);
 }
 nav button {
   position: relative;
   font: var(--mono);
   font-size: 12px;
-  color: #edf9f5;
+  color: var(--ink);
   height: 38px;
   width: 36px;
   border-radius: 50%;
 }
 nav button[aria-current="true"] {
   background: var(--foam);
-  color: var(--night);
+  color: var(--on-accent);
 }
 nav span {
   position: absolute;
@@ -427,8 +456,8 @@ nav span {
   font-size: 12px;
   border-radius: 6px;
   white-space: nowrap;
-  background: var(--night);
-  color: #fff;
+  background: var(--ink);
+  color: white;
   visibility: hidden;
 }
 nav button:is(:hover, :focus-visible) span {
@@ -450,7 +479,7 @@ body:not(.interactive) .row {
 body:not(.live) h2:before {
   content: "";
   position: absolute;
-  background: #59cdae;
+  background: #0095af;
   height: 3px;
   top: -2px;
   width: calc(18% + 81% * var(--p));
@@ -663,12 +692,12 @@ body:not(.live) h2:before {
   border-radius: 50%;
   background: radial-gradient(
     circle at 32% 22%,
-    #effff8,
-    #6dffcb 25%,
-    #0ab68a 57%,
-    #005a46 94%
+    #cbf7ff,
+    #5de4f9 25%,
+    #009ab6 57%,
+    #004d5f 94%
   );
-  box-shadow: 0 0 10px #29d6a7bd;
+  box-shadow: 0 0 10px #008fab9c;
 }
 @media (min-width: 721px) and (min-height: 501px) {
   .scene {
@@ -722,7 +751,7 @@ article[data-open][data-pruned] .call::before {
   color: var(--foam);
 }
 article[data-open][data-pruned] .row .call {
-  color: #d1dad7;
+  color: var(--dim);
 }
 
 /* The opening is real text throughout. The animated letters above it are decoration. */
@@ -761,7 +790,7 @@ article[data-open][data-pruned] .row .call {
   font-size: clamp(14px, 1.1vw, 19px);
   color: var(--ink);
   text-decoration: none;
-  border-bottom: 1px solid #5dcfb452;
+  border-bottom: 1px solid #00738652;
 }
 #skip span {
   color: var(--accent);
@@ -791,7 +820,7 @@ article[data-open][data-pruned] .row .call {
   width: 44px;
   height: 44px;
   margin: -22px;
-  color: #082d24;
+  color: #003744;
   text-decoration: none;
   pointer-events: auto;
   border-radius: 50%;
@@ -805,20 +834,20 @@ article[data-open][data-pruned] .row .call {
   stroke-width: 1.85;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 2px #acffe1);
+  filter: drop-shadow(0 0 2px #8deeff);
 }
 #roots span {
   position: absolute;
   top: 100%;
   opacity: 0;
   pointer-events: none;
-  background: #12312e;
+  background: #ffffff;
   color: var(--foam);
   border-radius: 7px;
   white-space: nowrap;
   font: var(--mono);
   padding: 6px 10px;
-  box-shadow: 0 3px 10px #0e312845;
+  box-shadow: 0 3px 10px #0e485245;
 }
 #roots :is(:hover, :focus-visible, :active) span {
   opacity: 1;
@@ -835,12 +864,12 @@ body:not(.live) #roots :is(a, button)::before {
   border-radius: 50%;
   background: radial-gradient(
     circle at 37% 28%,
-    #edfff8,
-    #53edb9 51%,
-    #0d5849 72%,
-    #041e1a
+    #d2f9ff,
+    #35d8f2 51%,
+    #00687c 72%,
+    #003c4a
   );
-  box-shadow: 0 0 8px #5affc7;
+  box-shadow: 0 0 8px #21c3de;
 }
 .intro:has(#roots:not([hidden])) .about {
   margin-top: max(52px, 4svh);
@@ -872,15 +901,15 @@ body:not(.live) #roots :is(a, button)::before {
   visibility: hidden;
 }
 #contact {
-  color: #ecfff9;
-  background: linear-gradient(122deg, #152928fa, #14272cef 47%, #1f4244f3);
+  color: var(--ink);
+  background: linear-gradient(122deg, #fffffff5, #ffffffe6 47%, #effdfff2);
   /* Use a tinted glass center without refiltering moving pixels each frame. */
-  border: 1px solid #008769a1;
+  border: 1px solid #00708470;
   box-shadow:
-    inset 0 0 0 3px #fafcff0a,
-    inset 0 1px 1px #98ffda26,
-    0 12px 35px #011c1b82,
-    0 0 22px #70ffd658;
+    inset 0 0 0 3px #ffffff7a,
+    inset 0 1px 1px #ffffff8a,
+    0 12px 35px #06445142,
+    0 0 22px #19d3f258;
   padding: 15px 22px 12px;
   border-radius: 22px;
   font: var(--mono);
@@ -894,30 +923,30 @@ body:not(.live) #roots :is(a, button)::before {
   margin-bottom: 4px;
 }
 #contact h2 span {
-  color: white;
+  color: var(--ink);
 }
 #contact a {
   display: flex;
   align-items: center;
   min-height: 39px;
   gap: 12px;
-  color: #dcfff7;
+  color: var(--ink);
   text-decoration: none;
-  border-bottom: 1px solid #bae4de30;
+  border-bottom: 1px solid #076e822c;
 }
 #contact a::after {
   content: "↗";
   margin-left: auto;
-  color: #b2eddc;
+  color: #24545e;
 }
 #contact a:first-of-type {
-  color: #96ffd3;
+  color: #005d70;
 }
 #contact a:nth-of-type(2) {
-  color: #afe6ff;
+  color: #075770;
 }
 #contact a:nth-of-type(4) {
-  color: #ffdfa3;
+  color: #005161;
 }
 #contact a:is(:hover, :focus-visible) {
   text-decoration: underline;
@@ -932,10 +961,10 @@ body:not(.live) #roots :is(a, button)::before {
   position: relative;
 }
 #return em {
-  text-shadow: 0 0 22px #28ffb2ae;
+  text-shadow: 0 0 22px #11a4bb3d;
 }
 #return:hover em {
-  color: #c5fff4;
+  color: var(--accent);
 }
 #return::after {
   content: "";
@@ -944,12 +973,12 @@ body:not(.live) #roots :is(a, button)::before {
   border-radius: 50%;
   background: radial-gradient(
     circle at 33% 25%,
-    white,
-    #75f7bf 23%,
-    #127561 50%,
-    #132b29 80%
+    #cbf7ff,
+    #52e8ff 23%,
+    #00768c 50%,
+    #004557 80%
   );
-  box-shadow: 0 0 14px #58fcb9;
+  box-shadow: 0 0 14px #04abcb;
 }
 #reflection {
   border: 0;
@@ -958,7 +987,7 @@ body:not(.live) #roots :is(a, button)::before {
   max-width: none;
   height: 100%;
   max-height: none;
-  background: #0a211e;
+  background: #f1fafb;
   overflow: hidden;
 }
 html:has(#reflection[open]) {
@@ -975,12 +1004,12 @@ html:has(#reflection[open]) {
   transform: translateX(50%);
   font: var(--mono);
   text-align: center;
-  background: #0a2324f5;
-  box-shadow: 0 8px 24px #04171660;
+  background: #fffffff5;
+  box-shadow: 0 8px 24px #09536224;
   max-width: 96vw;
   backdrop-filter: blur(12px);
-  color: white;
-  border: 1px solid #92e3cc96;
+  color: var(--ink);
+  border: 1px solid #00748b70;
   padding: 14px 14px 10px;
   white-space: nowrap;
   border-radius: 18px;
@@ -992,14 +1021,14 @@ html:has(#reflection[open]) {
 }
 #reflection a,
 #reflection button {
-  color: white;
+  color: var(--ink);
   display: inline-flex;
   padding: 12px;
   text-underline-offset: 4px;
 }
 #reflection button {
-  background: #c4ffe8;
-  color: #102924;
+  background: #c8f4fa;
+  color: #093641;
   border-radius: 10px;
 }
 @media (max-width: 720px) {
@@ -1063,15 +1092,15 @@ html:has(#reflection[open]) {
 }
 #reflection h2 em {
   font-size: 1.18em;
-  color: white;
+  color: var(--ink);
 }
 #reflection #pause-mirror {
   color: var(--foam);
-  background: #264643;
+  background: #ddf4f8;
 }
 #reflection button:hover {
-  background: white;
-  color: var(--night);
+  background: var(--foam);
+  color: white;
 }
 #reflection button:focus-visible {
   outline-color: var(--foam);
@@ -1117,16 +1146,16 @@ body:not(.live) #orbits {
 }
 #orbits i {
   background:
-    radial-gradient(ellipse 12% 5% at 44% 42%, #edfffc, transparent),
-    radial-gradient(ellipse 6% 9% at 61% 57%, #9dffea, transparent),
+    radial-gradient(ellipse 12% 5% at 44% 42%, #d8f9ff, transparent),
+    radial-gradient(ellipse 6% 9% at 61% 57%, #91eefd, transparent),
     radial-gradient(
       closest-side,
-      #24caa1,
-      #1caf8e 23%,
-      #4deac0 34%,
-      #88ffda 36%,
-      #21ebac70 40%,
-      #19d5a13d 61%,
+      #1cadc7,
+      #008aa3 23%,
+      #44d2eb 34%,
+      #91f1ff 36%,
+      #0dc6e570 40%,
+      #10b3cf3d 61%,
       transparent
     );
 }

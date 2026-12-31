@@ -23,7 +23,18 @@ const items = [...document.querySelectorAll("article")].map((el, i) => {
     String(i + 1).padStart(2, "0") + "<span>" + el.dataset.name + "</span>";
   link.setAttribute("aria-label", el.dataset.name);
   $("nav").append(link);
+  // The two visible faces share one real, focusable heading. Only mount
+  // the decorative face during the handoff between edges.
+  const face = document.createElement("div");
+  face.className = "fold-face";
+  face.inert = true;
+  face.setAttribute("aria-hidden", "true");
+  const label = document.createElement("div");
+  label.className = "row";
+  label.innerHTML = button.innerHTML;
+  face.append(label);
   const item = {
+    face,
     el,
     button,
     link,
@@ -89,11 +100,18 @@ function measure() {
         y = view.rootY + 16 + [2, -3, 4, -2][i];
       el.style.left = x - intro.left + "px";
       el.style.top = y - intro.top - scrollY + "px";
-      view.nodes.push({ x, y, el, icon: el.querySelector("svg"), dx: 0, dy: 0 });
+      view.nodes.push({
+        x,
+        y,
+        el,
+        icon: el.querySelector("svg"),
+        dx: 0,
+        dy: 0,
+      });
     }
   }
   if (phone) {
-    const row = items[0].button.getBoundingClientRect().height;
+    const row = items[0].button.offsetHeight;
     const available = pageH - inset - row - rail - 8;
     const css = $("#blocks").style;
     css.setProperty("--panel", available + "px");
@@ -107,8 +125,9 @@ function measure() {
   for (const it of items) {
     it.lift = null;
     // Leave the navigation strip outside the glass, including at landings.
-    it.size = it.pane.getBoundingClientRect().height + 14 + rail;
-    it.row = it.button.getBoundingClientRect().height;
+    it.paneH = it.pane.getBoundingClientRect().height;
+    it.size = it.paneH + 14 + rail;
+    it.row = it.button.offsetHeight;
     it.offset = it.call.offsetLeft;
     it.center = it.offset + it.call.offsetWidth / 2;
   }
@@ -149,13 +168,23 @@ function route() {
 }
 function layout(preserve = true) {
   const y = scrollY;
+  // A phone resize changes the height of all six project slots. Keep an
+  // already landed contact card in view without snapping a partial bloom.
+  // The browser may already have clamped scrollY to the new bottom.
+  const page = document.documentElement;
+  const atContact =
+    view.landAtBottom &&
+    Math.abs(
+      y - Math.min(view.contact, page.scrollHeight - page.clientHeight),
+    ) <= 2;
   const current = items.findLast((it) => it.land <= y);
   const fraction = current
     ? (y - current.land) / (current.row + (current.manual ? 0 : current.size))
     : y / (items[0].land || 1);
   measure();
   route();
-  if (preserve && y > 0)
+  if (atContact) scrollTo(0, view.contact);
+  else if (preserve && y > 0)
     scrollTo(
       0,
       current
@@ -169,83 +198,164 @@ function layout(preserve = true) {
 function contact(gap, band) {
   return gap >= band ? gap : Math.max(0, gap + band) ** 2 / (4 * band);
 }
-// Browser controls can cover part of the layout viewport. Use the
-// exposed bottom and keep the full heading clear of the mobile rail.
+// Size the cards with svh, but follow the actual fixed rail as the
+// toolbar moves. Read its position only once, before writing any heights.
+const rail = $("nav");
 function lowerEdge(row, viewport = window.visualViewport) {
   if (view.w > 720) return view.h - 20;
-  const bottom = viewport
-    ? Math.min(view.pageH, viewport.offsetTop + viewport.height)
-    : view.pageH;
-  return bottom - view.rail - 6 - row;
+  const visibleBottom = viewport
+    ? viewport.offsetTop + viewport.height
+    : view.h;
+  return (
+    Math.min(rail.getBoundingClientRect().top, visibleBottom - view.rail) -
+    6 -
+    row
+  );
 }
+let lastPaintY = 0;
 function paint() {
   const y = Math.max(0, scrollY);
+  // Read the viewport before changing any panel heights. Reading it between
+  // rows forces mobile browsers to lay out the page again during the fold.
+  const phone = view.w <= 720;
+  const edge = lowerEdge(0);
+  const priorY = lastPaintY;
+  const reversing = y < priorY;
+  lastPaintY = y;
+  const visibleHeight = Math.max(view.h, window.visualViewport?.height ?? 0);
   let top = view.top - y,
     current = -1;
   for (const [i, it] of items.entries()) {
     const linear = clamp((y - it.start) / Math.max(1, it.land - it.start));
-    const progress = view.w <= 720 ? ease(linear) : linear;
+    const progress = phone ? ease(linear) : linear;
     const auto = !persistent && !calm.checked && !it.manual;
     const previous = items[i - 1];
-    if (y >= it.land - 0.55 && !it.manual) it.done = true;
-    // An opened section stays extended on its way back to the lower edge.
-    // Reserve a short run beyond the edge to pool and then fold the branch.
+    // The vine can already be wrapped before the exact landing. A
+    // reversal here must keep its lower edge, even after a short swipe.
+    const caught = auto && reversing && it.wrap >= 0.95 && it.override == null;
+    if (caught && !it.done) it.caughtAt = priorY;
+    if (y >= it.land - 0.55 || y <= (previous?.land ?? 0)) it.caughtAt = null;
+    if (!it.manual && (y >= it.land - 0.55 || caught)) it.done = true;
+    // The lower contact line sits just above the fixed navigation.
     const band = Math.min(12, it.row * 0.18);
-    const bottom = lowerEdge(it.row);
+    const bottom = edge - it.row;
     const returning =
       auto &&
       it.done &&
-      previous &&
-      !previous.manual &&
+      !it.manual &&
       it.override == null &&
-      y < it.land &&
-      y > previous.land;
-    const lower = returning ? contact(top - bottom, band) : 0;
-    const phone = view.w <= 720;
-    const returnOpen = returning
-      ? 1 - (phone ? ease((top - bottom) / 46) : ease((lower - 24) / 46))
+      y < it.land - 0.55 &&
+      y > (previous?.land ?? 0);
+
+    const span = Math.max(1, Math.min(it.paneH, bottom - view.inset - 5));
+    if (auto && y <= (previous?.land ?? 0)) it.done = false;
+
+    // Use the same edge travel for both directions. At the first project
+    // the intro is shorter, so its fold finishes at the top of the page.
+    const ceiling = view.head + 14;
+    const slack = view.inset - ceiling;
+    const run = returning
+      ? Math.max(1, Math.min(it.size, it.land - (previous?.land ?? 0) - slack))
+      : it.size;
+    const distance = auto
+      ? contact(returning ? it.land - y - slack : ceiling - top, band)
       : 0;
-    if (auto && previous && y <= previous.land) it.done = false;
+    const exit = ease((distance / run - 0.79) / 0.21);
+    // Fold the heading into the lower rim over one row of travel. A
+    // reversal just short of the landing starts at the actual turn point.
+    const travel =
+      it.caughtAt == null ? distance : Math.min(distance, it.caughtAt - y);
+    // The intro has no preceding project to replace this one. Gather
+    // its glass back into the list and leave the first button operable.
+    const intro = returning && !previous;
+    const gather = intro ? ease((distance / run - 0.63) / 0.37) : 0;
+    const transfer = returning ? ease(travel / it.row) * (1 - gather) : 0;
+    const reverse = transfer >= 0.5;
+    const release = ease((exit - 0.68) / 0.32);
+    // Hold the same visible depth of glass on either edge. Keep the next
+    // row below the rail while clipping only the returning pane.
+    // A short landscape viewport can only show part of a tall pane.
+    // Compress its stroke proportionally so it never runs out halfway.
+    const depth = span * clamp(1 - distance / it.paneH);
+    const push =
+      returning && previous
+        ? Math.max(0, top + depth + 5 - bottom) * transfer
+        : 0;
+    const room = Math.max(0, bottom - top + push - 5);
     const entry =
       it.override ??
       (it.manual
         ? 0
         : returning
-          ? returnOpen
+          ? clamp(room / span) * (1 - gather)
           : it.done && (persistent || y >= it.land - 0.55)
             ? 1
             : progress);
-    const slot = entry * it.size;
-    const distance = contact(view.head + 14 - top, band);
-    const lift = auto ? Math.min(slot, distance) : 0;
-    const exit = auto ? ease((distance / it.size - 0.79) / 0.21) : 0;
     const p = calm.checked
-      ? entry >= 1
-        ? 1
-        : 0
-      : (returning ? entry : ease(entry * 1.08)) * (1 - exit);
-    const open = entry === 1 && exit < 1;
+      ? Number(entry >= 1)
+      : (returning ? 1 : ease(entry * 1.08)) * (1 - exit);
+    const open = (entry === 1 || returning) && exit < 1;
     const slide = (view.width / 2 - it.center) * p;
-    // Release the folded bud over the remaining travel beyond the viewport.
-    const release = Math.max(1, it.row + view.rail - 46);
-    const push =
-      lower *
-      (1 - (phone ? ease((lower - 46) / release) : ease((lower - 60) / 28)));
-    if (it.pushUp !== push) {
-      it.pushUp = push;
-      it.el.style.setProperty("--rise", (phone ? push : 0) + "px");
-    }
+    const slot = intro
+      ? Math.min(it.size, room + 12 + view.rail) * (1 - gather)
+      : returning
+        ? it.size
+        : entry * it.size;
+    const lift = returning ? 0 : Math.min(slot, distance);
+
+    const folding =
+      returning || (auto && phone && y < it.land && it.override == null);
+    const rise = (it.row - 5) * transfer;
+    const cut = folding ? Math.max(0, slot - room - 12) : 0;
+    const height = Math.max(0, Math.min(it.paneH, slot - cut - 12));
     it.y = top + lift - push;
-    if (previous && previous.push !== push) {
-      previous.push = push;
-      previous.el.style.setProperty("--push", push + "px");
-    }
-    it.hook = view.left + it.center + slide;
-    // Only the part that meets the glass edge is displaced. A reversal
-    // follows the same pressure curve, including when scroll events coalesce.
-    it.pressure = auto
-      ? (ease(lift / 56) - ease(lower / (phone ? 16 : 28))) * p
+    // When the address bar hides, the fixed rail can sit below the
+    // measured glass. Follow the actual rim until it reaches the rail.
+    const rim = top - push + it.row + height + 5;
+    it.wrapY =
+      returning && previous
+        ? Math.min(rim, edge + Math.max(0, distance - run))
+        : rim;
+    it.wrap = auto
+      ? ease((p - 0.62) / 0.38) * ease((it.wrapY - it.y - it.row) / 64)
       : 0;
+    it.pressure = (returning ? -1 : 1) * ease(distance / 56) * p;
+    it.hook = view.left + it.center + slide;
+    it.reverse = reverse;
+    it.paneTop = top + it.row - rise - push;
+    const lower = it.wrapY - it.row - top;
+    const upper = lift - push;
+    const heading = reverse ? lower : upper;
+    if (
+      it.heading !== heading ||
+      it.transfer !== transfer ||
+      it.cut !== cut ||
+      it.pushUp !== push
+    ) {
+      const style = it.el.style;
+      style.setProperty("--heading", heading + "px");
+      const turn = reverse ? transfer : 1 - transfer;
+      style.setProperty("--turn", turn);
+      if (turn < 1) {
+        if (!it.face.isConnected) it.el.append(it.face);
+        it.face.style.transform = `translateY(${reverse ? upper : lower}px) scaleY(${1 - turn})`;
+      } else if (it.face.isConnected) it.face.remove();
+      style.setProperty("--rise", rise + push + "px");
+      style.setProperty("--cut", cut + "px");
+      it.el.toggleAttribute("data-reverse", reverse);
+      Object.assign(it, { heading, transfer, cut, pushUp: push });
+    }
+    // Release the previous pane behind the fading title. Its border
+    // must move with its clip, including when the artwork exceeds 100vh.
+    const clip = push * (1 - ease((distance / run - 0.8) / 0.2));
+    if (previous && clip > 0 && previous.wrapY > top - clip - 5) {
+      previous.wrapY = top - clip - 5;
+      previous.wrap *= ease((previous.wrapY - previous.y - previous.row) / 64);
+    }
+    if (previous && previous.push !== clip) {
+      previous.push = clip;
+      previous.el.style.setProperty("--push", clip + "px");
+    }
     it.drop =
       it.row / 2 -
       (view.w <= 720 ? 10 * (1 - p) : 0) -
@@ -254,32 +364,40 @@ function paint() {
       ? 0
       : (1 - ease((p - 0.78) / 0.22)) * (0.62 + 0.38 * ease(p * 4));
     it.activity = calm.checked ? 0 : Math.sin(p * Math.PI);
-    if (entry !== it.entry || it.open !== open) {
+    if (slot !== it.slotHeight || it.lift === null)
       it.slot.style.height = slot + "px";
+    if (it.open !== open) {
       it.button.setAttribute("aria-expanded", String(open));
       it.pane.inert = !open;
       it.el.toggleAttribute("data-open", open);
     }
-    if (it.p !== p || it.lift !== lift || it.entry !== entry) {
+    if (
+      it.p !== p ||
+      it.lift !== lift ||
+      it.entry !== entry ||
+      it.distance !== distance
+    ) {
       const style = it.el.style;
       style.setProperty("--p", p);
       style.setProperty("--slide", slide + "px");
       style.setProperty("--lift", lift + "px");
       style.setProperty("--fade", 1 - ease(p * 4));
-      style.setProperty("--pool", ease(lift / 56) * p);
+      style.setProperty("--pool", Math.abs(it.pressure));
       style.setProperty("--join", ease((p - 0.8) / 0.2));
       it.pane.style.opacity = 1 - exit;
-      it.button.style.opacity = 1 - ease((exit - 0.68) / 0.32);
+      it.button.style.opacity = intro ? 1 : 1 - release;
       it.button.style.pointerEvents = exit === 1 ? "none" : "";
     }
-    Object.assign(it, { entry, p, lift, open });
+    Object.assign(it, { entry, p, lift, open, distance, slotHeight: slot });
     if (!it.manual && y > it.start + 0.5 && p > 0.28) current = i;
     top += it.row + slot;
   }
   if (y > view.activityTop - view.h * 0.4) current = -1;
-  items.forEach((it, i) =>
-    it.link.setAttribute("aria-current", String(i === current)),
-  );
+  items.forEach((it, i) => {
+    const state = String(i === current);
+    if (it.link.getAttribute("aria-current") !== state)
+      it.link.setAttribute("aria-current", state);
+  });
   document.body.classList.toggle("scrolled", y > 40);
   $("#bar").style.visibility = y >= items[0].land - 10 ? "hidden" : "visible";
   fold.disabled = $("#mobileFold").disabled =
@@ -287,7 +405,7 @@ function paint() {
   $("#end").style.visibility = y > items.at(-1).land - 2 ? "visible" : "hidden";
   $("#activity").style.visibility =
     y > items.at(-1).land - 2 ? "visible" : "hidden";
-  finale.update(top + view.activityH);
+  finale.update(top + view.activityH, y, visibleHeight);
   // A single visible section owns the animation budget, even in Keep open.
   let active = -1,
     most = 0;
@@ -297,7 +415,7 @@ function paint() {
       // A small dead band prevents repeated restarts near the threshold.
       if (it.entry < (scenes[i].playing ? 0.58 : 0.65) || it.manual || !it.p)
         return;
-      const top = it.y - it.lift + it.row,
+      const top = it.paneTop,
         player = scenes[i];
       const visible =
         Math.min(
@@ -504,7 +622,9 @@ addEventListener(
     if (Math.abs(speed) > 1.45 || Math.abs(dy) > view.h * 0.14) quiet = t + 210;
     lastTime = t;
     lastY = scrollY;
-    paint();
+    // travel() and collapse() paint their own animation frames. Their
+    // scrollTo events still count for velocity, but need no second paint.
+    if (!moving) paint();
   },
   { passive: true },
 );

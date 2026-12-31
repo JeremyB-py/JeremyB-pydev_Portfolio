@@ -19,7 +19,7 @@ function illustrate(index, tools) {
     impact,
   } = tools;
   const shadow = "#a2b1ac",
-    pale = "#d3f9eb",
+    pale = "#d3f4f9",
     gray = "#647671";
   const { sin, cos, PI } = Math;
   function pose(c, x, y, draw, zoom = 1, rotation = 0, opacity = 1) {
@@ -322,7 +322,7 @@ function illustrate(index, tools) {
       box(c, -90, -90, 180, 180, ink);
       texture(c);
       box(c, -84, -84, 168, 168, null, seafoam, 3);
-      for (const path of paths) line(c, path, "#6bcbaf", 3.2);
+      for (const path of paths) line(c, path, "#61b9c8", 3.2);
       nodes.forEach(([x, y], i) => {
         disk(c, x, y, i === 8 ? 11 : 8, ink, seafoam, 3);
         disk(c, x, y, i === 8 ? 5 : 3, paper);
@@ -336,7 +336,7 @@ function illustrate(index, tools) {
         const [x, y] = nodes[path[seg]].map(
           (v, i) => v + (nodes[path[seg + 1]][i] - v) * p,
         );
-        disk(c, x, y, 11, "#65efbc44");
+        disk(c, x, y, 11, "#57d9ee44");
         disk(c, x, y, 5.8, paper, deep, 1.5);
       }
     }
@@ -723,7 +723,7 @@ function illustrate(index, tools) {
       trim(c, 0, 0, -18, -9, 3, deep, paper);
     });
     // Each strand keeps its identity through the tangle and the braid.
-    const colors = [paper, seafoam, "#439781"];
+    const colors = [paper, seafoam, "#388592"];
     const weave = Array.from({ length: 3 }, (_, k) =>
       Array.from({ length: 61 }, (_, j) => {
         const u = j / 60,
@@ -907,7 +907,7 @@ function illustrate(index, tools) {
         text(c, working === 1 ? "tools" : '{ "tool":', -135, -64, 16);
         text(c, working === 1 ? "ready" : '"' + msg + '" }', -134, -42, 17);
         if (t > 0.5 && working < 1)
-          box(c, -186, -83, 104, 52, "#67eec34f", deep, 2);
+          box(c, -186, -83, 104, 52, "#59d8ee4f", deep, 2);
         for (let j = 0; j < 3; j++) {
           disk(
             c,

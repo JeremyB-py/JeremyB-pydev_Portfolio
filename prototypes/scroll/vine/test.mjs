@@ -114,6 +114,42 @@ try {
     const first = initial.rows[0],
       second = initial.rows[1];
     if (width === 390) {
+      // A wrapped panel may reverse before the guide or soft snap has
+      // reached its landing. Compare actual clipped glass against the nav.
+      for (const gap of [42, 75]) {
+        await move(0);
+        await move(second.land - gap);
+        for (const retreat of [0, 55, 150, 245]) {
+          await move(second.land - gap - retreat);
+          const error = await page.evaluate(() => {
+            const it = items[1];
+            const rail = document
+              .querySelector("nav")
+              .getBoundingClientRect().top;
+            const cut = parseFloat(
+              getComputedStyle(it.slot).clipPath.split(" ")[2],
+            );
+            const glass = Math.min(
+              it.pane.getBoundingClientRect().bottom,
+              it.slot.getBoundingClientRect().bottom - cut,
+            );
+            return [
+              it.wrap,
+              it.wrapY - (rail - 6),
+              glass + (it.row - 5) * it.transfer - (rail - 11),
+            ];
+          });
+          assert(
+            error[0] > 0.95 &&
+              Math.abs(error[1]) < 1 &&
+              Math.abs(error[2]) < 1.5,
+            "Early reversal at " + gap + "px: " + JSON.stringify(error),
+          );
+        }
+      }
+      await move(0);
+    }
+    if (width === 390) {
       const check = await page.evaluate(() => {
         const distant = [0, 0, 0, 24, 6, 6, 0, 0];
         const close = [190, 0, 210, 0, 3, 3, 0, 0];
@@ -330,51 +366,70 @@ try {
     const railTop = await page
       .locator("nav")
       .evaluate((el) => el.getBoundingClientRect().top);
-    const bottom = phone ? railTop - 6 - second.row : height - 20;
+    const bottom = (phone ? railTop - 6 : height - 20) - second.row;
     if (phone) {
       const shifted = await page.evaluate(() =>
         lowerEdge(items[1].row, { height: view.h - 103, offsetTop: 17 }),
       );
       assert(Math.abs(shifted - (bottom - 86)) < 1);
     }
-    const atEdge = await page.evaluate(
-      (bottom) => items[1].land + view.top - items[0].land - bottom,
-      bottom,
-    );
-    // Sample outside the 12px contact band despite scrollY rounding.
-    for (const offset of [-65, -13, 0, 12, 22, 41, 22, 12, 0, -13]) {
-      await move(atEdge - offset);
-      const edge = await page.evaluate(() => {
+    // Compare the same gesture in both directions, including the final
+    // retraction. Measure the real heading as well as the simulated vine.
+    const { slack, ceiling } = await page.evaluate(() => ({
+      slack: view.inset - view.head - 14,
+      ceiling: view.head + 14,
+    }));
+    const sample = async (delta) => {
+      await move(second.land + delta);
+      return page.evaluate(() => {
         const it = items[1];
-        return [it.y, it.pressure, it.p, items[0].push];
+        const button = it.button.getBoundingClientRect();
+        return {
+          y: it.y,
+          wrapY: it.wrapY,
+          p: it.p,
+          pressure: it.pressure,
+          top: button.top,
+          bottom: button.bottom,
+          reverse: it.reverse,
+          depth: it.wrapY - it.y - it.row,
+        };
       });
-      assert(Math.abs(edge[0] - (bottom + Math.min(0, offset))) <= 3.5);
-      assert(offset <= -12 ? edge[1] === 0 : edge[1] < 0);
-      assert(
-        phone && offset === 0
-          ? edge[2] > 0.999
-          : offset <= (phone ? -12 : 22)
-            ? edge[2] === 1
-            : edge[2] > 0 && edge[2] < 1,
-      );
-      if (phone && offset >= 0) {
-        const rect = await page.locator(".row").nth(1).boundingBox();
-        assert(Math.abs(rect.y + rect.height - (railTop - 6)) < 4);
-        if (offset === 22)
-          assert(
-            edge[2] < 0.6,
-            "Mobile fold should already be underway at the rail",
-          );
-        if (offset === 41) assert(edge[2] < 0.05);
+    };
+    for (const fraction of [0.25, 0.52, 0.75, 0.84, 0.9, 0.94, 0.99]) {
+      const delta = slack + fraction * second.size;
+      const down = await sample(delta);
+      const up = await sample(-delta);
+      const detail = JSON.stringify({ width, fraction, down, up });
+      assert(Math.abs(down.p - up.p) < 0.035, detail);
+      assert(Math.abs(down.pressure + up.pressure) < 0.035, detail);
+      assert(down.pressure > 0 && !down.reverse && up.reverse, detail);
+      assert(Math.abs(down.top - ceiling) < 1.5, detail);
+      if (fraction <= 0.9) {
+        assert(Math.abs(up.bottom - bottom - second.row) < 1.5, detail);
+        assert(Math.abs(up.wrapY - up.bottom) < 1.5, detail);
+        if (phone && fraction <= 0.84)
+          assert(Math.abs(down.depth - up.depth) < 6, detail);
       }
-      assert(Math.abs(edge[3] - Math.max(0, offset)) <= 3.5);
+      await sample(-delta + 8);
+      assert.deepEqual(
+        await sample(-delta),
+        up,
+        "Reversing retraces the lower fold",
+      );
     }
     // A partially open glass slot must leave a clear strip above the next branch.
     await move(first.land * 0.5);
     assert(
-      await page.evaluate(() =>
-        getComputedStyle(items[0].slot).clipPath.includes("12px"),
-      ),
+      await page.evaluate(() => {
+        const it = items[0];
+        const inset = getComputedStyle(it.slot).clipPath.split(" ")[2];
+        const bottom = parseFloat(inset);
+        return (
+          bottom >= 12 &&
+          Math.abs(bottom - 12 - Math.max(it.cut, it.push || 0)) < 0.01
+        );
+      }),
     );
 
     await move(first.land + 5);
@@ -416,10 +471,10 @@ try {
     await move(0);
     if (width === 390) {
       const client = await page.context().newCDPSession(page);
-      const gesture = (type, y) =>
+      const gesture = (type, y, x = 170) =>
         client.send("Input.dispatchTouchEvent", {
           type,
-          touchPoints: y ? [{ x: 170, y }] : [],
+          touchPoints: y ? [{ x, y }] : [],
         });
       // Holding an actual project row should pull the fluid without
       // triggering a navigation click, even with small finger movements.
@@ -435,6 +490,15 @@ try {
           .locator("#magnet")
           .evaluate((el) => getComputedStyle(el).opacity === "1"),
       );
+      for (let j = 1; j <= 10; j++) await gesture("touchMove", line - j * 20);
+      assert(await page.locator("body.magnetic").count());
+      assert.equal(
+        (await status()).y,
+        0,
+        "A captured vertical drag must not pan",
+      );
+      const tracking = await page.locator("#magnet").boundingBox();
+      assert(Math.abs(tracking.y + tracking.height / 2 - line + 200) < 2);
       await gesture("touchEnd");
       await page.locator("body.magnetic").waitFor({ state: "detached" });
       await settled();
@@ -443,7 +507,7 @@ try {
       await row.tap();
       await settled();
       assert((await status()).rows[0].open);
-      await gesture("touchStart", 330);
+      await gesture("touchStart", 330, 24);
       await page.locator("body.magnetic").waitFor();
       await gesture("touchCancel");
       await page.locator("body.magnetic").waitFor({ state: "detached" });
@@ -454,6 +518,32 @@ try {
       await gesture("touchEnd");
       await page.waitForFunction(() => scrollY > 250);
       console.log("Touch swipe passed");
+      // A kinetic swipe can outlive a programmatic scrollTo on mobile.
+      // Wait for it to finish so this gesture starts on the closed list.
+      await page.evaluate(
+        () =>
+          new Promise((resolve) => {
+            let last = scrollY,
+              stable = 0;
+            function settle() {
+              stable = last === scrollY && !moving ? stable + 1 : 0;
+              last = scrollY;
+              if (stable >= 8) resolve();
+              else requestAnimationFrame(settle);
+            }
+            settle();
+          }),
+      );
+      await move(0);
+      assert.equal((await status()).y, 0);
+      await gesture("touchStart", 535, 345);
+      await page.waitForTimeout(400);
+      assert.equal(await page.locator("body.magnetic").count(), 0);
+      for (let j = 1; j <= 8; j++)
+        await gesture("touchMove", 535 - 28 * j, 345);
+      await gesture("touchEnd");
+      await page.waitForFunction(() => scrollY > 125);
+      console.log("Held empty space still scrolls");
     }
     if (width === 390 || width === 1366) {
       await move(0);

@@ -41,13 +41,12 @@ function createFinale() {
     position.y =
       ((heart.top + heart.height / 2 - rect.top) * view.fluidH) / rect.height;
   }
-  function update(top) {
+  function update(top, y, visibleHeight) {
     position.y = top + boxY;
     // Mobile controls can uncover the bottom before the layout viewport
     // catches up. Use the nearer edge for animation only, never to move focus.
-    const visible = Math.max(view.h, window.visualViewport?.height ?? 0);
-    const landing = Math.min(view.contact, view.total - visible);
-    const distance = Math.max(0, landing - scrollY - 2);
+    const landing = Math.min(view.contact, view.total - visibleHeight);
+    const distance = Math.max(0, landing - y - 2);
     position.progress = calm.checked
       ? Number(distance < travel)
       : clamp(1 - distance / travel);
@@ -57,7 +56,7 @@ function createFinale() {
     // when a programmatic jump retracts the browser toolbar.
     track.classList.toggle("anchored", position.progress > 0);
     if (position.progress) {
-      surface.style.transform = "translateY(" + scrollY + "px)";
+      surface.style.transform = "translateY(" + y + "px)";
     } else if (surface.style.transform) {
       surface.style.transform = "";
     }

@@ -62,7 +62,7 @@ float stripe(float delta,float spread){
 }
 void main(){
  vec4 f=texture(surface,uv);
- vec4 glow=vec4(.085,.44,.325,.45)*f.a;
+ vec4 glow=vec4(.0,.265,.34,.36)*f.a;
  if(f.b<.01){color=glow;return;}
  float a=1.+min(2.4,f.r*5.)*scale;
  vec2 x=vec2(a,0),y=x.yx;
@@ -97,16 +97,17 @@ void main(){
            +stripe(r.z+.62,.11)*(.5+.35*u)
            +stripe(u-.86,.09)*.45*smoothstep(.2,.84,-v);
  float base=.038+.1*smoothstep(.1,1.,v)+.105*stripe(u+.36,.43)+.16*pow(1.-n.z,2.);
- // Keep both ends of the reflection curve inside the seafoam palette.
+ // Deep turquoise shadows, saturated body and cool, tinted strip lights.
  float rim=stripe(u-.56-.12*wave,.22)*.46+stripe(v+.56,.16)*.63;
- vec3 dark=vec3(.006,.092,.077) + vec3(.14,.83,.65)*base;
- vec3 mid=dark + vec3(.07,.62,.46)*rim;
- vec3 mint=vec3(.69,1.,.887);
- vec3 metal=mix(mid, mint, smoothstep(0.,1.,shine+.14*rim));
- vec3 accent=mix(vec3(.01,.33,.23),vec3(.36,.98,.75),.52+.46*v);
- accent=mix(accent,vec3(.82,1.,.93),clamp(shine,0.,1.));
+ vec3 depth=vec3(0.,.226,.326);
+ vec3 body=vec3(.0,.785,.89);
+ vec3 reflection=vec3(.70,.962,1.);
+ vec3 mid=mix(depth,body,smoothstep(.025,.48,base+.42*rim));
+ vec3 metal=mix(mid,reflection,smoothstep(0.,1.,shine+.14*rim));
+ vec3 accent=mix(vec3(.0,.39,.50),vec3(.22,.9,.99),.52+.46*v);
+ accent=mix(accent,reflection,clamp(shine,0.,1.));
  vec3 finalColor=mix(metal,accent,f.g);
- finalColor=mix(finalColor,mint,f.a*f.g*.32);
+ finalColor=mix(finalColor,reflection,f.a*f.g*.32);
  color=vec4(finalColor*f.b,f.b)+glow*(1.-f.b);
 }`;
 
@@ -272,7 +273,7 @@ function foldedLeaf(chain, time, x, y, angle, length, seed) {
 // The field and its first derivative vanish at the edge of the disk.
 function attractSurface(lines, field, strength, anchor) {
   const { x, y, touch } = field;
-  const reach = touch ? 108 : 135;
+  const reach = touch ? 108 + 30 * ease(strength) : 135;
   let distance = reach,
     nearest = null;
   const falloff = (d) => ease(1 - d / reach);
@@ -399,7 +400,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       suppress = null;
       if (e.button !== 0) return;
       cancel();
-      if (!e.isPrimary || excluded(e)) return;
+      if (!render || calm.checked || !e.isPrimary || excluded(e)) return;
       const candidate = (pointer = {
         id: e.pointerId,
         x: e.clientX,
@@ -408,6 +409,19 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       });
       hold = setTimeout(() => {
         if (pointer !== candidate) return;
+        // Only claim a phone gesture that began within reach of liquid.
+        // Probe at zero strength so hit testing never moves the geometry.
+        if (
+          e.pointerType === "touch" &&
+          !attractSurface(
+            segments.subarray(0, segmentEnd),
+            { ...candidate, touch: true },
+            0,
+          )
+        ) {
+          cancel();
+          return;
+        }
         birth = -2000;
         attract(candidate.x, candidate.y, true);
         if (candidate.row) suppress = candidate.row;
@@ -428,8 +442,20 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     },
     { passive: true },
   );
-  // Do not intercept the browser's pan or pinch. Only consume the synthetic
-  // click that would toggle a project on release after a successful hold.
+  // Register before the gesture starts. Changing touch-action once a
+  // hold has fired is too late for a browser that already allowed panning.
+  addEventListener(
+    "touchmove",
+    (e) => {
+      if (e.touches.length !== 1) {
+        if (pointer) cancel();
+        return;
+      }
+      if (magnet?.touch && pointer && e.cancelable) e.preventDefault();
+    },
+    { passive: false, capture: true },
+  );
+  // Consume the synthetic row click after a successful hold.
   addEventListener(
     "click",
     (e) => {
@@ -464,7 +490,8 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
   });
   // Reuse the staging buffer. A full bloom adds about a thousand segments
   // while the visitor is scrolling or holding a magnet over the flower.
-  let segments = new Float32Array(2048 * 8);
+  let segments = new Float32Array(2048 * 8),
+    segmentEnd = 0;
   const springs = items.map(() => ({
     prev: 0,
     phase: 0.5,
@@ -516,12 +543,14 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       small = w <= 720;
     const flowering = finale?.position.progress > 0;
     if (flowering) finale.align();
+    // A slow scroll must not leave an idle flower stuck at low resolution.
+    // Hold the same pixel budget through the bloom and any interaction.
     const density =
       Math.min(
         devicePixelRatio,
-        flowering ? 1.25 : small ? 1.65 : 1.24,
+        small ? 1.65 : 1.24,
         Math.sqrt((flowering ? 1280000 : 1900000) / (w * h)),
-      ) * quality;
+      ) * (flowering ? 1 : quality);
     let used = 0;
     const time = calm.checked ? 0 : now * 0.001;
     const { sin, cos, PI } = Math;
@@ -629,7 +658,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       const origin = finale ? view.originY - scrollY : y0;
       const width = small ? 2.45 : 3.65;
       const stem = (t) => {
-        // Leave the type vertically and flatten into the horizontal stem.
+        // Curl out of the type and slope gently toward the trunk.
         const turn = Math.min(1, (span * t) / (small ? 29 : 57));
         const sway =
           sin(t * PI) * (small ? 2.7 : 4) + 1.4 * sin(time * 0.71 + t * 7);
@@ -637,7 +666,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
           view.rootX - span * t * (1 - (1 - turn) ** 2),
           origin +
             (y0 - origin + sway) * (1 - (1 - turn) ** 3) +
-            unit * t ** 10 * 0.95,
+            unit * t ** 3 * 0.95,
           width * (0.48 + 0.75 * Math.sqrt(t) + 0.08 * sin(15 * t + time)) +
             (size - width) * t ** 11,
         ];
@@ -736,7 +765,9 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     }
     for (let i = 0; i < items.length; i++) {
       const it = items[i],
-        { y, p, grip, activity, pressure } = it;
+        { p, grip, activity, pressure } = it;
+      const direction = it.reverse ? -1 : 1;
+      const y = it.reverse ? it.wrapY : it.y;
       const spring = springs[i];
       if (y < -100 || y > h + 80 || y > stop + 1) {
         spring.prev = p;
@@ -746,8 +777,18 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       const bud =
         age > 1250 ? 1 : ease((stop - y + Math.max(0, age - 920) * 0.7) / 135);
       if (bud < 0.01) continue;
-      const x = trunkX(y),
-        s = Math.max(unit * 0.94, trunkR(y));
+      // Sprout below the heading and climb to its hook. Keep the root on
+      // the visible stem during growth and flatten it under edge pressure.
+      const rise = Math.min(
+        Math.max(0, stop - y),
+        (small ? 29 : 46) *
+          (0.76 + 0.46 * sw(i + 5)) *
+          (1 - Math.abs(spring.load)) *
+          bud,
+      );
+      const rootY = y + direction * rise;
+      const x = trunkX(rootY),
+        s = Math.max(unit * 0.94, trunkR(rootY));
       const scene = scenes?.[i];
       const prune = (scene?.pruning || 0) * ease((p - 0.65) / 0.35);
       const length =
@@ -767,7 +808,9 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         for (let sub = 0; sub < steps; sub++) {
           spring.load += (pressure - spring.load) * (1 - Math.exp(-step * 11));
           spring.phase +=
-            (0.5 + 0.22 * sin(it.lift * 0.011 + i * 1.43) - spring.phase) *
+            (0.5 +
+              0.22 * sin((it.distance ?? it.lift) * 0.011 + i * 1.43) -
+              spring.phase) *
             (1 - Math.exp(-step * 6));
           spring.velocity +=
             step * (-drive * 1800 - spring.shift * 108 - spring.velocity * 20);
@@ -784,15 +827,24 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       const tip = x + length;
       const along = (t) =>
         x + t * length + spring.shift * sin(PI * t) * Math.min(1, length / 90);
+      const bend = Math.min(length, side * (1.15 + sw(i) * 0.42));
+      const arch = rise * (0.12 + 0.13 * sw(i + 23));
       const at = (t) => {
         const wave =
           sin(t * 7 + time * 0.78 + i) + 0.25 * sin(t * 19 - time * 0.79);
-        return y + sin(PI * t) * wave * (1.6 + activity * 2) * (1 - load * 0.8);
+        const climb = Math.max(0, 1 - (t * length) / bend);
+        // A shallow arch carries the shoot past the edge of the glass
+        // and settles it back onto the label without shifting the hook.
+        return (
+          y +
+          direction * (rise * climb * climb - arch * sin(PI * climb) ** 2) +
+          sin(PI * t) * wave * (1.6 + activity * 2) * (1 - load * 0.8)
+        );
       };
-      bead(x, y, s * 1.06);
-      crown(x, y, s, -0.16, 2.19, 7, unit * 1.62, i * 7 + 4, activity);
+      bead(x, rootY, s * 1.06);
+      crown(x, rootY, s, -0.16, 2.19, 7, unit * 1.62, i * 7 + 4, activity);
       if (i % 2 === 0)
-        crown(x, y, s, PI, 2.21, 6, unit * 1.09, i * 13, activity);
+        crown(x, rootY, s, PI, 2.21, 6, unit * 1.09, i * 13, activity);
       const branchR = (small ? 3.05 : 4.4) * (1 + load * 0.72);
       chain(40, (t) => [
         along(t),
@@ -833,11 +885,17 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
             );
         }
       }
-      const node = Math.min(length * 0.44, side * 0.99);
+      const node = Math.min(length * 0.44, bend * (0.32 + 0.2 * sw(i + 10)));
       const nodeY = at(node / length);
       if (length > unit * 2) {
         const z = unit * Math.min(1, length / 120);
-        leaf(x + node, nodeY, 0.63, z * (1.25 + sw(i) * 0.72), i * 4);
+        leaf(
+          along(node / length),
+          nodeY,
+          0.53,
+          z * (1.25 + sw(i) * 0.72),
+          i * 4,
+        );
         leaf(
           along(node / length),
           nodeY,
@@ -845,7 +903,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
           Math.min(40, z * (1.35 + sw(i + 3) * 0.8)),
           i + 13,
         );
-        if (i % 2) tendril(x + node, nodeY, z * 0.64, 1, i);
+        if (i % 2) tendril(along(node / length), nodeY, z * 0.64, 1, i);
         if (p > 0.24) {
           const u = 0.78,
             r = branchR * 1.84;
@@ -853,6 +911,45 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
             py = at(u);
           leaf(px, py, 0.47, r * 3.4 * ease((p - 0.24) / 0.6), i + 2);
           crown(px, py, r, -1.22, 1.95, 6, r * (0.6 + activity), i * 4);
+        }
+      }
+      // Turn the shoot down the outer edge of the glass and curl it
+      // back under the panel. The lower tip sweeps along the rail on
+      // return, with the same pressure and magnetic field as the stem.
+      if (it.wrap > 0 && prune < 0.2) {
+        const height = it.wrapY - it.y;
+        const reach = it.wrap * (1 - ease(prune * 5));
+        const right = side + view.width + (small ? 3 : 5);
+        const corner = Math.min(16, height * 0.2);
+        const width = right - trunkX(it.reverse ? it.y : it.wrapY);
+        const lead = right - tip;
+        const extent = reach * (lead + height + width);
+        const thick = branchR * 0.58;
+        const border = (t) => {
+          const distance = t * extent;
+          const down = Math.min(Math.max(0, distance - lead), height);
+          const across = Math.max(0, distance - lead - height);
+          const turn = Math.max(
+            0,
+            1 - Math.abs(distance - lead - height) / corner,
+          );
+          const sway = Math.sin(distance * 0.049 + time * 1.12 + i);
+          return [
+            right -
+              Math.max(0, lead - distance) -
+              across -
+              corner * 0.28 * turn ** 2 +
+              1.5 * sway * sin((PI * down) / height),
+            y +
+              direction * (down - corner * 0.28 * turn ** 2) +
+              sin((PI * across) / width) * 1.3 * sway,
+            thick * (1 + 0.15 * sway),
+          ];
+        };
+        if (extent > 1) {
+          chain(Math.min(112, Math.max(8, Math.ceil(extent / 10))), border);
+          const [tx, ty] = border(1);
+          bead(tx, ty, thick * 1.55);
         }
       }
       bead(tip, at(1), branchR * (1.45 + activity * 0.8));
@@ -871,25 +968,31 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       if (grip > 0.01 && tip >= it.hook) {
         const u = it.hook;
         const ty = at(clamp((u - x) / length));
-        const drop = Math.max(1.6, it.drop + y - ty) * grip;
+        const drop =
+          direction * Math.max(1.6, it.drop + direction * (y - ty)) * grip;
         seg(u, ty, u, ty + drop, branchR * 1.6, 1.35);
         bead(u, ty + drop, branchR * 1.3);
       }
       if (prune > 0) {
         bead(tip, at(1), branchR * (1.5 + 1.6 * sin(PI * prune)), 1);
-        bead(trunkX(y - prune * 15), y - prune * 15, unit * prune * 1.28, 1);
+        bead(
+          trunkX(rootY - prune * 15),
+          rootY - prune * 15,
+          unit * prune * 1.28,
+          1,
+        );
       }
       if (scene?.progress > 0 && p > 0.05) {
         const q = scene.progress;
         if (q >= 0.5 && q < 0.645) {
           const step = ease((q - 0.5) / 0.145);
           const t = step * clamp((scene.launchX - x) / length);
-          bead(along(t), at(t), 7, 1);
+          bead(along(t), it.reverse ? it.y : at(t), 7, 1);
         }
         if (q > 0.76) {
           const a = clamp((q - 0.76) * 10);
-          bead(x + s * 0.58, y - s * 0.52, a * (small ? 5 : 10), 1);
-          bead(x + s * 1.1 + 6, y - 12, a * 3, 1);
+          bead(x + s * 0.58, rootY - s * 0.52, a * (small ? 5 : 10), 1);
+          bead(x + s * 1.1 + 6, rootY - 12, a * 3, 1);
         }
       }
     }
@@ -899,14 +1002,12 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         const x = trunkX(y),
           grow = ease((h - y) / (h * 0.55));
         const width = side + view.width * (0.26 + 0.7 * grow) - x;
-        chain(42, (t) => [
-          x + width * t,
-          y + 2 * sin(12 * t + time * 0.6),
-          1.3 + (1 - t) * 2.2,
-        ]);
+        const activityY = (t) =>
+          y + 2 * sin(12 * t + time * 0.6) - (small ? 18 : 29) * ease(t * 3);
+        chain(42, (t) => [x + width * t, activityY(t), 1.3 + (1 - t) * 2.2]);
         bead(x, y, unit * 1.2);
         leaf(x, y, -0.65, unit * 2, 21);
-        bead(x + width, y + 2 * sin(12 + time * 0.6), 4, 1);
+        bead(x + width, activityY(1), 4, 1);
       }
     }
     // The trunk bends toward the contact flower underneath its petals.
@@ -934,7 +1035,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       (!pull ||
         Math.hypot(pull.x - bloom.x, pull.y - bloom.y) > bloom.r * 1.3 + 135);
     orbits?.(bloom, now, drifting);
-    if (flowering) liquidFlower(bloom, time, seg, bead, quality, !drifting);
+    if (flowering) liquidFlower(bloom, time, seg, bead, 1, !drifting);
     if (pull && strength > 0.01) {
       const anchor =
         finale && y0 > -70 && Math.abs(pull.x - view.rootX) < 190
@@ -1013,6 +1114,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         5 - 4.2 * t,
       ]);
     }
+    segmentEnd = used;
     render(segments.subarray(0, used), w, h, density, time);
     if (capture) {
       capture.drawImage(canvas, 0, 0, w, h);
@@ -1029,7 +1131,12 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
           () => {
             if (!raf) raf = requestAnimationFrame(frame);
           },
-          quality < 0.8 ? 72 : drifting ? 58 : 38,
+          // Aim for 30 fps at rest, accounting for the next display tick.
+          flowering
+            ? Math.max(0, 24 - (performance.now() - now))
+            : quality < 0.8
+              ? 72
+              : 38,
         );
     }
   }

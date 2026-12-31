@@ -12,28 +12,28 @@
   box-sizing: border-box;
 }
 :root {
-  color-scheme: dark;
-  --ink: #e5e3df;
-  --night: #152421;
-  --sky: #18231f;
-  --slate: #303237;
-  --tide: #33544e;
-  --edge-sky: #303a40;
-  --bar: #222d2dfa;
-  --rim: #23605285;
-  --glass-a: #2c3339ec;
-  --glass-b: #151b22de;
-  --glass-c: #202a30e8;
+  color-scheme: light;
+  --ink: #102f34;
+  --on-accent: #ffffff;
+  --sky: #ffffff;
+  --slate: #f5fbfc;
+  --tide: #c9f0f5;
+  --edge-sky: #ffffff;
+  --bar: #ffffffd9;
+  --rim: #166a7b38;
+  --glass-a: #ffffffe0;
+  --glass-b: #ffffff99;
+  --glass-c: #f8ffffc9;
   --glass: linear-gradient(
     115deg,
     var(--glass-a),
     var(--glass-b) 66%,
     var(--glass-c)
   );
-  --paper: #202b2d;
-  --dim: #c2c1bb;
-  --accent: #78ffe2;
-  --foam: #9effe1;
+  --paper: #f9ffff;
+  --dim: #466267;
+  --accent: #006476;
+  --foam: #005e70;
   --mono: 500 14px Plex, monospace;
   --head: clamp(60px, 9svh, 88px);
   --row: clamp(48px, 8.25svh, 88px);
@@ -42,7 +42,7 @@
 }
 html {
   overflow-anchor: none;
-  scrollbar-color: #70938a #192522;
+  scrollbar-color: #53acb9 #eaf6f7;
   background: var(--slate);
   scrollbar-width: thin;
 }
@@ -143,7 +143,7 @@ header {
   justify-content: space-between;
   background: var(--bar);
   backdrop-filter: blur(18px);
-  border-bottom: 1px solid #bfefdf0d;
+  border-bottom: 1px solid #15667626;
 }
 .identity,
 .tools {
@@ -184,15 +184,15 @@ header {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 1px solid #65746f;
-  box-shadow: inset 0 0 0 4px #192020;
-  background: #101212;
+  border: 1px solid #0a7f95;
+  box-shadow: inset 0 0 0 4px #e4f6f9;
+  background: #b4e5ec;
 }
 .magnetic #hint i {
-  background: #06765c;
+  background: #00849b;
   box-shadow:
-    0 0 0 4px #26d6a234,
-    inset 0 0 0 2px #96ffe0;
+    0 0 0 4px #12b0cc34,
+    inset 0 0 0 2px #88f0ff;
 }
 .magnetic #hint {
   color: var(--accent);
@@ -211,7 +211,7 @@ header {
 #options .modes {
   display: flex;
   align-items: center;
-  background: #111b1c;
+  background: #ffffff;
   border-radius: 20px;
   padding: 3px;
   margin: 5px 0;
@@ -224,7 +224,7 @@ header {
 }
 .modes button[aria-pressed="true"] {
   background: var(--foam);
-  color: var(--night);
+  color: var(--on-accent);
 }
 @media (max-width: 380px) {
   #hint {
@@ -241,10 +241,10 @@ header {
   left: 0;
   top: 0;
   border-radius: 50%;
-  border: 1px solid #85ffe3aa;
+  border: 1px solid #0091aeaa;
   box-shadow:
-    0 0 0 6px #57e8b630,
-    inset 0 0 20px #6affc649;
+    0 0 0 6px #16c1df30,
+    inset 0 0 20px #34caeb49;
   opacity: 0;
   transition: opacity 0.14s;
 }

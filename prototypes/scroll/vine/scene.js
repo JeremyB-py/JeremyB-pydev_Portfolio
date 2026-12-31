@@ -16,8 +16,8 @@ function createScene(item, index) {
   const ink = "#202422",
     paper = "#f8f8f3",
     stone = "#d5d8d2",
-    seafoam = "#65efbc",
-    deep = "#02775c";
+    seafoam = "#58dcf1",
+    deep = "#006479";
   const parts = [
     { x: -99, width: 98 },
     { x: 0, width: 100 },
@@ -445,7 +445,7 @@ function createScene(item, index) {
       line(c, shape, null, 0, ink);
       c.save();
       c.clip();
-      type(c, -166, -14, 332, 58, 4, "#b1fce0", typeSize + 0.6);
+      type(c, -166, -14, 332, 58, 4, "#b1f2fc", typeSize + 0.6);
       c.restore();
       edgePath(c, shape, 4.8);
       const gable = [
@@ -570,7 +570,7 @@ function createScene(item, index) {
           for (const x of [-19, -5, 8]) box(c, x, -10, 11, 17, seafoam);
         } else {
           for (const x of [-25, 2])
-            for (const y of [-27, 2]) box(c, x, y, 23, 25, "#59f7bb93");
+            for (const y of [-27, 2]) box(c, x, y, 23, 25, "#49dbf293");
         }
       }
       c.restore();
@@ -666,7 +666,7 @@ function createScene(item, index) {
             Math.min(devicePixelRatio, 2) -
           launchX) *
           ease((f - 0.24) / 0.76);
-      const flight = it.row - it.lift + localHub;
+      const flight = it.paneTop - it.y + localHub;
       const y = it.y + flight * f * f;
       drop.style.transform =
         "translate(" +

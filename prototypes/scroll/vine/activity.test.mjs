@@ -75,14 +75,15 @@ try {
         ];
       });
       assert(a[0] < 1.5 && a[1] === "absolute", JSON.stringify(a));
+      if (width === 390) assert(a[2] <= 2, JSON.stringify(a));
     };
     await check();
     await shot("skip");
     if (width === 390) {
-      await page.setViewportSize({ width, height: 690 });
-      await check();
-      await page.setViewportSize({ width, height });
-      await check();
+      for (const resized of [690, height, 705, 800, height]) {
+        await page.setViewportSize({ width, height: resized });
+        await check();
+      }
     }
     await page.goto(new URL("projects/portfolio/index.html", home).href);
     await page.evaluate(() => document.fonts.ready);
@@ -102,6 +103,10 @@ try {
     await page.waitForTimeout(350);
     const map = page.locator("#old-sky canvas");
     const appearance = new Set();
+    const pageInk = await page.evaluate(
+      () => getComputedStyle(document.body).color,
+    );
+    assert.equal(pageInk, "rgb(16, 47, 52)");
     for (const theme of ["nebula", "matrix", "ember", "paper"]) {
       await page.locator("#old-sky button[value=" + theme + "]").click();
       await page.waitForTimeout(150);
@@ -110,7 +115,7 @@ try {
         document.documentElement.hasAttribute("data-theme"),
         getComputedStyle(document.body).color,
       ]);
-      assert(!info[1] && info[2] === "rgb(229, 227, 223)");
+      assert(!info[1] && info[2] === pageInk);
       appearance.add(info[0]);
       if (width === 390 || theme === "nebula") await shot("sky-" + theme);
     }

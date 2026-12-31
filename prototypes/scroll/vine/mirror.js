@@ -79,7 +79,7 @@ function mirrorPage(ctx, w, h) {
     const p = row.querySelector(".plus").getBoundingClientRect();
     const x = p.left + p.width / 2,
       y = p.top + p.height / 2;
-    ctx.fillStyle = "#14201f";
+    ctx.fillStyle = "#d7f2f6";
     ctx.beginPath();
     ctx.arc(x, y, Math.min(14, p.width / 2), 0, Math.PI * 2);
     ctx.fill();
@@ -97,7 +97,7 @@ function mirrorPage(ctx, w, h) {
       box.width / icon.viewBox.baseVal.width,
       box.height / icon.viewBox.baseVal.height,
     );
-    ctx.strokeStyle = "#10332c";
+    ctx.strokeStyle = "#004857";
     ctx.lineWidth = 1.7;
     for (const item of icon.children) {
       const path = new Path2D(item.getAttribute("d") || "");
@@ -152,7 +152,7 @@ function vineMirror() {
       elapsed * 0.001,
     );
     ctx.setTransform(density, 0, 0, density, 0, 0);
-    ctx.fillStyle = "#041818";
+    ctx.fillStyle = "#effafb";
     ctx.fillRect(0, 0, w, h);
     for (let depth = -phase; depth < 15; depth++) {
       const f = 0.62 ** depth,
@@ -165,7 +165,7 @@ function vineMirror() {
       ctx.roundRect(0, 0, w, h, Math.min(w, h) * 0.054);
       ctx.save();
       ctx.clip();
-      ctx.fillStyle = "#041e1c";
+      ctx.fillStyle = "#d6eff3";
       ctx.fillRect(0, 0, w, h);
       // The outgoing layer dissolves as the next one fills the viewport.
       ctx.globalAlpha =
@@ -173,19 +173,19 @@ function vineMirror() {
         (1 - ease(-depth));
       ctx.drawImage(chain.pick(b.w * density), 0, 0, w, h);
       ctx.restore();
-      ctx.strokeStyle = "#052522";
+      ctx.strokeStyle = "#004657";
       ctx.lineWidth = 10;
       ctx.stroke();
-      ctx.strokeStyle = "#adffdf";
+      ctx.strokeStyle = "#aaf2ff";
       ctx.lineWidth = 2;
       ctx.stroke();
       if (f > 0.19) {
         ctx.globalAlpha = Math.min(1, (f - 0.19) * 5);
         for (const [i, p] of paths.entries()) {
-          ctx.strokeStyle = "#052a26";
+          ctx.strokeStyle = "#004c5c";
           ctx.lineWidth = 5.4;
           ctx.stroke(p);
-          ctx.strokeStyle = ["#a7ffdb", "#18c999", "#68edcc"][i];
+          ctx.strokeStyle = ["#a4f1ff", "#03a4bf", "#62d7ed"][i];
           ctx.lineWidth = 1.65;
           ctx.stroke(p);
         }

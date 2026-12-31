@@ -20,20 +20,20 @@ function passionflower() {
     return g;
   }
   const metal = [
-    [0, "#032626"],
-    [0.05, "#5ba496"],
-    [0.12, "#d3fff4"],
-    [0.16, "#568781"],
-    [0.26, "#163636"],
-    [0.42, "#031413"],
-    [0.54, "#061f24"],
-    [0.65, "#2a635f"],
-    [0.7, "#8ce3ca"],
-    [0.72, "#dcfff1"],
-    [0.754, "#507670"],
-    [0.83, "#0b302f"],
-    [0.97, "#020f14"],
-    [1, "#9dc5bc"],
+    [0, "#003d4c"],
+    [0.05, "#48acbf"],
+    [0.12, "#c3f6ff"],
+    [0.16, "#378d9e"],
+    [0.26, "#065b71"],
+    [0.42, "#003848"],
+    [0.54, "#003e4e"],
+    [0.65, "#036a81"],
+    [0.7, "#70daec"],
+    [0.72, "#d4f9ff"],
+    [0.754, "#257889"],
+    [0.83, "#005164"],
+    [0.97, "#00323f"],
+    [1, "#88cfda"],
   ];
   function bead(c, x, y, r, glow = false) {
     if (r <= 0) return;
@@ -42,8 +42,8 @@ function passionflower() {
     c.scale(r, r);
     if (glow) {
       c.fillStyle = gradient(c.createRadialGradient(0, 0, 0.7, 0, 0, 2.7), [
-        [0, "#59ffc994"],
-        [1, "#48ffbd00"],
+        [0, "#2fd4f094"],
+        [1, "#39d3ef00"],
       ]);
       c.fillRect(-3, -3, 6, 6);
     }
@@ -52,23 +52,23 @@ function passionflower() {
     c.fillStyle = gradient(
       c.createRadialGradient(-0.31, -0.44, 0.04, -0.12, -0.1, 1.15),
       [
-        [0, "#fff"],
-        [0.12, "#caffee"],
-        [0.25, glow ? "#61ffc6" : "#75c8b7"],
-        [0.48, glow ? "#15d5a0" : "#132f31"],
-        [0.7, glow ? "#027463" : "#051a1e"],
-        [0.83, "#46deb6"],
-        [0.95, "#cbfff3"],
-        [1, "#003f3d"],
+        [0, "#cbf7ff"],
+        [0.12, "#caf7ff"],
+        [0.25, glow ? "#55e3fb" : "#5bb6c8"],
+        [0.48, glow ? "#05aecd" : "#005062"],
+        [0.7, glow ? "#006a80" : "#003c4b"],
+        [0.83, "#37c2da"],
+        [0.95, "#c5f6ff"],
+        [1, "#003d4b"],
       ],
     );
     c.fill();
-    c.strokeStyle = "#0d645989";
+    c.strokeStyle = "#005d7189";
     c.lineWidth = 0.05;
     c.stroke();
     c.beginPath();
     c.ellipse(-0.28, -0.48, 0.35, 0.12, -0.56, 0, tau);
-    c.fillStyle = "#ffffffdb";
+    c.fillStyle = "#d0f8ffdb";
     c.fill();
     c.restore();
   }
@@ -105,11 +105,11 @@ function passionflower() {
           metal,
         );
         c.shadowBlur = 15;
-        c.shadowColor = "#051a22ae";
+        c.shadowColor = "#00324280";
         c.shadowOffsetY = 8;
         c.fill(blade);
         c.shadowColor = "transparent";
-        c.strokeStyle = "#123c37";
+        c.strokeStyle = "#004b5d";
         c.lineWidth = 2;
         c.stroke(blade);
         c.clip(blade);
@@ -118,17 +118,17 @@ function passionflower() {
           c.moveTo(0, 0);
           c.bezierCurveTo(i * 3, -142, i * 12, -len + 97, bend + 12, -len - 14);
           c.strokeStyle =
-            i === 0 ? "#c4fff2c4" : i % 2 ? "#e2fff62b" : "#031f2955";
+            i === 0 ? "#c4f6ffc4" : i % 2 ? "#cdf7ff2b" : "#003d4e55";
           c.lineWidth = i === 0 ? 4 : 1.65;
           c.stroke();
         }
         c.fillStyle = gradient(c.createLinearGradient(0, -len, 0, -230), [
-          [0, "#9cfff4b0"],
-          [0.12, "#28a2832e"],
-          [0.3, "#031f2a52"],
-          [0.37, "#bbfff470"],
-          [0.57, "#043f3855"],
-          [1, "#001617ee"],
+          [0, "#9cf0ffb0"],
+          [0.12, "#1c90a52e"],
+          [0.3, "#003d4d52"],
+          [0.37, "#b4f4ff70"],
+          [0.57, "#004d5d55"],
+          [1, "#003a4aee"],
         ]);
         c.fillRect(-140, -500, 280, 500);
         c.restore();
@@ -155,25 +155,25 @@ function passionflower() {
           drift,
           -len,
         );
-        c.strokeStyle = "#031c21ce";
+        c.strokeStyle = "#003848ce";
         c.lineWidth = tier ? 9 : 12;
         c.stroke(thread);
         c.strokeStyle = gradient(c.createLinearGradient(0, -205, 0, -len), [
-          [0, "#075959"],
-          [0.21, "#c2fff5"],
-          [0.33, "#61dcc6"],
-          [0.37, "#102733"],
-          [0.5, "#061d26"],
-          [0.55, "#c4f8ff"],
-          [0.64, "#72b3bc"],
-          [0.68, "#093d3c"],
-          [0.86, "#062b2f"],
-          [1, "#7affe0"],
+          [0, "#00596b"],
+          [0.21, "#bff5ff"],
+          [0.33, "#52c8dc"],
+          [0.37, "#004f61"],
+          [0.5, "#003f50"],
+          [0.55, "#c4f6ff"],
+          [0.64, "#54bcce"],
+          [0.68, "#005269"],
+          [0.86, "#004456"],
+          [1, "#70ecff"],
         ]);
         c.lineWidth = tier ? 6 : 8;
         c.stroke(thread);
         c.translate(-1.6, 0);
-        c.strokeStyle = "#f3fffee6";
+        c.strokeStyle = "#d4f9ffe6";
         c.lineWidth = 1;
         c.stroke(thread);
         bead(c, drift, -len, 3 + noise(j + 8) * 4, j % 11 === 1);
@@ -197,7 +197,7 @@ function passionflower() {
     }
     c.beginPath();
     c.arc(0, 0, 253, 0, tau);
-    c.fillStyle = "#0a3332";
+    c.fillStyle = "#004e62";
     c.fill();
     for (let j = 0; j < 100; j++)
       bead(c, 253 * cos((j * tau) / 100), 253 * sin((j * tau) / 100), 9);
