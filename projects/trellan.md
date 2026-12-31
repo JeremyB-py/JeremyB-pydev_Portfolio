@@ -6,6 +6,27 @@
 
 ---
 
+## A broker’s renewal
+
+Bea has 58 days to renew her license. She’s submitted 12 hours of coursework, but only six count so far. I wanted her to see which hours were still waiting for review and what she could do next.
+
+<div class="booking-gallery">
+  <figure>
+    <figcaption>See the deadline</figcaption>
+    <a href="../media/trellan/renewal-reminder.png"><img src="../media/trellan/renewal-reminder.png" width="780" height="1612" alt="Bea’s Trellan home screen flags her New Mexico license renewal and links to her course hours."></a>
+  </figure>
+  <figure>
+    <figcaption>Check the hours</figcaption>
+    <a href="../media/trellan/course-hours.png"><img src="../media/trellan/course-hours.png" width="780" height="1612" alt="Six hours approved, six awaiting licensing review and 24 still needed. The next step is to make up a core course."></a>
+  </figure>
+  <figure>
+    <figcaption>Find a course</figcaption>
+    <a href="../media/trellan/course-search.png"><img src="../media/trellan/course-search.png" width="780" height="1612" alt="The approved-course list opens with Core Course already in the search field and a New Mexico course in the results."></a>
+  </figure>
+</div>
+
+These screenshots come from Trellan’s demo. The people and license records are fictional. Select any image to see it full size.
+
 ## Overview
 
 Trellan began as a knowledge hub with an AI assistant and grew into a multi-tenant operations platform:
@@ -25,6 +46,11 @@ The other lead developer built the first version from August to October 2026. I 
 ### Compliance and a second state
 
 My largest area is continuing education and licensing: course approvals, the review queue, the compliance console, and the rules for each license cycle. I also added Colorado as a second state, which meant routing each person to the right supervising broker per state, letting people who work in both states choose one at sign-in, and splitting the document library by state.
+
+<figure>
+  <a href="../media/trellan/licensing-view.png"><img src="../media/trellan/licensing-view.png" width="1250" height="814" alt="Trellan demo showing Bea’s continuing education record in the desktop view for licensing staff."></a>
+  <figcaption>When licensing staff open Bea’s record from the work queue, they see the same six approved hours and six pending hours she sees on her phone.</figcaption>
+</figure>
 
 ### Speed
 
