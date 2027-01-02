@@ -8,13 +8,13 @@
 <title>Jeremy Brown · Full-stack engineer</title>
 <link rel="canonical" href="https://jeremyb.dev/">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
-<meta name="description" content="Explore six software projects through the problems I solved building them, from a real estate platform to an Android game.">
+<meta name="description" content="Explore the problems I solved building software, from a real estate platform to a 3D journey through my studio’s work.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Jeremy Brown">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://jeremyb.dev/">
 <meta property="og:title" content="Jeremy Brown · Full-stack engineer">
-<meta property="og:description" content="Explore six software projects through the problems I solved building them, from a real estate platform to an Android game.">
+<meta property="og:description" content="Explore the problems I solved building software, from a real estate platform to a 3D journey through my studio’s work.">
 <meta property="og:image" content="https://jeremyb.dev/og-vine.png?v=4">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <meta property="og:image:alt" content="Jeremy Brown, full-stack engineer. A turquoise ferrofluid vine grows from real_thought into a passionflower around a two-tone blue star.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Jeremy Brown · Full-stack engineer">
-<meta name="twitter:description" content="Explore six software projects through the problems I solved building them, from a real estate platform to an Android game.">
+<meta name="twitter:description" content="Explore the problems I solved building software, from a real estate platform to a 3D journey through my studio’s work.">
 <meta name="twitter:image" content="https://jeremyb.dev/og-vine.png?v=4">
 <meta name="twitter:image:alt" content="Jeremy Brown, full-stack engineer. A turquoise ferrofluid vine grows from real_thought into a passionflower around a two-tone blue star.">
 <style>@font-face {
@@ -1224,7 +1224,7 @@ body:not(.live) h2:before {
   }
 }
 
-/* Comment out the last call in place. Its body remains readable and clickable. */
+/* Comment out a shelved project in place. Its body remains readable and clickable. */
 article[data-open][data-pruned] .call::before {
   content: "#";
   position: absolute;
@@ -1689,13 +1689,15 @@ body:not(.interactive) .calendar-panel {
   text-wrap: balance;
 }
 .study-links {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 12px 4px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 12px;
   max-width: 924px;
   margin: auto;
 }
 .study-links a {
+  width: 12.5%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1730,19 +1732,10 @@ body:not(.interactive) .calendar-panel {
   box-shadow: 0 0 0 4px var(--wash);
 }
 @media (max-width: 920px) {
-  .study-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    column-gap: 0;
-  }
   .study-links a {
     width: 25%;
     font-size: 12px;
     overflow-wrap: anywhere;
-  }
-  .study-links a:nth-child(-n+6) {
-    width: 33.333%;
   }
 }
 .calendar {
@@ -2032,7 +2025,7 @@ body:not(.interactive) .calendar-panel {
 <button id="mirror" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 10c-3-5-7-6-8-1s4 8 8 1 8-4 8 0-4 6-8 0Z"/></svg><span>jeremyb.dev</span></button>
 </div>
 </section>
-<div id="bar"><span>Selected work <b>/ 06</b></span><button id="start"><i aria-hidden="true"></i>Scroll to unfold</button></div>
+<div id="bar"><span>Selected work <b>/ 07</b></span><button id="start"><i aria-hidden="true"></i>Scroll to unfold</button></div>
 <div id="blocks"><article data-slug="trellan" data-name="Trellan" data-phases="Patch a symptom|Trace the cause|One shared fix">
  <h2><button class="row" aria-controls="p01" aria-label="Trellan">
  <span class="number">01</span>
@@ -2040,7 +2033,7 @@ body:not(.interactive) .calendar-panel {
  <span class="comment"># Brokerage software</span><i class="plus" aria-hidden="true"></i></button></h2>
  <div class="slot"><div class="pane" id="p01"><div class="facts">
   <span>Co-lead developer · Python · Flask</span>
-  <strong>Cut the slowest admin page load from 1.6s to 0.5s.</strong>
+  <strong>Most pages load 2–3× as fast, some up to 9×.</strong>
 </div>
 <div class="scene" id="scene">
   <div class="caption">
@@ -2050,8 +2043,8 @@ body:not(.interactive) .calendar-panel {
   <div class="thought" id="thought"><code>project(trellan, <span>"look at the root"</span>)</code></div>
 </div>
 <div class="story">
-  <div><h3>Fix the root cause.</h3><p>I traced several seemingly unrelated bugs to one piece of shared code.</p></div>
-  <div><p>One change fixed them all.</p><a href="projects/trellan/index.html">Read the case study</a></div>
+  <div><h3>Fix the root cause.</h3><p>Several bug reports looked like separate fixes.</p></div>
+  <div><p>I traced them to the same code. One change fixed them all.</p><a href="projects/trellan/index.html">Read the case study</a></div>
 </div>
 </div></div></article>
 <article data-slug="darkstock" data-name="Darkstock" data-phases="The loop fades|One mode stands out|A new core">
@@ -2103,7 +2096,7 @@ body:not(.interactive) .calendar-panel {
  <span class="comment"># Booking platform</span><i class="plus" aria-hidden="true"></i></button></h2>
  <div class="slot"><div class="pane" id="p04"><div class="facts">
   <span>Full-stack developer · Python · FastAPI</span>
-  <strong>Connected online booking to the studio’s Square calendar.</strong>
+  <strong>Built the booking site and the tools that run the studio.</strong>
 </div>
 <div class="scene">
   <div class="caption">
@@ -2158,6 +2151,27 @@ body:not(.interactive) .calendar-panel {
   <div><h3>Know when to stop.</h3><p>I built a dashboard to trace outages. Then I found Sentry already covered what I needed for free.</p></div>
   <div><p>I shelved the app, but the debugging experience stayed with me.</p><a href="projects/likely-cause/index.html">Read the case study</a></div>
 </div>
+</div></div></article>
+<article data-slug="cinderspark" data-name="CinderSpark" data-phases="Plot the flight|Find the gap|One continuous path">
+ <h2><button class="row" aria-controls="p07" aria-label="CinderSpark">
+ <span class="number">07</span>
+ <span class="call"><span>project(</span>"CinderSpark"<span>)</span></span>
+ <span class="comment"># Interactive studio site</span><i class="plus" aria-hidden="true"></i></button></h2>
+ <div class="slot"><div class="pane" id="p07"><div class="facts">
+  <span>Founder · Three.js · WebGL</span>
+  <strong>One spark guides visitors through three 3D worlds.</strong>
+</div>
+<div class="scene">
+  <div class="caption">
+    <span class="phase"></span>
+  </div>
+  <canvas class="house" role="img" aria-label="A spark flies from a campfire to a gap in a planet’s orbit. A drop joins the paths and the spark sweeps around the planet."></canvas>
+  <div class="thought"><code>project(spark, <span>"follow the spark"</span>)</code></div>
+</div>
+<div class="story">
+  <div><h3>Follow the spark.</h3><p>I mapped the whole flight, then lost sight of the spark at each planet.</p></div>
+  <div><p>I joined the paths so you can follow it even in reverse.</p><a href="projects/cinderspark/index.html">Read the case study</a></div>
+</div>
 </div></div></article></div>
 <div id="activity">
  <section class="calendar-panel edge-panel" aria-label="Combined GitHub and GitLab activity">
@@ -2177,8 +2191,8 @@ body:not(.interactive) .calendar-panel {
   </div>
  </section>
  <div id="case-studies" role="navigation" aria-labelledby="study-title">
-    <h2 id="study-title">case_studies(<em>14</em>)</h2>
-    <div class="study-links"><a href="projects/trellan/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8M5 9v12h14V9M9 21v-8h6v8"/></svg><span>Trellan</span></a><a href="projects/darkstock/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1"/></svg><span>Darkstock</span></a><a href="projects/clipspan/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5H5v16h14V5h-3M8 3h8v4H8zM8 12h8m-8 4h5"/></svg><span>ClipSpan</span></a><a href="projects/wrinkle-website/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18v15H3zM7 3v6m10-6v6M3 11h18M9 16l2 2 4-4"/></svg><span>Wrinkle Witch</span></a><a href="projects/zap-contributions/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20v16H2zM6 9l3 3-3 3m6 0h5"/></svg><span>Zap</span></a><a href="projects/likely-cause/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span>Likely Cause</span></a><a href="projects/wrinkle-crm/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18v4H3zM5 10v11h14V10M9 14h6M6 3h12"/></svg><span>Wrinkle Witch CRM</span></a><a href="projects/referral-tracker/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM6 10h4m-4 4h6m3-3 2 2 3-4"/></svg><span>Referral Tracker</span></a><a href="projects/portfolio/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21C5 13 13 9 18 6M8 14C4 14 2 9 3 5q6 1 6 7M12 11Q10 3 21 3q0 10-9 8M6 18q7-5 13-1-7 7-13 1"/></svg><span>Portfolio</span></a><a href="projects/ossg/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 6h10q4 0 5 11 0 4-6-2H8q-6 6-6 2Q3 6 7 6M6 11h4m-2-2v4m7-1h.1m2-2h.1"/></svg><span>OSSG</span></a><a href="projects/claip/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7M12 8v5l3 2"/></svg><span>Learning AI</span></a><a href="projects/blockchain/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 7v10l10 5 10-5V7L12 2ZM2 7l10 5 10-5M12 12v10M7 5l10 5"/></svg><span>Toy Blockchain</span></a><a href="projects/agricultural/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21V4m0 17h17M8 16l4-6 3 2 6-8m-5 0h5v5"/></svg><span>Crop forecasts</span></a><a href="projects/powerbi/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21v-7h6v7zm6 0V9h6v12zm6 0V3h6v18z"/></svg><span>Power BI</span></a></div>
+    <h2 id="study-title">case_studies(<em>15</em>)</h2>
+    <div class="study-links"><a href="projects/trellan/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8M5 9v12h14V9M9 21v-8h6v8"/></svg><span>Trellan</span></a><a href="projects/darkstock/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1"/></svg><span>Darkstock</span></a><a href="projects/clipspan/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5H5v16h14V5h-3M8 3h8v4H8zM8 12h8m-8 4h5"/></svg><span>ClipSpan</span></a><a href="projects/wrinkle-website/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18v15H3zM7 3v6m10-6v6M3 11h18M9 16l2 2 4-4"/></svg><span>Wrinkle Witch</span></a><a href="projects/zap-contributions/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20v16H2zM6 9l3 3-3 3m6 0h5"/></svg><span>Zap</span></a><a href="projects/likely-cause/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span>Likely Cause</span></a><a href="projects/cinderspark/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2c1 5 6 6 6 12a6 6 0 0 1-12 0c0-3 1-5 2-6l1 3c2-2 3-5 3-9ZM12 12l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></svg><span>CinderSpark</span></a><a href="projects/wrinkle-crm/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18v4H3zM5 10v11h14V10M9 14h6M6 3h12"/></svg><span>Wrinkle Witch CRM</span></a><a href="projects/referral-tracker/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM6 10h4m-4 4h6m3-3 2 2 3-4"/></svg><span>Referral Tracker</span></a><a href="projects/portfolio/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21C5 13 13 9 18 6M8 14C4 14 2 9 3 5q6 1 6 7M12 11Q10 3 21 3q0 10-9 8M6 18q7-5 13-1-7 7-13 1"/></svg><span>Portfolio</span></a><a href="projects/ossg/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 6h10q4 0 5 11 0 4-6-2H8q-6 6-6 2Q3 6 7 6M6 11h4m-2-2v4m7-1h.1m2-2h.1"/></svg><span>OSSG</span></a><a href="projects/claip/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7M12 8v5l3 2"/></svg><span>Learning AI</span></a><a href="projects/blockchain/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 7v10l10 5 10-5V7L12 2ZM2 7l10 5 10-5M12 12v10M7 5l10 5"/></svg><span>Toy Blockchain</span></a><a href="projects/agricultural/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21V4m0 17h17M8 16l4-6 3 2 6-8m-5 0h5v5"/></svg><span>Crop forecasts</span></a><a href="projects/powerbi/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21v-7h6v7zm6 0V9h6v12zm6 0V3h6v18z"/></svg><span>Power BI</span></a></div>
     <p>My projects take root in real thought. Each grows into its own branch, and together they bring the vine into bloom.</p>
   </div>
 </div>
@@ -4291,7 +4305,283 @@ function illustrate(index, tools) {
   }
   // Hold the resolved pose, then reset the movable pieces as the caption fades.
   const reset = (t, fade) => (fade < 0.5 ? 0 : t);
-  return [null, stock, clipboard, shop, terminal, diagnosis][index]();
+  return [null, stock, clipboard, shop, terminal, diagnosis, studio][index]();
+
+  function studio() {
+    // The spark arrives at the west edge of the tilted orbit. The last
+    // control point directly above the join gives both paths a vertical tangent.
+    const targetX = 13,
+      target = 24,
+      center = 103;
+    const orbit = (a) => [center + 90 * cos(a), 33 * sin(a) - 24 * cos(a)];
+    const sky = sprite(424, 260, (c) => {
+      for (let j = 0; j < 46; j++) {
+        const x = 199 * sin(j * 17.2),
+          y = 103 * cos(j * 8.67);
+        if (j % 7) disk(c, x, y, 0.6 + (j % 3) * 0.38, shadow);
+        else {
+          line(
+            c,
+            [
+              [x - 3, y],
+              [x + 3, y],
+            ],
+            deep,
+            1.4,
+          );
+          line(
+            c,
+            [
+              [x, y - 4],
+              [x, y + 4],
+            ],
+            deep,
+            1.4,
+          );
+        }
+      }
+      oval(c, -143, 84, 64, 10, stone, null);
+      // Layered silhouettes and two crossed logs, all edged in source code.
+      for (const [x, y, size] of [
+        [-86, 70, 0.8],
+        [-183, 67, 1.1],
+        [-59, 75, 0.48],
+      ]) {
+        pose(
+          c,
+          x,
+          y,
+          (c) => {
+            trim(c, 0, -18, 0, 5, 6);
+            for (let i = 0; i < 3; i++) {
+              const r = 18 - i * 3,
+                h = -9 - i * 15;
+              line(
+                c,
+                [
+                  [-r, h],
+                  [0, h - 31],
+                  [r, h],
+                ],
+                ink,
+                1.6,
+                i === 2 ? pale : stone,
+              );
+              trim(c, 0, h - 30, r, h, 3.5);
+            }
+          },
+          size,
+        );
+      }
+      for (const dir of [1, -1]) {
+        trim(c, -145 - dir * 30, 69, -145 + dir * 30, 86, 11);
+        disk(c, -145 + dir * 30, 86, 5.5, paper, ink, 1.8);
+        disk(c, -145 + dir * 30, 86, 2, deep);
+      }
+    });
+    const world = sprite(180, 180, (c) => {
+      disk(c, 0, 0, 65, pale, ink, 3.5);
+      c.save();
+      c.clip();
+      type(c, -68, -66, 136, 134, 2, "#85cedc", 4);
+      for (const land of [
+        [
+          [-71, -32],
+          [-31, -62],
+          [-18, -46],
+          [-21, -32],
+          [1, -25],
+          [-12, -5],
+          [-30, -9],
+          [-36, 6],
+          [-58, -3],
+        ],
+        [
+          [-40, 8],
+          [-18, 2],
+          [4, 14],
+          [-6, 32],
+          [-23, 53],
+          [-33, 31],
+        ],
+        [
+          [19, -68],
+          [39, -27],
+          [24, -18],
+          [12, -3],
+          [26, 16],
+          [44, 17],
+          [51, 40],
+          [72, 2],
+          [60, -54],
+        ],
+      ]) {
+        c.save();
+        line(c, land, ink, 2, ink);
+        c.clip();
+        type(c, -68, -66, 136, 134, 0, turquoise, 5);
+        c.restore();
+      }
+      c.restore();
+      // Buildings and firs follow the curvature of the miniature world.
+      for (const angle of [
+        -0.6, -0.27, 0.04, 0.34, 0.63, 2.65, 2.96, 3.24, 3.5,
+      ]) {
+        pose(
+          c,
+          0,
+          0,
+          (c) => {
+            if (angle < 0.2) {
+              const h = angle < -0.4 ? 12 : angle < 0 ? 21 : 16;
+              panel(c, -8, -64 - h, 16, h, paper, 3);
+              for (let y = 5; y < h - 2; y += 5)
+                box(c, -4, -64 - y, 8, 2.6, deep);
+            } else {
+              line(
+                c,
+                [
+                  [-8, -64],
+                  [0, -83],
+                  [8, -64],
+                ],
+                ink,
+                2,
+                turquoise,
+              );
+              trim(c, 0, -82, 0, -61, 3);
+            }
+          },
+          1,
+          angle,
+        );
+      }
+    });
+    function star(c) {
+      const points = [];
+      for (let i = 0; i < 16; i++) {
+        const r = i % 2 ? 4 : i === 12 ? 21 : i % 4 ? 9 : 14;
+        points.push([r * cos((i * PI) / 8), r * sin((i * PI) / 8)]);
+      }
+      c.shadowBlur = 12;
+      c.shadowColor = turquoise;
+      line(c, points, deep, 2, paper);
+      disk(c, 0, 0, 3, turquoise);
+    }
+    return {
+      targetX,
+      target,
+      duration: 8200,
+      hold: 1600,
+      paint(c, t, fade, seconds) {
+        t = reset(t, fade);
+        sky(c);
+        const join = ramp(t, 0.54, 0.72);
+        const end = [targetX - 38 * (1 - join), target - 23 * (1 - join)];
+        const path = (u) => {
+          const v = 1 - u;
+          return [
+            -145 * v ** 3 -
+              3 * 112 * v * v * u +
+              3 * end[0] * v * u * u +
+              end[0] * u ** 3,
+            40 * v ** 3 -
+              3 * 54 * v * v * u -
+              3 * 68 * v * u * u +
+              end[1] * u ** 3,
+          ];
+        };
+        const drawPath = (fn, a, b, n, color, size) =>
+          line(
+            c,
+            Array.from({ length: n + 1 }, (_, i) => fn(a + ((b - a) * i) / n)),
+            color,
+            size,
+          );
+        const fly = ramp(t, 0.025, 0.43);
+        const around = ramp(t, impact, 1);
+        const angle = PI - 2.55 * PI * around;
+        c.setLineDash([4, 5]);
+        drawPath(orbit, PI, 2 * PI, 56, gray, 2);
+        drawPath(path, 0, 1, 45, gray, 2);
+        c.setLineDash([]);
+        drawPath(path, 0, fly, 45, deep, 3);
+        if (angle < 0) drawPath(orbit, 0, Math.max(-PI, angle), 56, deep, 3);
+        // Draw the far side spark before the globe for natural occlusion.
+        const [sx, sy] = orbit(angle);
+        if (around && sin(angle) < 0) pose(c, sx, sy, star);
+        pose(c, center, 0, world);
+        // Orbit in front of the globe on the lower half, behind it on the upper.
+        drawPath(orbit, PI, 0, 56, paper, 7);
+        drawPath(orbit, PI, 0, 56, ink, 3);
+        if (around) drawPath(orbit, PI, Math.max(0, angle), 56, turquoise, 3);
+        const bob = 3 * sin(6 * seconds);
+        pose(c, -145, 69, (c) => {
+          c.beginPath();
+          c.moveTo(-5, 0);
+          c.bezierCurveTo(-30, -3, -15, -34, -15, -34);
+          c.quadraticCurveTo(-15, -24, -9, -24);
+          c.quadraticCurveTo(2, -34, -3 + bob, -54);
+          c.bezierCurveTo(18, -42, 9, -21, 18, -30);
+          c.quadraticCurveTo(28, -6, 6, 0);
+          c.fillStyle = turquoise;
+          c.fill();
+          c.strokeStyle = ink;
+          c.lineWidth = 2.8;
+          c.stroke();
+          line(
+            c,
+            [
+              [-8, -2],
+              [2, -25 + bob],
+              [9, -2],
+            ],
+            null,
+            0,
+            paper,
+          );
+        });
+        const edit = ramp(t, 0.42, 0.5) - ramp(t, 0.71, impact);
+        if (edit) {
+          pose(
+            c,
+            0,
+            0,
+            (c) => {
+              line(c, [[end[0], -68], end], gray, 1.5);
+              disk(c, end[0], -68, 4, paper, ink, 2);
+              disk(c, targetX, target, 7, paper, deep, 2);
+              box(c, end[0] - 5, end[1] - 5, 10, 10, turquoise, ink, 2);
+              pose(c, end[0] - 2, end[1] + 3, (c) =>
+                line(
+                  c,
+                  [
+                    [0, 0],
+                    [-3, 26],
+                    [5, 20],
+                    [10, 29],
+                    [15, 26],
+                    [10, 17],
+                    [19, 16],
+                  ],
+                  paper,
+                  2,
+                  ink,
+                ),
+              );
+            },
+            1,
+            0,
+            edit,
+          );
+        }
+        pulse(c, targetX, target, ramp(t, impact, 0.815), 32);
+        if (t < impact) {
+          pose(c, ...path(fly), star, 1 - 0.8 * edit);
+        } else if (sin(angle) >= 0) pose(c, sx, sy, star);
+      },
+    };
+  }
 
   function stock() {
     const wing = sprite(67, 83, (c) => {
@@ -7147,7 +7437,7 @@ function route() {
 }
 function layout(preserve = true) {
   const y = scrollY;
-  // A phone resize changes the height of all six project slots. Keep an
+  // A phone resize changes the height of all project slots. Keep an
   // already landed contact card in view without snapping a partial bloom.
   // The browser may already have clamped scrollY to the new bottom.
   const page = document.documentElement;

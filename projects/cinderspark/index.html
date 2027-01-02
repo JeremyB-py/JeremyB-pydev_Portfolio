@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CinderSpark: A studio site in three worlds · Jeremy Brown</title>
+<link rel="canonical" href="https://jeremyb.dev/projects/cinderspark/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=3">
+<meta name="description" content="I designed a flight through three worlds for my studio. Testing it on my phone showed me where visitors could lose sight of the spark and how to keep it in view.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Jeremy Brown">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://jeremyb.dev/projects/cinderspark/">
+<meta property="og:title" content="CinderSpark: A studio site in three worlds · Jeremy Brown">
+<meta property="og:description" content="I designed a flight through three worlds for my studio. Testing it on my phone showed me where visitors could lose sight of the spark and how to keep it in view.">
+<meta property="og:image" content="https://jeremyb.dev/og-vine.png?v=4">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jeremy Brown, full-stack engineer. A turquoise ferrofluid vine grows from real_thought into a passionflower around a two-tone blue star.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CinderSpark: A studio site in three worlds · Jeremy Brown">
+<meta name="twitter:description" content="I designed a flight through three worlds for my studio. Testing it on my phone showed me where visitors could lose sight of the spark and how to keep it in view.">
+<meta name="twitter:image" content="https://jeremyb.dev/og-vine.png?v=4">
+<meta name="twitter:image:alt" content="Jeremy Brown, full-stack engineer. A turquoise ferrofluid vine grows from real_thought into a passionflower around a two-tone blue star.">
+<link rel="stylesheet" href="../../case.css?v=c8573dd7f43e">
+<script defer src="../../case.js?v=216e101161c2"></script>
+
+
+</head>
+<body>
+<div id="fallback" aria-hidden="true"></div><canvas id="vine" aria-hidden="true"></canvas><div id="magnet" aria-hidden="true"></div>
+<header><a class="identity" href="../../index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+  <path fill="#1eb7cf" d="M20 0Q24 18 35 5Q25 19 40 20Q26 22 35 35Q22 25 20 40Q18 25 5 35Q15 22 0 20Q15 19 5 5Q16 18 20 0Z"/>
+  <path fill="#004f62" d="M21 8Q22 20 29 12Q22 23 33 21Q22 22 28 29Q21 24 20 34Q19 24 11 29Q17 22 8 21Q23 23 21 8Z"/>
+</svg>
+ <strong>Jeremy Brown</strong><span>Full-stack engineer</span></a>
+<a class="back" href="../../index.html#cinderspark">return <em>portfolio</em></a></header>
+<main>
+<div class="title"><h1 style="--length:22">project(<span>"CinderSpark"</span>)</h1>
+<p>A studio site in three worlds</p></div>
+<div class="reading">
+<aside><details open><summary>On this page</summary><div><a href="#planning-the-flight">Planning the flight</a><a href="#three-ways-to-tell-a-story">Three ways to tell a story</a><a href="#where-i-lost-the-spark">Where I lost the spark</a><a href="#making-the-journey-optional">Making the journey optional</a></div></details></aside>
+<article>
+<div class="lead">
+<div class="study-summary">
+  <span>Founder · Three.js · WebGL</span>
+  <span>Live</span>
+  <strong>One spark guides visitors through three 3D worlds.</strong>
+</div>
+<p>I sketched the first and last scenes together. You’d leave a campfire, follow a spark through three planets and come back to the same fire. This time you’d be facing St. Louis, where I run CinderSpark.</p>
+<p>Each planet introduces one part of the studio. I wanted the trip to be worth taking, even though someone looking for help with a broken website might want to skip straight to the conversation.</p>
+<p><a href="https://www.cinderspark.dev/">Follow the spark on the live site</a></p>
+
+<div class="tech"><span>stack =</span> [<span>"Three.js"</span>, <span>"WebGL"</span>, <span>"JavaScript"</span>, <span>"Web Audio"</span>, <span>"Cloudflare Workers"</span>, <span>"Playwright"</span>]</div>
+</div>
+<section id="planning-the-flight">
+          <h2><button aria-controls="copy-planning-the-flight" aria-expanded="true"><span>Planning the flight</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-planning-the-flight">
+<p>I prototyped the Games planet first. It was the quickest way to answer a question that would affect every scene. Could you tell how the landscape was changing as you flew over it?</p>
+<p>I tried both 2.5D and 3D. The 3D version ran more smoothly on my test device, and putting the camera behind the spark made the changes easier to follow. I kept the route and moved the camera closer to the ground on each lap.</p>
+<figure>
+  <a href="../../media/cinderspark/camp.png">
+    <picture>
+      <source media="(min-width: 721px)" srcset="../../media/cinderspark/camp-desktop.png" width="1250" height="814">
+      <img loading="lazy" src="../../media/cinderspark/camp.png" width="780" height="1688" alt="A blue campfire beside a wooden notice board with shortcuts to Consulting, Apps and Games.">
+    </picture>
+  </a>
+  <figcaption>The notice board is a working menu. Pick a planet or scroll up into the sky.</figcaption>
+</figure>
+
+</div>
+        </section>
+<section id="three-ways-to-tell-a-story">
+          <h2><button aria-controls="copy-three-ways-to-tell-a-story" aria-expanded="true"><span>Three ways to tell a story</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-three-ways-to-tell-a-story">
+<p><strong>Consulting</strong> unfolds like a cardboard model. A bakery starts on one street. As its website takes shape, paper pages spread out from the shop in every direction.</p>
+<p><strong>Apps</strong> takes its cues from animation. Two runners chase each other over rooftops in stepped poses while the camera glides at full speed. Keeping those motions separate helped the chase feel hand-drawn.</p>
+<p><strong>Games</strong> revisits the same landscape three times. At the water’s edge, the first boats become a dock and eventually a floating town built from salvaged ships. Each change starts where a cinder lands.</p>
+<figure>
+  <a href="../../media/cinderspark/orbit.png">
+    <picture>
+      <source media="(min-width: 721px)" srcset="../../media/cinderspark/orbit-desktop.png" width="1250" height="814">
+      <img loading="lazy" src="../../media/cinderspark/orbit.png" width="780" height="1688" alt="The Consulting planet with a folded bakery, trees and a coastal road next to the travel guide.">
+    </picture>
+  </a>
+  <figcaption>You can spin the planet to find the bakery or jump straight there from the travel guide.</figcaption>
+</figure>
+
+</div>
+        </section>
+<section id="where-i-lost-the-spark">
+          <h2><button aria-controls="copy-where-i-lost-the-spark" aria-expanded="true"><span>Where I lost the spark</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-where-i-lost-the-spark">
+<p>On my phone, I kept swiping when I reached a planet. The page was moving, but the planet barely changed size. Even knowing how I’d built it, I wondered if the scroll had stopped working.</p>
+<p>I started the camera farther out so each swipe brought the planet visibly closer. Then I added a small spark circling it. That helped until I watched the handoff. The spark I’d been following disappeared and another one was already in orbit.</p>
+<p>I curved the flight path into the orbit and made the trail follow the turn. My test was simple. <strong>Could I keep my eyes on the same spark if I stopped halfway through the turn and scrolled backward?</strong> Once I could do that on all three planets, I moved on.</p>
+</div>
+        </section>
+<section id="making-the-journey-optional">
+          <h2><button aria-controls="copy-making-the-journey-optional" aria-expanded="true"><span>Making the journey optional</span><i aria-hidden="true"></i></button></h2>
+          <div class="copy" id="copy-making-the-journey-optional">
+<p>From the first screen, pick <strong>Consulting</strong> on the notice board, choose <strong>Fix a bug</strong> and open a project brief with that topic already filled in. The travel guide offers the same shortcut from anywhere along the route.</p>
+<p>I test the shortcuts alongside the flight. On a phone that means checking what happens when someone swipes over a link, rotates halfway through a scene or closes a panel and expects to be exactly where they left off.</p>
+<p><a href="https://www.cinderspark.dev/">Visit CinderSpark</a></p>
+</div>
+        </section>
+<div class="study-contact">
+  <a class="compose" href="mailto:contact@jeremyb.dev?subject=CinderSpark">Ask about CinderSpark ↗</a>
+  <a href="mailto:contact@jeremyb.dev">contact@jeremyb.dev</a>
+  <a href="../../docs/JeremyB_Resume.pdf">Résumé (PDF)</a>
+</div>
+<footer>
+<a class="back" href="../../index.html#cinderspark">return <em>portfolio</em></a>
+<details><summary>More projects</summary><div><a href="../trellan/index.html">Trellan</a><a href="../darkstock/index.html">Darkstock</a><a href="../clipspan/index.html">ClipSpan</a><a href="../wrinkle-website/index.html">Wrinkle Witch</a><a href="../zap-contributions/index.html">Zap</a><a href="../likely-cause/index.html">Likely Cause</a><a href="../wrinkle-crm/index.html">Wrinkle Witch CRM</a><a href="../referral-tracker/index.html">Referral Tracker</a><a href="../ossg/index.html">OSSG</a><a href="../powerbi/index.html">Power BI</a></div></details>
+</footer>
+</article></div>
+</main>
+<dialog id="note" aria-labelledby="note-heading">
+  <form>
+    <div class="note-top">
+      <h2 id="note-heading">write(<em>Jeremy</em>)</h2>
+      <button type="button" class="dismiss" aria-label="Close message">
+        ×
+      </button>
+    </div>
+    <label
+      >What’s on your mind?
+      <select name="topic">
+        <option>General inquiry</option>
+        <option>Job opportunity</option>
+        <option>Freelance project</option>
+        <option>Collaboration</option>
+      </select>
+    </label>
+    <label
+      >Related project (optional)
+      <input name="project" value="CinderSpark" maxlength="100" />
+    </label>
+    <label
+      >Message
+      <textarea name="message" rows="4" maxlength="1500" required></textarea>
+    </label>
+    <p>
+      Review and send from your email app, or copy your note to
+      <a href="mailto:contact@jeremyb.dev">contact@jeremyb.dev</a>.
+    </p>
+    <div class="note-actions">
+      <button type="submit">Open email app ↗</button>
+      <button type="button" class="copy-note">Copy note</button>
+    </div>
+    <output aria-live="polite"></output>
+    <textarea
+      class="manual-copy"
+      aria-label="Note to copy"
+      readonly
+      hidden
+    ></textarea>
+  </form>
+</dialog>
+
+</body></html>
