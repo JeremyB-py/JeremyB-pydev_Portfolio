@@ -1,4 +1,179 @@
 "use strict";
+// Both entry points compose locally. Only the visitor's mail app sends mail.
+(() => {
+  const dialog = document.querySelector("#note");
+  const trigger = document.querySelector(".compose");
+  if (!dialog?.showModal || !trigger) return;
+  const form = dialog.querySelector("form");
+  const status = dialog.querySelector("output");
+  const fallback = dialog.querySelector(".manual-copy");
+  const address = dialog.querySelector("a").href;
+  trigger.hidden = false;
+  trigger.setAttribute("aria-haspopup", "dialog");
+  trigger.addEventListener("click", (event) => {
+    event.preventDefault();
+    const from = trigger.getBoundingClientRect();
+    dialog.showModal();
+    if (typeof dialog.animate !== "function" || calm.checked) return;
+    const box = dialog.getBoundingClientRect();
+    const x = from.left + from.width / 2 - box.left - box.width / 2;
+    const y = from.top + from.height / 2 - box.top - box.height / 2;
+    const seed = `translate(${x}px,${y}px) scale(0.26)`;
+    const lift = dialog.animate(
+      [
+        { transform: seed, opacity: 0 },
+        { transform: "translateY(28px) scale(.9)", opacity: 1, offset: 0.68 },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: 610, easing: "cubic-bezier(.25,.54,.25,1)" },
+    );
+    dialog.addEventListener("close", () => lift.cancel(), { once: true });
+    dialog.dispatchEvent(new Event("noteopen"));
+  });
+  dialog.querySelector(".dismiss").onclick = () => dialog.close();
+  function draft() {
+    const { topic, project, message } = form.elements;
+    const reference = project.value.trim();
+    return {
+      subject: topic.value + (reference ? " — " + reference : ""),
+      body: message.value.trim(),
+    };
+  }
+  form.oninput = () => {
+    status.textContent = "";
+    fallback.hidden = true;
+    form.elements.message.setCustomValidity("");
+  };
+  function valid() {
+    form.elements.message.setCustomValidity(
+      draft().body ? "" : "Write a message first.",
+    );
+    return form.reportValidity();
+  }
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    if (!valid()) return;
+    const { subject, body } = draft();
+    location.href =
+      address +
+      "?subject=" +
+      encodeURIComponent(subject) +
+      "&body=" +
+      encodeURIComponent(body.replaceAll("\n", "\r\n"));
+  };
+  dialog.querySelector(".copy-note").onclick = async () => {
+    if (!valid()) return;
+    const { subject, body } = draft();
+    const text = subject + "\n\n" + body;
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = "Note copied.";
+    } catch {
+      fallback.value = text;
+      fallback.hidden = false;
+      fallback.select();
+      status.textContent = "Copy the selected text below.";
+    }
+  };
+})();
+
+// Smooth the first few pixels of contact with either viewport edge.
+function contact(gap, band) {
+  return gap >= band ? gap : Math.max(0, gap + band) ** 2 / (4 * band);
+}
+
+// Keep one real, focusable button during the handoff. The second face only
+// exists for the fraction of a row where both edges are visible.
+function turnHeading(it, upper, lower, transfer) {
+  const reverse = transfer >= 0.5;
+  const heading = reverse ? lower : upper;
+  const turn = reverse ? transfer : 1 - transfer;
+  const style = it.el.style;
+  style.setProperty("--heading", heading + "px");
+  style.setProperty("--turn", turn);
+  if (turn < 1) {
+    if (!it.face) {
+      it.face = it.title.cloneNode(true);
+      it.face.classList.add("edge-face");
+      it.face.inert = true;
+      it.face.setAttribute("aria-hidden", "true");
+      it.face
+        .querySelectorAll("[id]")
+        .forEach((el) => el.removeAttribute("id"));
+      it.face.querySelector("button").setAttribute("aria-expanded", "true");
+    }
+    if (!it.face.isConnected) it.el.append(it.face);
+    it.face.style.transform = `translateY(${reverse ? upper : lower}px) scaleY(${1 - turn})`;
+  } else it.face?.remove();
+  it.el.toggleAttribute("data-reverse", reverse);
+  Object.assign(it, { reverse, heading, transfer });
+}
+
+// Article sections and the calendar have natural, variable heights. Preserve
+// the document's scroll range while progressively revealing the glass.
+function foldGlass(it, top, dock, edge, entry, auto, reversing) {
+  const { height, row, button, copy } = it;
+  const band = Math.min(12, row * 0.18);
+  const lift = auto ? Math.min(height, contact(dock - top, band)) : 0;
+  // A long chapter keeps scrolling normally until its top is in view.
+  const start = Math.max(dock, edge - height - row);
+  if (!auto || !entry || top + row >= edge) it.caught = false;
+  // Browser scroll targets are quantized even when the title is subpixel.
+  else if (entry === 1 && top <= start + 1) it.caught = true;
+  if (!it.caught || top <= start) it.returning = false;
+  else if (reversing) it.returning = true;
+  const distance = it.returning ? contact(top - start, band) : lift;
+  const transfer = it.returning ? ease(distance / row) : 0;
+  const room = Math.max(0, edge - top - row);
+  const excess = Math.max(0, height - (edge - dock));
+  const reveal = entry * (height - excess) + excess * entry ** 5;
+  const shown = it.returning ? Math.min(height, room) : reveal;
+  const exit = auto
+    ? ease(1 - (height - lift) / Math.min(110, height || 1))
+    : 0;
+  const p = entry * (1 - exit);
+  const expanded = entry > 0 && exit < 1;
+  const lower = shown;
+  if (
+    it.heading !== (transfer >= 0.5 ? lower : lift) ||
+    it.transfer !== transfer
+  ) {
+    turnHeading(it, lift, lower, transfer);
+    copy.style.translate = transfer ? "0 " + -row * transfer + "px" : "";
+  }
+  if (it.expanded !== expanded) {
+    it.expanded = expanded;
+    button.setAttribute("aria-expanded", String(expanded));
+    copy.inert = !expanded;
+  }
+  if (it.pose !== p) {
+    it.pose = p;
+    it.el.style.setProperty("--p", p);
+    it.el.style.setProperty("--shift", it.slide * p + "px");
+  }
+  const cut = Math.max(0, height - shown);
+  if (it.cut !== cut || it.lift !== lift) {
+    copy.style.clipPath =
+      cut || lift ? `inset(${lift}px 0 ${cut}px 0 round 12px)` : "";
+    it.cut = cut;
+  }
+  it.p = p;
+  it.y = top + lift - 7;
+  it.lift = lift;
+  it.distance = distance;
+  it.wrapY = top + row + shown + 4;
+  // During a reverse fold, release the branch with the last visible
+  // glass, even when the original entry animation was much shorter.
+  const depth = shown - lift;
+  const rim = it.returning ? ease(depth / Math.min(110, height || 1)) : p;
+  it.wrap = auto ? ease((rim - 0.62) / 0.38) * ease(depth / 64) : 0;
+  it.pressure = (it.returning ? -1 : 1) * ease(distance / 56) * rim;
+  it.activity = auto ? Math.sin(Math.PI * p) : 0;
+  it.hook = it.left + it.width * (0.22 + p * 0.29);
+  it.grip = 0;
+  return cut;
+}
+
 // Draw tapered capsules into a height field, then light their joined surface.
 // The field is viewport sized. Each capsule touches only its own bounding box.
 const vertex = `#version 300 es
@@ -276,7 +451,8 @@ function attractSurface(lines, field, strength, anchor) {
   const { x, y, touch } = field;
   const reach = touch ? 108 + 30 * ease(strength) : 135;
   let distance = reach,
-    nearest = null;
+    nearest = null,
+    material = 0;
   const falloff = (d) => ease(1 - d / reach);
   for (let i = 0; i < lines.length; i += 8) {
     // Skip the dot products and square roots for segments outside the field.
@@ -300,6 +476,15 @@ function attractSurface(lines, field, strength, anchor) {
         lines[i + 5] * t,
     );
     if (gap >= reach) continue;
+    // Integrate nearby stroke area, not segment count. A long tapered
+    // strand should contribute the same amount after resampling it.
+    if (strength > 0 && gap < 52) {
+      const r = lines[i + 4] * (1 - t) + lines[i + 5] * t;
+      const length = Math.hypot(dx, dy);
+      const nearby = Math.min(t * length, 44) + Math.min((1 - t) * length, 44);
+      const area = length < 0.1 ? Math.PI * r * r : 2 * r * nearby;
+      material += area * ease(1 - gap / 52);
+    }
     for (let j = 0; j <= 2; j += 2) {
       const a = x - lines[i + j],
         b = y - lines[i + j + 1];
@@ -322,7 +507,75 @@ function attractSurface(lines, field, strength, anchor) {
       };
     }
   }
+  if (nearest) nearest.density = Math.sqrt(material / (material + 1650));
   return nearest;
+}
+
+// Two streams split under the glass and climb its rounded edges. Distances
+// are measured along the rim so tall and wide forms have the same rhythm.
+function noteVines(box, growth, time, chain, bead, crown, leaf) {
+  const { sin, cos, PI } = Math;
+  const half = box.width / 2,
+    cx = box.left + half;
+  const radius = Math.min(24, half * 0.24);
+  const flat = half - radius,
+    turn = (PI * radius) / 2;
+  const side = box.height - 2 * radius;
+  const length = 2 * (flat + turn) + side;
+  const thickness = Math.min(8, half / 28) * ease(growth * 6);
+  for (const sign of [-1, 1]) {
+    const advance = growth + sign * 0.033 * sin(PI * growth);
+    const front = advance * length;
+    // Trace half the outline from bottom center up to the top seam.
+    function at(d) {
+      let x, y, angle;
+      if (d < flat) {
+        x = d;
+        y = box.bottom;
+        angle = PI / 2;
+      } else if (d < flat + turn) {
+        angle = PI / 2 - (d - flat) / radius;
+        x = flat + radius * cos(angle);
+        y = box.bottom - radius + radius * sin(angle);
+      } else if (d < flat + turn + side) {
+        x = half;
+        y = box.bottom - radius - (d - flat - turn);
+        angle = 0;
+      } else if (d < length - flat) {
+        angle = (length - flat - d) / radius - PI / 2;
+        x = flat + radius * cos(angle);
+        y = box.top + radius + radius * sin(angle);
+      } else {
+        x = length - d;
+        y = box.top;
+        angle = -PI / 2;
+      }
+      const wave = sin(d / 29 + sign * time) + 0.48 * cos(d / 13 - time);
+      const lift = thickness * (0.44 + 0.38 * wave);
+      return [
+        cx + sign * (x + lift * cos(angle)),
+        y + lift * sin(angle),
+        thickness * (0.85 + 0.16 * wave),
+        sign > 0 ? angle : PI - angle,
+      ];
+    }
+    chain(Math.ceil(front / 8) || 1, (t) => at(front * t));
+    const [x, y, r, normal] = at(front);
+    const surge = sin(PI * advance);
+    bead(x, y, r * (1.2 + surge));
+    if (surge > 0.04)
+      crown(x, y, r, normal, 2.4, 9, thickness * 4 * surge, sign, surge);
+    // Stagger the small leaves and crests behind the leading bead.
+    for (let i = 0; i < 7; i++) {
+      const d = length * (0.09 + 0.137 * i + sign * 0.021 * (i % 3));
+      const size = thickness * ease((front - d) / 52);
+      if (size < 0.3) break;
+      const [u, v, , a] = at(d);
+      bead(u, v, size * 1.35);
+      crown(u, v, size, a, 2.7, 9, size * 2.1, i + sign);
+      if (i % 2 === 0) leaf(u, v, a - sign * 1.04, size * 4.8, i);
+    }
+  }
 }
 
 function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
@@ -365,6 +618,30 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     clearTimeout(timer);
     if (!raf && render && !document.hidden) raf = requestAnimationFrame(frame);
   }
+  const note = document.querySelector("#note");
+  let noteStart, noteBox, retreat;
+  // Copy feedback and the manual copy field can change the settled form size.
+  if (note && typeof ResizeObserver === "function")
+    new ResizeObserver(() => {
+      if (note.open) wake();
+    }).observe(note);
+  note?.addEventListener("noteopen", () => {
+    cancel();
+    noteStart = performance.now();
+    retreat = noteBox = null;
+    wake();
+  });
+  note?.addEventListener("close", () => {
+    if (note.open) return;
+    cancel();
+    if (!noteBox || calm.checked) {
+      noteStart = noteBox = retreat = null;
+      return;
+    }
+    const now = performance.now();
+    retreat = { at: now, from: clamp((now - noteStart) / 740) };
+    wake();
+  });
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     render = null;
@@ -385,6 +662,19 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     wake();
   }
   function attract(x, y, touch) {
+    // Once a finger catches the frame, follow the rim when it slips
+    // slightly inside the opaque paper. Keep the peaks visible there.
+    if (note?.open && noteBox && touch) {
+      const { left, right, top, bottom } = noteBox;
+      const nearest = Math.min(x - left, right - x, y - top, bottom - y);
+      if (nearest >= 0 && nearest < 72) {
+        const push = (nearest + 3) * ease((72 - nearest) / 32);
+        if (nearest === x - left) x -= push;
+        else if (nearest === right - x) x += push;
+        else if (nearest === y - top) y -= push;
+        else y += push;
+      }
+    }
     magnet = { x, y, touch };
     if (touch) {
       document.body.classList.add("magnetic");
@@ -393,6 +683,10 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     wake();
   }
   function excluded(e) {
+    // Native modal backdrops target the dialog itself. Let the glass rim
+    // and backdrop catch a magnet, but leave editing and selection alone.
+    if (note?.open)
+      return e.target.closest("label,button,input,select,textarea,a,p,output");
     return e.target.closest("header,nav,a,input,button:not(.row)");
   }
   addEventListener(
@@ -408,14 +702,14 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         y: e.clientY,
         row: e.target.closest(".row"),
       });
-      hold = setTimeout(() => {
+      const engage = () => {
         if (pointer !== candidate) return;
         // Only claim a phone gesture that began within reach of liquid.
         // Probe at zero strength so hit testing never moves the geometry.
         if (
           e.pointerType === "touch" &&
           !attractSurface(
-            segments.subarray(0, segmentEnd),
+            segments.subarray(note?.open ? noteOffset : 0, segmentEnd),
             { ...candidate, touch: true },
             0,
           )
@@ -426,7 +720,19 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         birth = -2000;
         attract(candidate.x, candidate.y, true);
         if (candidate.row) suppress = candidate.row;
-      }, 270);
+      };
+      if (
+        note?.open &&
+        e.pointerType === "touch" &&
+        e.target === note &&
+        noteBox &&
+        (e.clientX < noteBox.left ||
+          e.clientX > noteBox.right ||
+          e.clientY < noteBox.top ||
+          e.clientY > noteBox.bottom)
+      )
+        engage();
+      else hold = setTimeout(engage, 270);
     },
     { passive: true },
   );
@@ -434,6 +740,10 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     "pointermove",
     (e) => {
       if (e.pointerType === "mouse" && !pointer) {
+        if (note?.open && excluded(e)) {
+          if (magnet) cancel();
+          return;
+        }
         attract(e.clientX, e.clientY, false);
       } else if (pointer?.id === e.pointerId) {
         if (magnet?.touch) attract(e.clientX, e.clientY, true);
@@ -492,6 +802,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
   // Reuse the staging buffer. A full bloom adds about a thousand segments
   // while the visitor is scrolling or holding a magnet over the flower.
   let segments = new Float32Array(2048 * 8),
+    noteOffset = 0,
     segmentEnd = 0;
   const springs = items.map(() => ({
     prev: 0,
@@ -596,6 +907,8 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     // A moving crest pools material at a wide base. Neighboring peaks
     // rise in sequence and fan out from the same point of attraction.
     function crown(x, y, r, angle, span, n, len, seed, force = 0) {
+      // Small beads can't sustain the same peaks as a pooled branch.
+      len = Math.min(len, r * (2.3 + force * 0.65));
       const phase = time * (1.4 + sw(seed) * 0.7) + seed * 3;
       const lean = sin(phase * 0.9) * (0.125 + 0.16 * force);
       const count = quality < 0.8 ? Math.max(4, n - 2) : n;
@@ -770,7 +1083,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       const direction = it.reverse ? -1 : 1;
       const y = it.reverse ? it.wrapY : it.y;
       const spring = springs[i];
-      if (y < -100 || y > h + 80 || y > stop + 1) {
+      if (it.offstage || y < -100 || y > h + 80 || y > stop + 1) {
         spring.prev = p;
         spring.load = spring.shift = spring.velocity = 0;
         continue;
@@ -920,7 +1233,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       if (it.wrap > 0 && prune < 0.2) {
         const height = it.wrapY - it.y;
         const reach = it.wrap * (1 - ease(prune * 5));
-        const right = side + view.width + (small ? 3 : 5);
+        const right = (it.left ?? side) + view.width + (small ? 3 : 5);
         const corner = Math.min(16, height * 0.2);
         const width = right - trunkX(it.reverse ? it.y : it.wrapY);
         const lead = right - tip;
@@ -997,18 +1310,31 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         }
       }
     }
-    if (view.activityH) {
-      const y = view.activityTop - scrollY + 36;
-      if (y >= -30 && y <= h + 30) {
-        const x = trunkX(y),
-          grow = ease((h - y) / (h * 0.55));
-        const width = side + view.width * (0.26 + 0.7 * grow) - x;
-        const activityY = (t) =>
-          y + 2 * sin(12 * t + time * 0.6) - (small ? 18 : 29) * ease(t * 3);
-        chain(42, (t) => [x + width * t, activityY(t), 1.3 + (1 - t) * 2.2]);
-        bead(x, y, unit * 1.2);
-        leaf(x, y, -0.65, unit * 2, 21);
-        bead(x + width, activityY(1), 4, 1);
+    // Each row grows out of the stem and passes through the icon centers.
+    // Only the liquid sways. Labels and link hit targets stay fixed.
+    for (const row of view.studyRows ?? []) {
+      if (!view.activityVisible) break;
+      const y = view.indexTop + row.y;
+      if (y < -60 || y > h + 50) continue;
+      let x = trunkX(y + 23),
+        from = y + 23;
+      bead(x, from, unit * 0.92);
+      for (const [j, to] of row.centers.entries()) {
+        const wave = (j % 2 ? 1 : -1) * (small ? 6 : 10);
+        const mid = (to + x) / 2;
+        chain(16, (t) => [
+          x + (to - x) * t,
+          from +
+            (y - from) * ease(t) +
+            Math.sin(PI * t) * (wave + 1.7 * sin(time + t * 6 + j)),
+          (small ? 2.5 : 3.4) * (1 + 0.55 * cos(2 * PI * t)),
+        ]);
+        if (to - x > 72 && j % 2)
+          leaf(mid, y + wave, -0.72, small ? 14 : 21, j);
+        bead(to, y, 23, 0.3);
+        crown(to, y, 21, -1.3, 1.75, 7, 9, j + row.y);
+        x = to;
+        from = y;
       }
     }
     // The trunk bends toward the contact flower underneath its petals.
@@ -1037,19 +1363,34 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         Math.hypot(pull.x - bloom.x, pull.y - bloom.y) > bloom.r * 1.3 + 135);
     orbits?.(bloom, now, drifting);
     if (flowering) liquidFlower(bloom, time, seg, bead, 1, !drifting);
+    noteOffset = used;
+    if (noteStart != null && !calm.checked) {
+      // The animated dialog's actual client rect follows the keyboard, browser
+      // toolbar and orientation. Keep the last visible bounds for retraction.
+      const phase = retreat
+        ? retreat.from - (now - retreat.at) / 340
+        : (now - noteStart) / 740;
+      if (note.open && (phase < 1 || high || !noteBox))
+        noteBox = note.getBoundingClientRect();
+      if (noteBox && phase > 0)
+        noteVines(noteBox, ease(phase), time, chain, bead, crown, leaf);
+      if (retreat && phase <= 0) noteStart = noteBox = retreat = null;
+      else if (retreat || phase < 1) activeUntil = now + 80;
+    }
     if (pull && strength > 0.01) {
       const anchor =
         finale && y0 > -70 && Math.abs(pull.x - view.rootX) < 190
           ? { x: view.rootX, y: view.originY - scrollY }
           : null;
       const hit = attractSurface(
-        segments.subarray(0, used),
+        segments.subarray(note?.open ? noteOffset : 0, used),
         pull,
         strength,
         anchor,
       );
       if (hit && hit.amount > 0.025) {
-        const r = (pull.touch ? 22 : 12) * hit.amount;
+        const scale = 0.15 + 1.25 * hit.density ** 2;
+        const r = (pull.touch ? 22 : 13) * hit.amount * scale;
         bead(hit.x, hit.y, r);
         crown(
           hit.x,
@@ -1057,8 +1398,8 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
           r,
           -1.5,
           tau - 0.32,
-          16,
-          (pull.touch ? 30 : 17) * hit.amount,
+          Math.round(7 + 11 * hit.density),
+          r * 1.5,
           4,
           0.95,
         );
@@ -1168,6 +1509,7 @@ const items = Array.from(
   document.querySelectorAll("article section"),
   (section, i) => ({
     section,
+    el: section,
     link: links[i],
     title: section.querySelector("h2"),
     button: section.querySelector("h2 button"),
@@ -1185,66 +1527,35 @@ let wake = () => {},
 // Keep the full article in normal flow. Fold only its visible surface and
 // bring later titles up by the amount still concealed. No scroll correction,
 // layout reads or full-panel background blur during a swipe.
+let priorScroll = 0;
 function place() {
-  const y = scrollY;
+  const y = Math.max(0, scrollY);
+  const reversing = y < priorScroll;
+  priorScroll = y;
   let folded = 0,
     selected;
   for (const item of items) {
-    const { section, title, button, copy, row, height, start } = item;
-    const top = start - y;
-    const lift = Math.min(height, Math.max(0, view.dock - top));
-    const visibleTop = top + lift - folded;
+    const { section, copy } = item;
+    const top = item.start - y;
     const entry = copy.hidden
       ? 0
       : calm.checked || !item.run
         ? 1
         : ease((y - item.begin) / item.run);
-    const exit = calm.checked
-      ? 0
-      : ease(1 - (height - lift) / Math.min(110, height || 1));
-    const p = entry * (1 - exit);
-    // Use a viewport's worth of content for the first part of a long
-    // reveal, then feed the rest in continuously below the visible edge.
-    // Avoid teleporting the following stack by thousands of pixels at 100%.
-    const excess = Math.max(0, height - view.h);
-    const reveal = entry * (height - excess) + excess * entry ** 5;
-    const expanded = entry > 0 && exit < 1;
     if (top <= view.dock + view.h * 0.18) selected = item;
-    item.y = visibleTop - 8;
-    item.lift = lift;
-    item.p = p;
-    item.activity = calm.checked ? 0 : Math.sin(Math.PI * p);
-    item.hook = view.left + view.width * (0.22 + p * 0.29);
-    item.pressure = calm.checked
-      ? 0
-      : p * (ease(lift / 58) - ease((visibleTop + row - view.h + 90) / 90));
-    if (item.expanded !== expanded) {
-      item.expanded = expanded;
-      button.setAttribute("aria-expanded", String(expanded));
-      copy.inert = !expanded;
-    }
-    if (item.pose !== p) {
-      item.pose = p;
-      title.style.setProperty("--p", p);
-      title.style.setProperty("--shift", item.slide * p + "px");
-    }
     if (item.offset !== folded) {
       section.style.translate = folded ? "0 " + -folded + "px" : "";
       item.offset = folded;
     }
-    // Fully open content scrolls natively under its sticky heading. Only
-    // clip a moving edge while it is actually visible on screen.
-    const cut = entry > 0 && entry < 1 ? Math.max(0, height - reveal) : 0;
-    const trim = expanded ? lift : 0;
-    if (item.cut !== cut || item.trim !== trim) {
-      copy.style.clipPath =
-        cut || trim
-          ? "inset(" + trim + "px 0 " + cut + "px 0 round 0 0 16px 16px)"
-          : "";
-      item.trim = trim;
-      item.cut = cut;
-    }
-    folded += height - reveal;
+    folded += foldGlass(
+      item,
+      top - folded,
+      view.dock,
+      view.h - 8,
+      entry,
+      !calm.checked && !copy.hidden,
+      reversing,
+    );
   }
   if (current !== selected) {
     current?.link.removeAttribute("aria-current");
@@ -1280,10 +1591,13 @@ function measure() {
   });
   for (const item of items) {
     const { section, button, title, copy } = item;
+    section.classList.add("edge-panel");
+    item.left = column.left;
+    item.width = view.width;
     // Undo the folded stack's translation and retain fractional document coordinates.
     item.start =
       section.getBoundingClientRect().top + scrollY + (item.offset || 0);
-    item.row = title.offsetHeight;
+    item.row = parseFloat(getComputedStyle(title).height);
     item.height = copy.getBoundingClientRect().height;
     const label = button.firstElementChild;
     item.slide = Math.max(
@@ -1322,9 +1636,13 @@ function go(item, focus = true, glide = false) {
   if (phone.matches) contents.open = false;
   item.copy.hidden = false;
   measure();
+  const target = item.start - view.dock;
   window.scrollTo({
-    top: item.start - view.dock,
-    behavior: glide && !calm.checked ? "smooth" : "instant",
+    top: target,
+    behavior:
+      glide && !calm.checked && Math.abs(target - scrollY) > 1
+        ? "smooth"
+        : "instant",
   });
   place();
   if (focus) item.button.focus({ preventScroll: true });
@@ -1341,7 +1659,9 @@ for (const item of items) {
     if (!item.expanded) return go(item, true, true);
     // An explicit fold removes the space as well. Keep a pinned title
     // under the finger even when closing a chapter several screens deep.
-    const y = scrollY - item.lift;
+    // The eased contact band already lifts the glass a couple of pixels
+    // before it actually crosses the dock. Only compensate real travel.
+    const y = Math.min(scrollY, item.start - view.dock);
     item.copy.hidden = true;
     measure();
     if (Math.abs(y - scrollY) > 1) scrollTo(0, y);

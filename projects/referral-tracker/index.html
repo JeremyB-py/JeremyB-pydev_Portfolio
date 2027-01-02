@@ -25,8 +25,8 @@
 <meta name="twitter:description" content="Referral tracking, PDF cards, session-state control, CSV sync; internal admin app on the Wrinkle Witch platform.">
 <meta name="twitter:image" content="https://jeremyb.dev/og-vine.png?v=4">
 <meta name="twitter:image:alt" content="Jeremy Brown, full-stack engineer. A turquoise ferrofluid vine grows from real_thought into a passionflower around a two-tone blue star.">
-<link rel="stylesheet" href="../../case.css?v=750f4c3f3053">
-<script defer src="../../case.js?v=fedfbaac000a"></script>
+<link rel="stylesheet" href="../../case.css?v=c8573dd7f43e">
+<script defer src="../../case.js?v=216e101161c2"></script>
 
 
 </head>
@@ -45,6 +45,11 @@
 <aside><details open><summary>On this page</summary><div><a href="#overview">Overview</a><a href="#features">Features</a><a href="#tech-stack">Tech Stack</a><a href="#architecture-amp-modular-design">Architecture &amp; Modular Design</a><a href="#highlights">Highlights</a><a href="#media">Media</a><a href="#skills-demonstrated">Skills Demonstrated</a><a href="#integration-with-wrinkle-witch-crm">Integration with Wrinkle Witch CRM</a><a href="#future-improvements">Future Improvements</a><a href="#repository">Repository</a></div></details></aside>
 <article>
 <div class="lead">
+<div class="study-summary">
+  <span>Developer · Python · Streamlit</span>
+  <span>Internal tool</span>
+  <strong>Linked client referrals to printable, branded cards.</strong>
+</div>
 <p>The <strong>Referral Tracker</strong> is a Streamlit app for <strong>The Wrinkle Witch</strong>, a local skincare business. It handles client referral tracking and branded referral cards.</p>
 <p>It started as a standalone Streamlit script and is now an internal admin app on the <a href="../wrinkle-website/index.html">Wrinkle Witch Website &amp; Full-Stack Business Platform</a>. This write-up covers referral logic, card/PDF generation, and Streamlit session-state control.</p>
 
@@ -223,9 +228,58 @@
 <p>Portfolio case study: <a href="../referral-tracker/index.html">jeremyb.dev/projects/referral-tracker/</a></p>
 </div>
         </section>
+<div class="study-contact">
+  <a class="compose" href="mailto:contact@jeremyb.dev?subject=Referral%20Tracker">Ask about Referral Tracker ↗</a>
+  <a href="mailto:contact@jeremyb.dev">contact@jeremyb.dev</a>
+  <a href="../../docs/JeremyB_Resume.pdf">Résumé (PDF)</a>
+</div>
 <footer>
 <a class="back" href="../../index.html#archive">return <em>portfolio</em></a>
 <details><summary>More projects</summary><div><a href="../trellan/index.html">Trellan</a><a href="../darkstock/index.html">Darkstock</a><a href="../clipspan/index.html">ClipSpan</a><a href="../wrinkle-website/index.html">Wrinkle Witch</a><a href="../zap-contributions/index.html">Zap</a><a href="../likely-cause/index.html">Likely Cause</a><a href="../wrinkle-crm/index.html">Wrinkle Witch CRM</a><a href="../portfolio/index.html">jeremyb.dev</a><a href="../ossg/index.html">OSSG</a><a href="../claip/index.html">Learning AI</a><a href="../blockchain/index.html">Toy Blockchain</a><a href="../agricultural/index.html">Crop forecasts</a><a href="../powerbi/index.html">Power BI</a></div></details>
 </footer>
 </article></div>
-</main></body></html>
+</main>
+<dialog id="note" aria-labelledby="note-heading">
+  <form>
+    <div class="note-top">
+      <h2 id="note-heading">write(<em>Jeremy</em>)</h2>
+      <button type="button" class="dismiss" aria-label="Close message">
+        ×
+      </button>
+    </div>
+    <label
+      >What’s on your mind?
+      <select name="topic">
+        <option>General inquiry</option>
+        <option>Job opportunity</option>
+        <option>Freelance project</option>
+        <option>Collaboration</option>
+      </select>
+    </label>
+    <label
+      >Related project (optional)
+      <input name="project" value="Referral Tracker" maxlength="100" />
+    </label>
+    <label
+      >Message
+      <textarea name="message" rows="4" maxlength="1500" required></textarea>
+    </label>
+    <p>
+      Review and send from your email app, or copy your note to
+      <a href="mailto:contact@jeremyb.dev">contact@jeremyb.dev</a>.
+    </p>
+    <div class="note-actions">
+      <button type="submit">Open email app ↗</button>
+      <button type="button" class="copy-note">Copy note</button>
+    </div>
+    <output aria-live="polite"></output>
+    <textarea
+      class="manual-copy"
+      aria-label="Note to copy"
+      readonly
+      hidden
+    ></textarea>
+  </form>
+</dialog>
+
+</body></html>

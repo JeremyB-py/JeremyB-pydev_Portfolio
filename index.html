@@ -160,6 +160,32 @@ button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+.edge-panel {
+  position: relative;
+}
+.edge-panel > h2 {
+  position: relative;
+  top: auto;
+  z-index: 1;
+  transform-origin: top;
+  transform: translateY(var(--heading, 0px)) scaleY(var(--turn, 1));
+}
+.edge-panel > .edge-face {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+.edge-panel[data-reverse] > h2:first-child,
+.edge-panel:not([data-reverse]) > .edge-face {
+  transform-origin: bottom;
+}
+.edge-panel[data-reverse] > h2:first-child button,
+.edge-panel:not([data-reverse]) > .edge-face button {
+  border-radius: 0 0 14px 14px;
+}
+.edge-panel[data-reverse] > :nth-child(2) {
+  border-radius: 14px 14px 0 0;
+}
 button:enabled:hover:not(.row, nav button, .game-player button) {
   color: var(--accent);
 }
@@ -281,6 +307,124 @@ header {
 }
 .magnetic #magnet {
   opacity: 1;
+}
+html:has(#note[open]) {
+  overflow: hidden;
+}
+#note {
+  color: var(--ink);
+  background: linear-gradient(140deg, white, #eefcff);
+  border: 1px solid var(--rim);
+  border-radius: 24px;
+  width: min(480px, 90vw);
+  max-height: 92dvh;
+  padding: clamp(16px, 5vw, 32px);
+  box-shadow: 0 20px 64px #06394a44;
+  overscroll-behavior: contain;
+  font:
+    600 16px/1.5 Manrope,
+    sans-serif;
+}
+#note::backdrop {
+  background: #062c3626;
+  touch-action: none;
+}
+/* Shade the page under the fluid so the turquoise highlights are preserved. */
+body:has(#note[open])::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: #16383fd4;
+  z-index: 4;
+  pointer-events: none;
+}
+body.live:has(#note[open]) :is(#vine-track.anchored, #vine) {
+  z-index: 5;
+}
+@media (max-width: 380px) {
+  #note {
+    padding: 14px;
+  }
+  #note .note-actions button {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(#note[open])::after {
+    animation: shade-note 320ms ease-out;
+  }
+}
+@keyframes shade-note {
+  from {
+    background: transparent;
+  }
+}
+#note form,
+#note label {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+#note label {
+  font-size: 14px;
+  gap: 4px;
+}
+#note .note-top,
+#note .note-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#note h2 {
+  margin: 0;
+  font:
+    500 clamp(21px, 6vw, 28px) Plex,
+    monospace;
+  letter-spacing: -0.06em;
+}
+#note :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--control-rim);
+  border-radius: 10px;
+  padding: 9px;
+  font:
+    500 16px/1.45 Manrope,
+    sans-serif;
+  color: var(--ink);
+  background: white;
+}
+#note p,
+#note output {
+  margin: 0;
+  font-size: 14px;
+  color: var(--dim);
+}
+#note output:empty {
+  display: none;
+}
+#note a,
+#note button {
+  color: var(--foam);
+}
+#note button {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 15px;
+  font-weight: 700;
+}
+#note .dismiss {
+  border-radius: 50%;
+  background: var(--wash);
+  font-size: 24px;
+}
+#note [type="submit"] {
+  padding: 0 15px;
+  border-radius: 24px;
+  background: var(--foam);
+  color: white;
 }
 .interactive .row,
 .interactive canvas,
@@ -658,6 +802,32 @@ article[data-open] {
 .thought span {
   color: var(--foam);
 }
+.facts {
+  display: flex;
+  gap: 6px 18px;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 6px 8px 14px;
+  font-size: 15px;
+}
+.facts span {
+  font: var(--mono);
+  color: var(--foam);
+}
+.facts strong {
+  text-wrap: balance;
+}
+@media (max-width: 720px) {
+  .facts {
+    display: grid;
+    font-size: 14px;
+    padding: 6px 6px 10px;
+  }
+  .facts span {
+    font-size: 12px;
+  }
+}
 .story {
   display: grid;
   grid-template-columns: 1.6fr 1fr;
@@ -772,7 +942,23 @@ body:not(.live) h2:before {
 
 @media (max-width: 970px) {
   .identity span {
-    display: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    font-size: 11px;
+    grid-column: 2;
+  }
+  .identity {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 6px;
+  }
+  .identity svg {
+    grid-row: 1 / 3;
+  }
+  .identity strong {
+    grid-column: 2;
+    margin-left: 0;
   }
   .tools {
     gap: 12px;
@@ -807,7 +993,6 @@ body:not(.live) h2:before {
   }
   .identity strong {
     font-size: 15px;
-    margin-left: 5px;
   }
   .tools {
     font-size: 12px;
@@ -1026,6 +1211,18 @@ body:not(.live) h2:before {
     font-size: 22px;
   }
 }
+@media (max-width: 720px) and (max-height: 710px) {
+  .facts span {
+    letter-spacing: -0.04em;
+  }
+  .story p {
+    font-size: 14px;
+  }
+  .interactive .scene {
+    min-height: 140px;
+    height: calc(var(--panel) - var(--copy) - 18px);
+  }
+}
 
 /* Comment out the last call in place. Its body remains readable and clickable. */
 article[data-open][data-pruned] .call::before {
@@ -1081,6 +1278,12 @@ article[data-open][data-pruned] .row .call {
 }
 #skip:hover {
   border-color: var(--ink);
+}
+.resume {
+  display: inline-block;
+  padding: 10px;
+  font: var(--mono);
+  font-size: clamp(13px, 1.1vw, 17px);
 }
 #assembly {
   position: fixed;
@@ -1208,6 +1411,18 @@ body:not(.live) #roots :is(a, button)::before {
 }
 #contact h2 span {
   color: var(--ink);
+}
+#contact .compose {
+  font: inherit;
+  background: var(--foam);
+  color: white;
+  border-radius: 10px;
+  width: 100%;
+  min-height: 40px;
+  margin: 6px 0 3px;
+}
+#contact .compose:hover {
+  background: var(--ink);
 }
 #contact a {
   display: flex;
@@ -1445,13 +1660,95 @@ body:not(.live) #orbits {
 }
 #activity {
   padding: 48px 0 34px;
-  visibility: hidden;
   position: relative;
+}
+.interactive #activity {
+  visibility: hidden;
+}
+body:not(.interactive) .calendar-panel {
+  display: none;
+}
+.calendar[inert] {
+  visibility: hidden;
+}
+#case-studies {
+  margin: clamp(36px, 7svh, 80px) auto 0;
+  text-align: center;
+}
+#study-title {
+  font: 500 clamp(20px, 2.1vw, 30px) Plex, monospace;
+  letter-spacing: -0.065em;
+  margin: 0 0 18px;
+}
+#case-studies p {
+  margin: 36px auto 0;
+  max-width: 56ch;
+  color: var(--dim);
+  font: var(--mono);
+  line-height: 1.6;
+  text-wrap: balance;
+}
+.study-links {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px 4px;
+  max-width: 924px;
+  margin: auto;
+}
+.study-links a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 13px;
+  line-height: 1.25;
+  text-decoration: none;
+  text-wrap: balance;
+  border-radius: 10px;
+  scroll-margin-block: 90px;
+}
+.study-links svg {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  fill: none;
+  stroke: var(--foam);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: radial-gradient(circle at 33% 20%, white 8%, #bcf5fc 63%, #74dceb);
+  border: 1px solid var(--rim);
+  box-shadow: inset 0 1px 3px white, 0 4px 12px #07597017;
+  border-radius: 50%;
+}
+.study-links a:is(:hover, :focus-visible, :active) svg {
+  background: var(--foam);
+  stroke: white;
+  box-shadow: 0 0 0 4px var(--wash);
+}
+@media (max-width: 920px) {
+  .study-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0;
+  }
+  .study-links a {
+    width: 25%;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .study-links a:nth-child(-n+6) {
+    width: 33.333%;
+  }
 }
 .calendar {
   isolation: isolate;
   contain: paint;
-  border-radius: 22px;
+  border-radius: 0 0 18px 18px;
   background: var(--glass);
   border: 1px solid var(--rim);
   padding: clamp(18px, 3.2vw, 48px);
@@ -1474,11 +1771,43 @@ body:not(.live) #orbits {
   justify-content: space-between;
   flex-wrap: wrap;
 }
-.activity-title h2 {
+.activity-title button {
+  position: relative;
+  overflow: clip;
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 10px 5%;
+  min-height: var(--row);
+  background: var(--glass);
+  border: 1px solid var(--rim);
+  border-radius: 14px;
+  --inset: 16px;
   font:
-    500 clamp(24px, 3.5vw, 46px)/1 Plex,
+    500 clamp(20px, 2.2vw, 32px)/1 Plex,
     monospace;
-  letter-spacing: -0.08em;
+  letter-spacing: -0.06em;
+}
+.activity-title button:hover {
+  background-color: var(--glass-hover);
+}
+.activity-title button[aria-expanded="true"] {
+  border-radius: 14px 14px 0 0;
+}
+.activity-title button[aria-expanded="true"] .plus {
+  background: var(--foam);
+  color: var(--on-accent);
+}
+.activity-title button span {
+  transform: translateX(var(--shift, 0px));
+}
+.activity-title .plus {
+  top: 50%;
+  transform: translateY(-50%);
+}
+#period {
+  text-align: center;
+  margin-bottom: 12px;
 }
 .activity-title em {
   font-size: 1.15em;
@@ -1691,9 +2020,10 @@ body:not(.live) #orbits {
 <section class="intro" tabindex="-1">
 <h1><span>def</span> real_work(<em>real_thought</em>):</h1>
 <div class="about">
-<p>I’m Jeremy, a Python developer in St. Louis. After ten years in logistics, I founded <a href="https://www.cinderspark.dev/">CinderSpark</a> to build software and games.</p>
-<p>My projects take root in real thought. Each grows into its own branch, and together they bring the vine into bloom.</p>
+<p>I’m Jeremy, a full-stack engineer in St. Louis. I build Python applications and games through my studio, <a href="https://www.cinderspark.dev/">CinderSpark</a>.</p>
+<p>I’m one of two lead developers on Trellan, a platform used daily by 800+ real estate brokers.</p>
 <a id="skip" href="#contact">skip_to(<span>"contact info"</span>)</a>
+<a class="resume" href="docs/JeremyB_Resume.pdf">Résumé (PDF)</a>
 </div>
 <div id="roots" role="group" aria-label="Early projects" hidden>
 <a href="projects/blockchain/index.html"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m10 2 7 4v8l-7 4-7-4V6zM3 6l7 4 7-4m-7 4v8"/></svg><span>Blockchain</span></a>
@@ -1708,7 +2038,11 @@ body:not(.live) #orbits {
  <span class="number">01</span>
  <span class="call"><span>project(</span>"Trellan"<span>)</span></span>
  <span class="comment"># Brokerage software</span><i class="plus" aria-hidden="true"></i></button></h2>
- <div class="slot"><div class="pane" id="p01"><div class="scene" id="scene">
+ <div class="slot"><div class="pane" id="p01"><div class="facts">
+  <span>Co-lead developer · Python · Flask</span>
+  <strong>Cut the slowest admin page load from 1.6s to 0.5s.</strong>
+</div>
+<div class="scene" id="scene">
   <div class="caption">
     <span class="phase" id="phase"></span>
   </div>
@@ -1716,8 +2050,8 @@ body:not(.live) #orbits {
   <div class="thought" id="thought"><code>project(trellan, <span>"look at the root"</span>)</code></div>
 </div>
 <div class="story">
-  <div><h3>Fix the root cause.</h3><p>My coding agent kept patching one bug at a time. I asked it to find what they had in common.</p></div>
-  <div><p>One fix cleared them all.</p><a href="projects/trellan/index.html">Read the case study</a></div>
+  <div><h3>Fix the root cause.</h3><p>I traced several seemingly unrelated bugs to one piece of shared code.</p></div>
+  <div><p>One change fixed them all.</p><a href="projects/trellan/index.html">Read the case study</a></div>
 </div>
 </div></div></article>
 <article data-slug="darkstock" data-name="Darkstock" data-phases="The loop fades|One mode stands out|A new core">
@@ -1725,7 +2059,11 @@ body:not(.live) #orbits {
  <span class="number">02</span>
  <span class="call"><span>project(</span>"Darkstock"<span>)</span></span>
  <span class="comment"># Android game</span><i class="plus" aria-hidden="true"></i></button></h2>
- <div class="slot"><div class="pane" id="p02"><div class="scene">
+ <div class="slot"><div class="pane" id="p02"><div class="facts">
+  <span>Game developer · Godot · GDScript</span>
+  <strong>Players scan real barcodes to recruit creatures.</strong>
+</div>
+<div class="scene">
   <div class="caption">
     <span class="phase"></span>
   </div>
@@ -1733,7 +2071,7 @@ body:not(.live) #orbits {
   <div class="thought"><code>project(darkstock, <span>"follow the fun"</span>)</code></div>
 </div>
 <div class="story">
-  <div><h3>Follow the fun.</h3><p>Darkstock felt like a reskin of the game that inspired it. The one part I still wanted to build was a side mode.</p></div>
+  <div><h3>Follow the fun.</h3><p>My favorite part of Darkstock was a side mode. The rest felt too familiar.</p></div>
   <div><p>I rebuilt the game around sending a crew out to explore the map.</p><a href="projects/darkstock/index.html">Read the case study</a></div>
 </div>
 </div></div></article>
@@ -1742,7 +2080,11 @@ body:not(.live) #orbits {
  <span class="number">03</span>
  <span class="call"><span>project(</span>"ClipSpan"<span>)</span></span>
  <span class="comment"># Cross-device clipboard</span><i class="plus" aria-hidden="true"></i></button></h2>
- <div class="slot"><div class="pane" id="p03"><div class="scene">
+ <div class="slot"><div class="pane" id="p03"><div class="facts">
+  <span>Developer · Kotlin · Rust</span>
+  <strong>Synced clipboards across Android, Linux and Windows.</strong>
+</div>
+<div class="scene">
   <div class="caption">
     <span class="phase"></span>
   </div>
@@ -1750,8 +2092,8 @@ body:not(.live) #orbits {
   <div class="thought"><code>project(clipspan, <span>"avoid the wall early"</span>)</code></div>
 </div>
 <div class="story">
-  <div><h3>Avoid the wall early.</h3><p>I wanted to copy on one device and paste on another. I knew Android would block a background app from reading the clipboard.</p></div>
-  <div><p>I took the longer route and built a keyboard.</p><a href="projects/clipspan/index.html">Read the case study</a></div>
+  <div><h3>Avoid the wall early.</h3><p>Android blocks background apps from reading the clipboard.</p></div>
+  <div><p>I built a keyboard so people could paste across devices.</p><a href="projects/clipspan/index.html">Read the case study</a></div>
 </div>
 </div></div></article>
 <article data-slug="wrinkle-website" data-name="Wrinkle Witch" data-phases="Separate repos|Tangled changes|One growing vine">
@@ -1759,7 +2101,11 @@ body:not(.live) #orbits {
  <span class="number">04</span>
  <span class="call"><span>project(</span>"Wrinkle Witch"<span>)</span></span>
  <span class="comment"># Booking platform</span><i class="plus" aria-hidden="true"></i></button></h2>
- <div class="slot"><div class="pane" id="p04"><div class="scene">
+ <div class="slot"><div class="pane" id="p04"><div class="facts">
+  <span>Full-stack developer · Python · FastAPI</span>
+  <strong>Connected online booking to the studio’s Square calendar.</strong>
+</div>
+<div class="scene">
   <div class="caption">
     <span class="phase"></span>
   </div>
@@ -1767,8 +2113,8 @@ body:not(.live) #orbits {
   <div class="thought"><code>project(witch, <span>"bring it together"</span>)</code></div>
 </div>
 <div class="story">
-  <div><h3>Bring the pieces together.</h3><p>I started my first business site with the website and back end in separate repositories. As the tools grew, they shared more code.</p></div>
-  <div><p>I moved them into one repository. I still maintain the site today.</p><a href="projects/wrinkle-website/index.html">Read the case study</a></div>
+  <div><h3>Bring the pieces together.</h3><p>The website and its admin tools shared more code with every release.</p></div>
+  <div><p>I brought them together in one repository.</p><a href="projects/wrinkle-website/index.html">Read the case study</a></div>
 </div>
 </div></div></article>
 <article data-slug="zap-contributions" data-name="Zap" data-phases="All talk|Wrong format|Tools connected">
@@ -1776,7 +2122,11 @@ body:not(.live) #orbits {
  <span class="number">05</span>
  <span class="call"><span>project(</span>"Zap"<span>)</span></span>
  <span class="comment"># Open-source terminal</span><i class="plus" aria-hidden="true"></i></button></h2>
- <div class="slot"><div class="pane" id="p05"><div class="scene">
+ <div class="slot"><div class="pane" id="p05"><div class="facts">
+  <span>Contributor · Rust</span>
+  <strong>Shipped three fixes for Linux users and local AI models.</strong>
+</div>
+<div class="scene">
   <div class="caption">
     <span class="phase"></span>
   </div>
@@ -1784,8 +2134,8 @@ body:not(.live) #orbits {
   <div class="thought"><code>project(zap, <span>"investigate the unfamiliar"</span>)</code></div>
 </div>
 <div class="story">
-  <div><h3>Investigate the unfamiliar.</h3><p>I was new to Zap’s codebase, so I had my agents trace a tool call that Zap printed instead of running.</p></div>
-  <div><p>The trace led straight to the parser. I quickly added support for tool calls in plain text.</p><a href="projects/zap-contributions/index.html">Read the case study</a></div>
+  <div><h3>Investigate the unfamiliar.</h3><p>New to Zap’s codebase, I traced a tool call it printed instead of running.</p></div>
+  <div><p>I taught the parser to recognize calls in plain text.</p><a href="projects/zap-contributions/index.html">Read the case study</a></div>
 </div>
 </div></div></article>
 <article data-slug="likely-cause" data-name="Likely Cause" data-phases="Health checks|Check the alternatives|Project shelved">
@@ -1793,7 +2143,11 @@ body:not(.live) #orbits {
  <span class="number">06</span>
  <span class="call"><span>project(</span>"Likely Cause"<span>)</span></span>
  <span class="comment"># Service health dashboard</span><i class="plus" aria-hidden="true"></i></button></h2>
- <div class="slot"><div class="pane" id="p06"><div class="scene">
+ <div class="slot"><div class="pane" id="p06"><div class="facts">
+  <span>Developer · Python · FastAPI</span>
+  <strong>Combined health checks and provider reports to trace outages.</strong>
+</div>
+<div class="scene">
   <div class="caption">
     <span class="phase"></span>
   </div>
@@ -1805,9 +2159,13 @@ body:not(.live) #orbits {
   <div><p>I shelved the app, but the debugging experience stayed with me.</p><a href="projects/likely-cause/index.html">Read the case study</a></div>
 </div>
 </div></div></article></div>
-<section id="activity" aria-label="Combined GitHub and GitLab activity">
- <div class="calendar">
-  <div class="activity-title"><h2>activity(<em>365</em>)</h2><span id="period"></span></div>
+<div id="activity">
+ <section class="calendar-panel edge-panel" aria-label="Combined GitHub and GitLab activity">
+  <h2 class="activity-title"><button type="button" aria-expanded="true" aria-controls="calendar">
+   <span>activity(<em>365</em>)</span><i class="plus" aria-hidden="true"></i>
+  </button></h2>
+  <div id="calendar" class="calendar">
+  <div id="period"></div>
   <div class="totals"><div><strong id="total"></strong> combined</div><div><b id="gh-count"></b> GitHub contributions</div><div><b id="gl-count"></b> GitLab events</div></div>
   <div id="weeks" role="group" aria-label="Daily counts. Move by day with up and down, or week with left and right."></div>
   <div class="scale" aria-hidden="true">Less<i></i><i></i><i></i><i></i><i></i>More</div>
@@ -1816,13 +2174,21 @@ body:not(.live) #orbits {
     <output id="day-detail" aria-live="polite"></output>
     <button id="day-next" aria-label="Next day">+</button>
   </div>
- </div>
-</section>
+  </div>
+ </section>
+ <div id="case-studies" role="navigation" aria-labelledby="study-title">
+    <h2 id="study-title">case_studies(<em>14</em>)</h2>
+    <div class="study-links"><a href="projects/trellan/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8M5 9v12h14V9M9 21v-8h6v8"/></svg><span>Trellan</span></a><a href="projects/darkstock/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1"/></svg><span>Darkstock</span></a><a href="projects/clipspan/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5H5v16h14V5h-3M8 3h8v4H8zM8 12h8m-8 4h5"/></svg><span>ClipSpan</span></a><a href="projects/wrinkle-website/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18v15H3zM7 3v6m10-6v6M3 11h18M9 16l2 2 4-4"/></svg><span>Wrinkle Witch</span></a><a href="projects/zap-contributions/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20v16H2zM6 9l3 3-3 3m6 0h5"/></svg><span>Zap</span></a><a href="projects/likely-cause/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span>Likely Cause</span></a><a href="projects/wrinkle-crm/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18v4H3zM5 10v11h14V10M9 14h6M6 3h12"/></svg><span>Wrinkle Witch CRM</span></a><a href="projects/referral-tracker/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM6 10h4m-4 4h6m3-3 2 2 3-4"/></svg><span>Referral Tracker</span></a><a href="projects/portfolio/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21C5 13 13 9 18 6M8 14C4 14 2 9 3 5q6 1 6 7M12 11Q10 3 21 3q0 10-9 8M6 18q7-5 13-1-7 7-13 1"/></svg><span>Portfolio</span></a><a href="projects/ossg/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 6h10q4 0 5 11 0 4-6-2H8q-6 6-6 2Q3 6 7 6M6 11h4m-2-2v4m7-1h.1m2-2h.1"/></svg><span>OSSG</span></a><a href="projects/claip/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7M12 8v5l3 2"/></svg><span>Learning AI</span></a><a href="projects/blockchain/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 7v10l10 5 10-5V7L12 2ZM2 7l10 5 10-5M12 12v10M7 5l10 5"/></svg><span>Toy Blockchain</span></a><a href="projects/agricultural/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21V4m0 17h17M8 16l4-6 3 2 6-8m-5 0h5v5"/></svg><span>Crop forecasts</span></a><a href="projects/powerbi/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21v-7h6v7zm6 0V9h6v12zm6 0V3h6v18z"/></svg><span>Power BI</span></a></div>
+    <p>My projects take root in real thought. Each grows into its own branch, and together they bring the vine into bloom.</p>
+  </div>
+</div>
+
 <section id="end" aria-label="Contact">
 <div id="bloom">
 <canvas id="flower" aria-hidden="true"></canvas>
 <div id="contact" tabindex="-1">
 <h2>contact <span>= {</span></h2>
+<button class="compose" type="button" hidden>Write a note</button>
 <a href="mailto:contact@jeremyb.dev">contact@jeremyb.dev</a>
 <a href="https://www.linkedin.com/in/jeremyb-pydev/" target="_blank" rel="noopener">LinkedIn</a>
 <a href="https://github.com/JeremyB-py" target="_blank" rel="noopener">GitHub</a>
@@ -1834,6 +2200,49 @@ body:not(.live) #orbits {
 </section>
 </main>
 <nav aria-label="Project outline"></nav>
+<dialog id="note" aria-labelledby="note-heading">
+  <form>
+    <div class="note-top">
+      <h2 id="note-heading">write(<em>Jeremy</em>)</h2>
+      <button type="button" class="dismiss" aria-label="Close message">
+        ×
+      </button>
+    </div>
+    <label
+      >What’s on your mind?
+      <select name="topic">
+        <option>General inquiry</option>
+        <option>Job opportunity</option>
+        <option>Freelance project</option>
+        <option>Collaboration</option>
+      </select>
+    </label>
+    <label
+      >Related project (optional)
+      <input name="project" value="" maxlength="100" />
+    </label>
+    <label
+      >Message
+      <textarea name="message" rows="4" maxlength="1500" required></textarea>
+    </label>
+    <p>
+      Review and send from your email app, or copy your note to
+      <a href="mailto:contact@jeremyb.dev">contact@jeremyb.dev</a>.
+    </p>
+    <div class="note-actions">
+      <button type="submit">Open email app ↗</button>
+      <button type="button" class="copy-note">Copy note</button>
+    </div>
+    <output aria-live="polite"></output>
+    <textarea
+      class="manual-copy"
+      aria-label="Note to copy"
+      readonly
+      hidden
+    ></textarea>
+  </form>
+</dialog>
+
 <dialog id="reflection" aria-labelledby="mirror-title">
 <canvas aria-hidden="true"></canvas>
 <div>
@@ -1847,6 +2256,181 @@ body:not(.live) #orbits {
 <img hidden id="sentry-wordmark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjM1OSIgdmlld0JveD0iMCAwIDEzNS41IDQwLjUiPjxwYXRoIGQ9Ik0xNy42MDM0IDEuMzY4NjZDMTcuMzUwOSAwLjk1MTA5MyAxNi45OTQxIDAuNjA1NjM2IDE2LjU2NzkgMC4zNjU4MjZDMTYuMTQxNyAwLjEyNjAxNyAxNS42NjA1IDAgMTUuMTcxMSAwQzE0LjY4MTUgMCAxNC4yMDAzIDAuMTI2MDE3IDEzLjc3NDEgMC4zNjU4MjZDMTMuMzQ3OSAwLjYwNTYzNiAxMi45OTEzIDAuOTUxMDkzIDEyLjczODYgMS4zNjg2Nkw4LjczNzE4IDguMTk0MjlDMTEuNzk0MSA5LjcxNDI5IDE0LjM5ODYgMTIuMDA0MyAxNi4yOTIxIDE0LjgzNjhDMTguMTg1NiAxNy42NjkxIDE5LjMwMjMgMjAuOTQ1NyAxOS41MzExIDI0LjM0MDhIMTYuNzIxNkMxNi40OTMyIDIxLjQzMDYgMTUuNTA1NiAxOC42MzAxIDEzLjg1NjcgMTYuMjE2N0MxMi4yMDc4IDEzLjgwMzIgOS45NTQ2NiAxMS44NjA0IDcuMzIwMzYgMTAuNTgwNkwzLjYxNjk2IDE2Ljk1OEM1LjA5NzkyIDE3LjYxOTUgNi4zODgwNyAxOC42NDEyIDcuMzY4ODQgMTkuOTI5MkM4LjM0OTczIDIxLjIxNzEgOC45ODk2MyAyMi43MzAxIDkuMjI5ODIgMjQuMzI4N0gyLjc3Nzc3QzIuNzAxMjUgMjQuMzIzNCAyLjYyNzI5IDI0LjI5OSAyLjU2MjUzIDI0LjI1ODJDMi40OTc3OSAyNC4yMTcxIDIuNDQ0MyAyNC4xNjA4IDIuNDA2ODkgMjQuMDk0MUMyLjM2OTQ4IDI0LjAyNzMgMi4zNDkzMyAyMy45NTI1IDIuMzQ4MjYgMjMuODc2MUMyLjM0NzE4IDIzLjc5OTcgMi4zNjUyMyAyMy43MjQzIDIuNDAwNzQgMjMuNjU2NUw0LjE4ODU4IDIwLjYyODJDMy41ODI4NiAyMC4xMjQ5IDIuODkwNiAxOS43MzUgMi4xNDUzMyAxOS40Nzc1TDAuMzc1NzQzIDIyLjUwNThDMC4xOTE1MTMgMjIuODIwNSAwLjA3MTkyNjIgMjMuMTY4NSAwLjAyMzg5OTkgMjMuNTI5NkMtMC4wMjQxMjYzIDIzLjg5MDggMC4wMDAzODczNzEgMjQuMjU3OCAwLjA5NjAwMTEgMjQuNjA5NEMwLjE5MTYyNiAyNC45NjExIDAuMzU2NDM5IDI1LjI5MDMgMC41ODA4ODcgMjUuNTc3OUMwLjgwNTMzNiAyNS44NjU1IDEuMDg0OTMgMjYuMTA1OSAxLjQwMzQ0IDI2LjI4NUMxLjgyMzEgMjYuNTIwNCAyLjI5NjEgMjYuNjQ1NiAyLjc3Nzc3IDI2LjY0ODRIMTEuNjEzNkMxMS43Nzc3IDI0LjYzMTYgMTEuNDE2IDIyLjYwNjggMTAuNTYzNyAyMC43NzAxQzkuNzExNDMgMTguOTMzNCA4LjM5NzMyIDE3LjM0NyA2Ljc0ODc0IDE2LjE2NDZMOC4xNTM0MiAxMy43NDIxQzEwLjIzNCAxNS4xNjUzIDExLjkwNjEgMTcuMTA0MiAxMy4wMDQ0IDE5LjM2NzZDMTQuMTAyOSAyMS42MzA5IDE0LjU4OTggMjQuMTQwNCAxNC40MTcgMjYuNjQ4NEgyMS45MDI3QzIyLjA3NzEgMjIuODQ5MiAyMS4yNDcyIDE5LjA3MDkgMTkuNDk2IDE1LjY5MTJDMTcuNzQ0OSAxMi4zMTE1IDE1LjEzMzggOS40NDg2MyAxMS45MjM3IDcuMzg4OEwxNC43NjM2IDIuNTQzNjJDMTQuODI2OCAyLjQzODAzIDE0LjkyOTQgMi4zNjE2IDE1LjA0OSAyLjMzMDk3QzE1LjE2ODYgMi4zMDAzNSAxNS4yOTU1IDIuMzE4MDEgMTUuNDAyMSAyLjM4MDFDMTUuNzI0NCAyLjU1NTczIDI3Ljc0MDYgMjMuNDM4NCAyNy45NjU2IDIzLjY4MDdDMjguMDA1MyAyMy43NTE1IDI4LjAyNTQgMjMuODMxNSAyOC4wMjQxIDIzLjkxMjVDMjguMDIyNyAyMy45OTM1IDI3Ljk5OTkgMjQuMDcyOCAyNy45NTc5IDI0LjE0MjNDMjcuOTE2IDI0LjIxMTcgMjcuODU2MyAyNC4yNjg5IDI3Ljc4NTEgMjQuMzA4QzI3LjcxMzggMjQuMzQ3MSAyNy42MzM1IDI0LjM2NjggMjcuNTUyMSAyNC4zNjUySDI0LjY1NzVDMjQuNjk0IDI1LjEzNjIgMjQuNjk0IDI1LjkwNTQgMjQuNjU3NSAyNi42NzI2SDI3LjU2NDNDMjcuOTMzNCAyNi42NzUxIDI4LjI5OTIgMjYuNjA0NSAyOC42NDA4IDI2LjQ2NTFDMjguOTgyMyAyNi4zMjU3IDI5LjI5MjcgMjYuMTIwMiAyOS41NTQxIDI1Ljg2MDZDMjkuODE1NCAyNS42MDA5IDMwLjAyMjMgMjUuMjkyMiAzMC4xNjMgMjQuOTUyNEMzMC4zMDM4IDI0LjYxMjQgMzAuMzc1MyAyNC4yNDgyIDMwLjM3MzcgMjMuODgwNkMzMC4zNzQxIDIzLjM5NTEgMzAuMjQzOSAyMi45MTgyIDI5Ljk5NjYgMjIuNDk5N0wxNy42MDM0IDEuMzY4NjZaTTc1LjU2ODMgMTcuMTI3Nkw2Ni41OTI3IDUuNTgzOThINjQuMzU0OFYyMS4wNTgzSDY2LjYyM1Y5LjE5OTY2TDc1Ljg1NDEgMjEuMDU4M0g3Ny44MzY2VjUuNTgzOThINzUuNTY4M1YxNy4xMjc2Wk01Mi45NjUgMTQuMjU2OEg2MS4wMTAyVjEyLjI0NjFINTIuOTU4OFY3LjU4ODY4SDYyLjAzNzlWNS41Nzc5M0g1MC42NDhWMjEuMDU4M0g2Mi4xNTM0VjE5LjA0NzVINTIuOTU4OEw1Mi45NjUgMTQuMjU2OFpNNDMuNTAyNyAxMi4yOTQ2QzQwLjM3MTEgMTEuNTQzNSAzOS40OTU0IDEwLjk1IDM5LjQ5NTQgOS41MDg1N0MzOS40OTU0IDguMjEyNDQgNDAuNjQ0NyA3LjMzNDM0IDQyLjM1OTUgNy4zMzQzNEM0My45MjEyIDcuMzc5ODMgNDUuNDI3NSA3LjkyMDkgNDYuNjU4OCA4Ljg3ODY2TDQ3Ljg3NSA3LjE2NDcxQzQ2LjMxNjIgNS45NDc2NyA0NC4zODI0IDUuMzA1NjYgNDIuNDAyMSA1LjM0Nzc5QzM5LjMyNSA1LjM0Nzc5IDM3LjE3ODQgNy4xNjQ3MSAzNy4xNzg0IDkuNzUwODFDMzcuMTc4NCAxMi41MzY4IDM5LjAwMjcgMTMuNDk5OCA0Mi4zMjMgMTQuMzA1M0M0NS4yNzg0IDE0Ljk4MzYgNDYuMTg0NSAxNS42MTM0IDQ2LjE4NDUgMTcuMDI0NkM0Ni4xODQ1IDE4LjQzNTkgNDQuOTY4MyAxOS4zMDc5IDQzLjA4OTMgMTkuMzA3OUM0MS4yMTg1IDE5LjI5OTQgMzkuNDE4NSAxOC41OTUzIDM4LjA0MiAxNy4zMzM2TDM2LjY3MzcgMTguOTYyN0MzOC40MzY4IDIwLjQ3MTYgNDAuNjg1NiAyMS4yOTkgNDMuMDEwMiAyMS4yOTQ1QzQ2LjM0MjcgMjEuMjk0NSA0OC40ODMyIDE5LjUwNzggNDguNDgzMiAxNi43NDYxQzQ4LjQ2NSAxNC40MDgzIDQ3LjA3ODQgMTMuMTU0NiA0My41MDI3IDEyLjI5NDZaTTExOC45NzUgNS41ODM5OEwxMTQuMjk5IDEyLjg1MThMMTA5LjY1MiA1LjU4Mzk4SDEwNi45NEwxMTMuMDc2IDE0Ljk0MTJWMjEuMDY0M0gxMTUuNDExVjE0Ljg2ODZMMTIxLjU5IDUuNTgzOThIMTE4Ljk3NVpNNzkuNjczIDcuNjc5NTVIODQuNzYyOVYyMS4wNjQzSDg3LjA5OFY3LjY3OTU1SDkyLjE4NzlWNS41ODM5OEg3OS42NzkxTDc5LjY3MyA3LjY3OTU1Wk0xMDIuOTg4IDE1LjAxOTlDMTA1LjMzNSAxNC4zNzE5IDEwNi42MzYgMTIuNzM2NyAxMDYuNjM2IDEwLjM5ODlDMTA2LjYzNiA3LjQyNTEgMTA0LjQ1MyA1LjU1MzczIDEwMC45MzMgNS41NTM3M0g5NC4wMjQ0VjIxLjA1MjJIOTYuMzM1MlYxNS40OTIzSDEwMC4yNThMMTA0LjE5OCAyMS4wNjQzSDEwNi44OThMMTAyLjY0MSAxNS4xMTY5TDEwMi45ODggMTUuMDE5OVpNOTYuMzI5MSAxMy41MDU5VjcuNjMxMDRIMTAwLjY4OUMxMDIuOTY0IDcuNjMxMDQgMTA0LjI2NSA4LjcwMzA4IDEwNC4yNjUgMTAuNTYyNEMxMDQuMjY1IDEyLjQyMTcgMTAyLjg3MiAxMy41MDU5IDEwMC43MTQgMTMuNTA1OUg5Ni4zMjkxWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNi43NSA2Ljc1KSIgZmlsbD0iIzE4MTIyNSIvPjwvc3ZnPg==" alt="">
 <script>
 "use strict";
+// Both entry points compose locally. Only the visitor's mail app sends mail.
+(() => {
+  const dialog = document.querySelector("#note");
+  const trigger = document.querySelector(".compose");
+  if (!dialog?.showModal || !trigger) return;
+  const form = dialog.querySelector("form");
+  const status = dialog.querySelector("output");
+  const fallback = dialog.querySelector(".manual-copy");
+  const address = dialog.querySelector("a").href;
+  trigger.hidden = false;
+  trigger.setAttribute("aria-haspopup", "dialog");
+  trigger.addEventListener("click", (event) => {
+    event.preventDefault();
+    const from = trigger.getBoundingClientRect();
+    dialog.showModal();
+    if (typeof dialog.animate !== "function" || calm.checked) return;
+    const box = dialog.getBoundingClientRect();
+    const x = from.left + from.width / 2 - box.left - box.width / 2;
+    const y = from.top + from.height / 2 - box.top - box.height / 2;
+    const seed = `translate(${x}px,${y}px) scale(0.26)`;
+    const lift = dialog.animate(
+      [
+        { transform: seed, opacity: 0 },
+        { transform: "translateY(28px) scale(.9)", opacity: 1, offset: 0.68 },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: 610, easing: "cubic-bezier(.25,.54,.25,1)" },
+    );
+    dialog.addEventListener("close", () => lift.cancel(), { once: true });
+    dialog.dispatchEvent(new Event("noteopen"));
+  });
+  dialog.querySelector(".dismiss").onclick = () => dialog.close();
+  function draft() {
+    const { topic, project, message } = form.elements;
+    const reference = project.value.trim();
+    return {
+      subject: topic.value + (reference ? " — " + reference : ""),
+      body: message.value.trim(),
+    };
+  }
+  form.oninput = () => {
+    status.textContent = "";
+    fallback.hidden = true;
+    form.elements.message.setCustomValidity("");
+  };
+  function valid() {
+    form.elements.message.setCustomValidity(
+      draft().body ? "" : "Write a message first.",
+    );
+    return form.reportValidity();
+  }
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    if (!valid()) return;
+    const { subject, body } = draft();
+    location.href =
+      address +
+      "?subject=" +
+      encodeURIComponent(subject) +
+      "&body=" +
+      encodeURIComponent(body.replaceAll("\n", "\r\n"));
+  };
+  dialog.querySelector(".copy-note").onclick = async () => {
+    if (!valid()) return;
+    const { subject, body } = draft();
+    const text = subject + "\n\n" + body;
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = "Note copied.";
+    } catch {
+      fallback.value = text;
+      fallback.hidden = false;
+      fallback.select();
+      status.textContent = "Copy the selected text below.";
+    }
+  };
+})();
+
+// Smooth the first few pixels of contact with either viewport edge.
+function contact(gap, band) {
+  return gap >= band ? gap : Math.max(0, gap + band) ** 2 / (4 * band);
+}
+
+// Keep one real, focusable button during the handoff. The second face only
+// exists for the fraction of a row where both edges are visible.
+function turnHeading(it, upper, lower, transfer) {
+  const reverse = transfer >= 0.5;
+  const heading = reverse ? lower : upper;
+  const turn = reverse ? transfer : 1 - transfer;
+  const style = it.el.style;
+  style.setProperty("--heading", heading + "px");
+  style.setProperty("--turn", turn);
+  if (turn < 1) {
+    if (!it.face) {
+      it.face = it.title.cloneNode(true);
+      it.face.classList.add("edge-face");
+      it.face.inert = true;
+      it.face.setAttribute("aria-hidden", "true");
+      it.face
+        .querySelectorAll("[id]")
+        .forEach((el) => el.removeAttribute("id"));
+      it.face.querySelector("button").setAttribute("aria-expanded", "true");
+    }
+    if (!it.face.isConnected) it.el.append(it.face);
+    it.face.style.transform = `translateY(${reverse ? upper : lower}px) scaleY(${1 - turn})`;
+  } else it.face?.remove();
+  it.el.toggleAttribute("data-reverse", reverse);
+  Object.assign(it, { reverse, heading, transfer });
+}
+
+// Article sections and the calendar have natural, variable heights. Preserve
+// the document's scroll range while progressively revealing the glass.
+function foldGlass(it, top, dock, edge, entry, auto, reversing) {
+  const { height, row, button, copy } = it;
+  const band = Math.min(12, row * 0.18);
+  const lift = auto ? Math.min(height, contact(dock - top, band)) : 0;
+  // A long chapter keeps scrolling normally until its top is in view.
+  const start = Math.max(dock, edge - height - row);
+  if (!auto || !entry || top + row >= edge) it.caught = false;
+  // Browser scroll targets are quantized even when the title is subpixel.
+  else if (entry === 1 && top <= start + 1) it.caught = true;
+  if (!it.caught || top <= start) it.returning = false;
+  else if (reversing) it.returning = true;
+  const distance = it.returning ? contact(top - start, band) : lift;
+  const transfer = it.returning ? ease(distance / row) : 0;
+  const room = Math.max(0, edge - top - row);
+  const excess = Math.max(0, height - (edge - dock));
+  const reveal = entry * (height - excess) + excess * entry ** 5;
+  const shown = it.returning ? Math.min(height, room) : reveal;
+  const exit = auto
+    ? ease(1 - (height - lift) / Math.min(110, height || 1))
+    : 0;
+  const p = entry * (1 - exit);
+  const expanded = entry > 0 && exit < 1;
+  const lower = shown;
+  if (
+    it.heading !== (transfer >= 0.5 ? lower : lift) ||
+    it.transfer !== transfer
+  ) {
+    turnHeading(it, lift, lower, transfer);
+    copy.style.translate = transfer ? "0 " + -row * transfer + "px" : "";
+  }
+  if (it.expanded !== expanded) {
+    it.expanded = expanded;
+    button.setAttribute("aria-expanded", String(expanded));
+    copy.inert = !expanded;
+  }
+  if (it.pose !== p) {
+    it.pose = p;
+    it.el.style.setProperty("--p", p);
+    it.el.style.setProperty("--shift", it.slide * p + "px");
+  }
+  const cut = Math.max(0, height - shown);
+  if (it.cut !== cut || it.lift !== lift) {
+    copy.style.clipPath =
+      cut || lift ? `inset(${lift}px 0 ${cut}px 0 round 12px)` : "";
+    it.cut = cut;
+  }
+  it.p = p;
+  it.y = top + lift - 7;
+  it.lift = lift;
+  it.distance = distance;
+  it.wrapY = top + row + shown + 4;
+  // During a reverse fold, release the branch with the last visible
+  // glass, even when the original entry animation was much shorter.
+  const depth = shown - lift;
+  const rim = it.returning ? ease(depth / Math.min(110, height || 1)) : p;
+  it.wrap = auto ? ease((rim - 0.62) / 0.38) * ease(depth / 64) : 0;
+  it.pressure = (it.returning ? -1 : 1) * ease(distance / 56) * rim;
+  it.activity = auto ? Math.sin(Math.PI * p) : 0;
+  it.hook = it.left + it.width * (0.22 + p * 0.29);
+  it.grip = 0;
+  return cut;
+}
+
 /**
  * Live readouts for the dev frame-rate meter (src/devFpsMeter.ts). Modules write a line under
  * their own key, guarded by `import.meta.env.DEV` so production builds drop the calls.
@@ -2359,7 +2943,8 @@ function attractSurface(lines, field, strength, anchor) {
   const { x, y, touch } = field;
   const reach = touch ? 108 + 30 * ease(strength) : 135;
   let distance = reach,
-    nearest = null;
+    nearest = null,
+    material = 0;
   const falloff = (d) => ease(1 - d / reach);
   for (let i = 0; i < lines.length; i += 8) {
     // Skip the dot products and square roots for segments outside the field.
@@ -2383,6 +2968,15 @@ function attractSurface(lines, field, strength, anchor) {
         lines[i + 5] * t,
     );
     if (gap >= reach) continue;
+    // Integrate nearby stroke area, not segment count. A long tapered
+    // strand should contribute the same amount after resampling it.
+    if (strength > 0 && gap < 52) {
+      const r = lines[i + 4] * (1 - t) + lines[i + 5] * t;
+      const length = Math.hypot(dx, dy);
+      const nearby = Math.min(t * length, 44) + Math.min((1 - t) * length, 44);
+      const area = length < 0.1 ? Math.PI * r * r : 2 * r * nearby;
+      material += area * ease(1 - gap / 52);
+    }
     for (let j = 0; j <= 2; j += 2) {
       const a = x - lines[i + j],
         b = y - lines[i + j + 1];
@@ -2405,7 +2999,75 @@ function attractSurface(lines, field, strength, anchor) {
       };
     }
   }
+  if (nearest) nearest.density = Math.sqrt(material / (material + 1650));
   return nearest;
+}
+
+// Two streams split under the glass and climb its rounded edges. Distances
+// are measured along the rim so tall and wide forms have the same rhythm.
+function noteVines(box, growth, time, chain, bead, crown, leaf) {
+  const { sin, cos, PI } = Math;
+  const half = box.width / 2,
+    cx = box.left + half;
+  const radius = Math.min(24, half * 0.24);
+  const flat = half - radius,
+    turn = (PI * radius) / 2;
+  const side = box.height - 2 * radius;
+  const length = 2 * (flat + turn) + side;
+  const thickness = Math.min(8, half / 28) * ease(growth * 6);
+  for (const sign of [-1, 1]) {
+    const advance = growth + sign * 0.033 * sin(PI * growth);
+    const front = advance * length;
+    // Trace half the outline from bottom center up to the top seam.
+    function at(d) {
+      let x, y, angle;
+      if (d < flat) {
+        x = d;
+        y = box.bottom;
+        angle = PI / 2;
+      } else if (d < flat + turn) {
+        angle = PI / 2 - (d - flat) / radius;
+        x = flat + radius * cos(angle);
+        y = box.bottom - radius + radius * sin(angle);
+      } else if (d < flat + turn + side) {
+        x = half;
+        y = box.bottom - radius - (d - flat - turn);
+        angle = 0;
+      } else if (d < length - flat) {
+        angle = (length - flat - d) / radius - PI / 2;
+        x = flat + radius * cos(angle);
+        y = box.top + radius + radius * sin(angle);
+      } else {
+        x = length - d;
+        y = box.top;
+        angle = -PI / 2;
+      }
+      const wave = sin(d / 29 + sign * time) + 0.48 * cos(d / 13 - time);
+      const lift = thickness * (0.44 + 0.38 * wave);
+      return [
+        cx + sign * (x + lift * cos(angle)),
+        y + lift * sin(angle),
+        thickness * (0.85 + 0.16 * wave),
+        sign > 0 ? angle : PI - angle,
+      ];
+    }
+    chain(Math.ceil(front / 8) || 1, (t) => at(front * t));
+    const [x, y, r, normal] = at(front);
+    const surge = sin(PI * advance);
+    bead(x, y, r * (1.2 + surge));
+    if (surge > 0.04)
+      crown(x, y, r, normal, 2.4, 9, thickness * 4 * surge, sign, surge);
+    // Stagger the small leaves and crests behind the leading bead.
+    for (let i = 0; i < 7; i++) {
+      const d = length * (0.09 + 0.137 * i + sign * 0.021 * (i % 3));
+      const size = thickness * ease((front - d) / 52);
+      if (size < 0.3) break;
+      const [u, v, , a] = at(d);
+      bead(u, v, size * 1.35);
+      crown(u, v, size, a, 2.7, 9, size * 2.1, i + sign);
+      if (i % 2 === 0) leaf(u, v, a - sign * 1.04, size * 4.8, i);
+    }
+  }
 }
 
 function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
@@ -2448,6 +3110,30 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     clearTimeout(timer);
     if (!raf && render && !document.hidden) raf = requestAnimationFrame(frame);
   }
+  const note = document.querySelector("#note");
+  let noteStart, noteBox, retreat;
+  // Copy feedback and the manual copy field can change the settled form size.
+  if (note && typeof ResizeObserver === "function")
+    new ResizeObserver(() => {
+      if (note.open) wake();
+    }).observe(note);
+  note?.addEventListener("noteopen", () => {
+    cancel();
+    noteStart = performance.now();
+    retreat = noteBox = null;
+    wake();
+  });
+  note?.addEventListener("close", () => {
+    if (note.open) return;
+    cancel();
+    if (!noteBox || calm.checked) {
+      noteStart = noteBox = retreat = null;
+      return;
+    }
+    const now = performance.now();
+    retreat = { at: now, from: clamp((now - noteStart) / 740) };
+    wake();
+  });
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     render = null;
@@ -2468,6 +3154,19 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     wake();
   }
   function attract(x, y, touch) {
+    // Once a finger catches the frame, follow the rim when it slips
+    // slightly inside the opaque paper. Keep the peaks visible there.
+    if (note?.open && noteBox && touch) {
+      const { left, right, top, bottom } = noteBox;
+      const nearest = Math.min(x - left, right - x, y - top, bottom - y);
+      if (nearest >= 0 && nearest < 72) {
+        const push = (nearest + 3) * ease((72 - nearest) / 32);
+        if (nearest === x - left) x -= push;
+        else if (nearest === right - x) x += push;
+        else if (nearest === y - top) y -= push;
+        else y += push;
+      }
+    }
     magnet = { x, y, touch };
     if (touch) {
       document.body.classList.add("magnetic");
@@ -2476,6 +3175,10 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     wake();
   }
   function excluded(e) {
+    // Native modal backdrops target the dialog itself. Let the glass rim
+    // and backdrop catch a magnet, but leave editing and selection alone.
+    if (note?.open)
+      return e.target.closest("label,button,input,select,textarea,a,p,output");
     return e.target.closest("header,nav,a,input,button:not(.row)");
   }
   addEventListener(
@@ -2491,14 +3194,14 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         y: e.clientY,
         row: e.target.closest(".row"),
       });
-      hold = setTimeout(() => {
+      const engage = () => {
         if (pointer !== candidate) return;
         // Only claim a phone gesture that began within reach of liquid.
         // Probe at zero strength so hit testing never moves the geometry.
         if (
           e.pointerType === "touch" &&
           !attractSurface(
-            segments.subarray(0, segmentEnd),
+            segments.subarray(note?.open ? noteOffset : 0, segmentEnd),
             { ...candidate, touch: true },
             0,
           )
@@ -2509,7 +3212,19 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         birth = -2000;
         attract(candidate.x, candidate.y, true);
         if (candidate.row) suppress = candidate.row;
-      }, 270);
+      };
+      if (
+        note?.open &&
+        e.pointerType === "touch" &&
+        e.target === note &&
+        noteBox &&
+        (e.clientX < noteBox.left ||
+          e.clientX > noteBox.right ||
+          e.clientY < noteBox.top ||
+          e.clientY > noteBox.bottom)
+      )
+        engage();
+      else hold = setTimeout(engage, 270);
     },
     { passive: true },
   );
@@ -2517,6 +3232,10 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     "pointermove",
     (e) => {
       if (e.pointerType === "mouse" && !pointer) {
+        if (note?.open && excluded(e)) {
+          if (magnet) cancel();
+          return;
+        }
         attract(e.clientX, e.clientY, false);
       } else if (pointer?.id === e.pointerId) {
         if (magnet?.touch) attract(e.clientX, e.clientY, true);
@@ -2575,6 +3294,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
   // Reuse the staging buffer. A full bloom adds about a thousand segments
   // while the visitor is scrolling or holding a magnet over the flower.
   let segments = new Float32Array(2048 * 8),
+    noteOffset = 0,
     segmentEnd = 0;
   const springs = items.map(() => ({
     prev: 0,
@@ -2679,6 +3399,8 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
     // A moving crest pools material at a wide base. Neighboring peaks
     // rise in sequence and fan out from the same point of attraction.
     function crown(x, y, r, angle, span, n, len, seed, force = 0) {
+      // Small beads can't sustain the same peaks as a pooled branch.
+      len = Math.min(len, r * (2.3 + force * 0.65));
       const phase = time * (1.4 + sw(seed) * 0.7) + seed * 3;
       const lean = sin(phase * 0.9) * (0.125 + 0.16 * force);
       const count = quality < 0.8 ? Math.max(4, n - 2) : n;
@@ -2853,7 +3575,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       const direction = it.reverse ? -1 : 1;
       const y = it.reverse ? it.wrapY : it.y;
       const spring = springs[i];
-      if (y < -100 || y > h + 80 || y > stop + 1) {
+      if (it.offstage || y < -100 || y > h + 80 || y > stop + 1) {
         spring.prev = p;
         spring.load = spring.shift = spring.velocity = 0;
         continue;
@@ -3003,7 +3725,7 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
       if (it.wrap > 0 && prune < 0.2) {
         const height = it.wrapY - it.y;
         const reach = it.wrap * (1 - ease(prune * 5));
-        const right = side + view.width + (small ? 3 : 5);
+        const right = (it.left ?? side) + view.width + (small ? 3 : 5);
         const corner = Math.min(16, height * 0.2);
         const width = right - trunkX(it.reverse ? it.y : it.wrapY);
         const lead = right - tip;
@@ -3080,18 +3802,31 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         }
       }
     }
-    if (view.activityH) {
-      const y = view.activityTop - scrollY + 36;
-      if (y >= -30 && y <= h + 30) {
-        const x = trunkX(y),
-          grow = ease((h - y) / (h * 0.55));
-        const width = side + view.width * (0.26 + 0.7 * grow) - x;
-        const activityY = (t) =>
-          y + 2 * sin(12 * t + time * 0.6) - (small ? 18 : 29) * ease(t * 3);
-        chain(42, (t) => [x + width * t, activityY(t), 1.3 + (1 - t) * 2.2]);
-        bead(x, y, unit * 1.2);
-        leaf(x, y, -0.65, unit * 2, 21);
-        bead(x + width, activityY(1), 4, 1);
+    // Each row grows out of the stem and passes through the icon centers.
+    // Only the liquid sways. Labels and link hit targets stay fixed.
+    for (const row of view.studyRows ?? []) {
+      if (!view.activityVisible) break;
+      const y = view.indexTop + row.y;
+      if (y < -60 || y > h + 50) continue;
+      let x = trunkX(y + 23),
+        from = y + 23;
+      bead(x, from, unit * 0.92);
+      for (const [j, to] of row.centers.entries()) {
+        const wave = (j % 2 ? 1 : -1) * (small ? 6 : 10);
+        const mid = (to + x) / 2;
+        chain(16, (t) => [
+          x + (to - x) * t,
+          from +
+            (y - from) * ease(t) +
+            Math.sin(PI * t) * (wave + 1.7 * sin(time + t * 6 + j)),
+          (small ? 2.5 : 3.4) * (1 + 0.55 * cos(2 * PI * t)),
+        ]);
+        if (to - x > 72 && j % 2)
+          leaf(mid, y + wave, -0.72, small ? 14 : 21, j);
+        bead(to, y, 23, 0.3);
+        crown(to, y, 21, -1.3, 1.75, 7, 9, j + row.y);
+        x = to;
+        from = y;
       }
     }
     // The trunk bends toward the contact flower underneath its petals.
@@ -3120,19 +3855,34 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
         Math.hypot(pull.x - bloom.x, pull.y - bloom.y) > bloom.r * 1.3 + 135);
     orbits?.(bloom, now, drifting);
     if (flowering) liquidFlower(bloom, time, seg, bead, 1, !drifting);
+    noteOffset = used;
+    if (noteStart != null && !calm.checked) {
+      // The animated dialog's actual client rect follows the keyboard, browser
+      // toolbar and orientation. Keep the last visible bounds for retraction.
+      const phase = retreat
+        ? retreat.from - (now - retreat.at) / 340
+        : (now - noteStart) / 740;
+      if (note.open && (phase < 1 || high || !noteBox))
+        noteBox = note.getBoundingClientRect();
+      if (noteBox && phase > 0)
+        noteVines(noteBox, ease(phase), time, chain, bead, crown, leaf);
+      if (retreat && phase <= 0) noteStart = noteBox = retreat = null;
+      else if (retreat || phase < 1) activeUntil = now + 80;
+    }
     if (pull && strength > 0.01) {
       const anchor =
         finale && y0 > -70 && Math.abs(pull.x - view.rootX) < 190
           ? { x: view.rootX, y: view.originY - scrollY }
           : null;
       const hit = attractSurface(
-        segments.subarray(0, used),
+        segments.subarray(note?.open ? noteOffset : 0, used),
         pull,
         strength,
         anchor,
       );
       if (hit && hit.amount > 0.025) {
-        const r = (pull.touch ? 22 : 12) * hit.amount;
+        const scale = 0.15 + 1.25 * hit.density ** 2;
+        const r = (pull.touch ? 22 : 13) * hit.amount * scale;
         bead(hit.x, hit.y, r);
         crown(
           hit.x,
@@ -3140,8 +3890,8 @@ function startFluid(canvas, { items, calm, getView, scenes, finale, stats }) {
           r,
           -1.5,
           tau - 0.32,
-          16,
-          (pull.touch ? 30 : 17) * hit.amount,
+          Math.round(7 + 11 * hit.density),
+          r * 1.5,
           4,
           0.95,
         );
@@ -6068,8 +6818,10 @@ function calendar({ start, days }) {
       fmt(i) + ", " + (g + l) + " combined, GitHub " + g + ", GitLab " + l,
     );
     el.tabIndex = -1;
-    el.onpointerenter = (e) => {
-      if (e.pointerType === "mouse") select(i);
+    // Moving the entire calendar past a stationary cursor during a fold
+    // must not change the day the visitor selected.
+    el.onpointermove = (e) => {
+      if (e.pointerType === "mouse" && i !== selected) select(i);
     };
     el.onfocus = el.onclick = () => select(i);
     el.onkeydown = (e) => {
@@ -6193,6 +6945,86 @@ const items = [...document.querySelectorAll("article")].map((el, i) => {
   return item;
 });
 calendar({"start":"2025-12-22","days":[[5,0],[2,0],[0,0],[0,0],[0,0],[1,0],[1,0],[17,0],[0,0],[5,0],[12,0],[5,0],[11,0],[3,0],[2,0],[4,0],[3,0],[3,0],[2,0],[6,0],[3,0],[2,0],[6,0],[5,0],[4,0],[11,0],[0,0],[5,0],[6,0],[3,0],[14,0],[2,0],[13,0],[11,0],[5,0],[2,0],[2,0],[2,0],[1,0],[1,0],[1,0],[2,0],[1,0],[2,0],[4,0],[1,0],[2,0],[2,0],[2,0],[1,0],[3,0],[2,0],[2,0],[3,0],[3,0],[4,0],[1,0],[2,0],[8,0],[7,0],[5,0],[4,0],[1,0],[1,0],[8,0],[8,0],[7,0],[4,0],[4,0],[2,0],[4,0],[6,0],[1,0],[1,0],[8,0],[3,0],[4,0],[2,0],[4,0],[1,0],[1,0],[3,0],[0,0],[2,0],[1,0],[3,0],[3,0],[6,0],[3,0],[3,0],[43,0],[15,0],[7,0],[6,0],[7,0],[5,0],[2,0],[2,0],[0,0],[1,0],[1,0],[6,0],[4,0],[1,0],[0,0],[1,0],[1,0],[3,0],[2,0],[2,0],[4,0],[1,0],[0,0],[0,0],[2,0],[5,0],[2,0],[0,0],[0,0],[0,0],[1,0],[2,0],[0,0],[1,0],[1,0],[4,0],[5,0],[2,0],[4,0],[2,0],[0,0],[3,0],[0,0],[4,0],[4,0],[5,0],[0,0],[1,0],[1,0],[0,0],[0,0],[13,0],[6,0],[11,0],[5,0],[8,0],[0,0],[3,0],[0,0],[1,0],[0,0],[1,0],[1,0],[1,0],[0,0],[1,0],[1,0],[7,0],[8,0],[1,0],[9,0],[0,0],[4,0],[6,0],[3,0],[4,0],[0,0],[0,0],[1,0],[0,0],[7,0],[0,0],[4,0],[0,0],[0,0],[2,0],[2,0],[3,0],[6,0],[20,0],[1,0],[2,0],[7,0],[1,0],[2,0],[4,0],[1,0],[0,0],[0,0],[0,0],[3,0],[6,0],[5,0],[3,0],[8,0],[2,0],[0,0],[5,0],[4,0],[8,0],[5,0],[6,0],[5,0],[5,0],[2,0],[14,0],[4,0],[8,0],[10,0],[7,0],[5,0],[1,0],[1,0],[1,0],[1,0],[0,0],[7,0],[4,0],[0,0],[4,0],[2,0],[2,0],[5,0],[9,0],[1,0],[1,0],[5,0],[14,0],[9,0],[0,0],[10,0],[11,0],[2,0],[5,0],[1,0],[3,0],[17,0],[15,0],[3,0],[1,0],[4,0],[6,0],[1,0],[2,0],[4,0],[2,0],[5,0],[6,0],[5,0],[5,0],[13,0],[3,0],[4,0],[7,0],[1,0],[2,0],[4,0],[34,0],[17,0],[3,0],[3,0],[22,0],[6,0],[11,0],[12,0],[8,0],[3,0],[7,0],[5,0],[0,0],[15,0],[6,0],[1,0],[14,0],[7,0],[19,0],[14,0],[10,0],[18,0],[11,0],[3,0],[1,0],[11,0],[7,0],[3,0],[15,0],[11,0],[4,0],[11,0],[25,0],[5,0],[30,0],[7,0],[2,0],[9,0],[4,0],[25,0],[19,0],[24,0],[5,0],[0,0],[15,0],[35,0],[27,0],[6,0],[28,0],[64,0],[3,0],[55,0],[23,0],[41,0],[22,0],[51,0],[2,0],[47,0],[113,0],[22,0],[14,17],[5,30],[1,18],[0,5],[0,0],[0,10],[0,43],[148,18],[129,25],[4,33],[112,2],[108,68],[21,14],[222,90],[51,0],[48,21],[17,8],[42,57],[31,2],[34,10],[24,13],[33,18],[0,2],[11,27],[37,0],[0,0],[30,0],[0,29],[0,9],[0,35],[0,41],[0,20],[0,5],[0,20],[0,34],[0,25],[0,84],[0,67],[0,13],[0,11],[0,37],[0,111],[0,112],[2,99],[6,18],[0,8],[0,10],[0,25]]});
+const tracker = {
+  y: 0,
+  p: 0,
+  el: $(".calendar-panel"),
+  title: $(".activity-title"),
+  button: $(".activity-title button"),
+  copy: $("#calendar"),
+  index: $("#case-studies"),
+};
+function measureActivity() {
+  const { el, title, button, copy, index } = tracker;
+  const label = button.firstElementChild;
+  tracker.row = parseFloat(getComputedStyle(title).height);
+  tracker.left = view.left;
+  tracker.width = view.width;
+  tracker.slide = Math.max(
+    0,
+    (button.clientWidth - label.offsetWidth) / 2 - label.offsetLeft,
+  );
+  tracker.height = copy.getBoundingClientRect().height;
+  tracker.offset = el.offsetTop;
+  tracker.indexOffset = index.offsetTop;
+  tracker.pose = null;
+  const origin = index.getBoundingClientRect().top;
+  view.studyRows = [];
+  for (const icon of index.querySelectorAll("svg")) {
+    const rect = icon.getBoundingClientRect();
+    const y = rect.top + rect.height / 2 - origin;
+    if (Math.abs(y - (view.studyRows.at(-1)?.y ?? -100)) > 2)
+      view.studyRows.push({ y, centers: [] });
+    view.studyRows.at(-1).centers.push(rect.left + rect.width / 2);
+  }
+}
+function paintActivity(top, edge, reversing) {
+  tracker.offstage = !view.activityVisible;
+  if (tracker.offstage) {
+    tracker.caught = tracker.returning = false;
+    if (tracker.pose !== 0) {
+      tracker.el.style.setProperty("--shift", "0px");
+      tracker.pose = 0;
+    }
+    tracker.y = tracker.p = 0;
+    return;
+  }
+  const dock = view.inset;
+  const heading = top + tracker.offset;
+  const enabled = !calm.checked && !persistent;
+  const entry = tracker.copy.hidden
+    ? 0
+    : !enabled
+      ? 1
+      : ease(
+          (edge - tracker.row - heading) /
+            Math.max(1, (edge - dock - tracker.row) * 0.65),
+        );
+  const cut = foldGlass(
+    tracker,
+    heading,
+    dock,
+    edge,
+    entry,
+    enabled && !tracker.copy.hidden,
+    reversing,
+  );
+  if (tracker.lastCut !== cut) {
+    tracker.index.style.translate = cut ? "0 " + -cut + "px" : "";
+    tracker.lastCut = cut;
+  }
+  view.indexTop = top + tracker.indexOffset - cut;
+}
+tracker.button.onclick = () => {
+  stop();
+  const target = view.activityTop + tracker.offset - view.inset;
+  tracker.copy.hidden = tracker.expanded;
+  route();
+  if (tracker.copy.hidden) {
+    scrollTo(0, Math.min(scrollY, target));
+    paint();
+  } else travel(target);
+};
 const finale = createFinale();
 const scenes = items.map(createScene);
 const scene = scenes[0];
@@ -6258,7 +7090,9 @@ function measure() {
     const css = $("#blocks").style;
     css.setProperty("--panel", available + "px");
     const heights = items.map(
-      (it) => it.pane.querySelector(".story").offsetHeight,
+      (it) =>
+        it.pane.querySelector(".story").offsetHeight +
+        it.pane.querySelector(".facts").offsetHeight,
     );
     items.forEach((it, i) =>
       it.pane.style.setProperty("--copy", heights[i] + "px"),
@@ -6269,7 +7103,9 @@ function measure() {
     // Leave the navigation strip outside the glass, including at landings.
     it.paneH = it.pane.getBoundingClientRect().height;
     it.size = it.paneH + 14 + rail;
-    it.row = it.button.offsetHeight;
+    // Keep fractional svh heights. Rounding each row separately shifts
+    // the calendar and its vine by several pixels on a short screen.
+    it.row = parseFloat(getComputedStyle(it.button).height);
     it.offset = it.call.offsetLeft;
     it.center = it.offset + it.call.offsetWidth / 2;
   }
@@ -6298,6 +7134,7 @@ function route() {
   }
   view.activityTop = top;
   view.activityH = $("#activity").getBoundingClientRect().height;
+  measureActivity();
   top += view.activityH;
   $("#end").style.minHeight = "";
   const tail = finale.measure();
@@ -6335,10 +7172,6 @@ function layout(preserve = true) {
         : fraction * items[0].land,
     );
   paint();
-}
-// Round off the transition between free travel and an edge constraint.
-function contact(gap, band) {
-  return gap >= band ? gap : Math.max(0, gap + band) ** 2 / (4 * band);
 }
 // Size the cards with svh, but follow the actual fixed rail as the
 // toolbar moves. Read its position only once, before writing any heights.
@@ -6475,17 +7308,10 @@ function paint() {
       it.pushUp !== push
     ) {
       const style = it.el.style;
-      style.setProperty("--heading", heading + "px");
-      const turn = reverse ? transfer : 1 - transfer;
-      style.setProperty("--turn", turn);
-      if (turn < 1) {
-        if (!it.face.isConnected) it.el.append(it.face);
-        it.face.style.transform = `translateY(${reverse ? upper : lower}px) scaleY(${1 - turn})`;
-      } else if (it.face.isConnected) it.face.remove();
+      turnHeading(it, upper, lower, transfer);
       style.setProperty("--rise", rise + push + "px");
       style.setProperty("--cut", cut + "px");
-      it.el.toggleAttribute("data-reverse", reverse);
-      Object.assign(it, { heading, transfer, cut, pushUp: push });
+      Object.assign(it, { cut, pushUp: push });
     }
     // Release the previous pane behind the fading title. Its border
     // must move with its clip, including when the artwork exceeds 100vh.
@@ -6544,9 +7370,10 @@ function paint() {
   $("#bar").style.visibility = y >= items[0].land - 10 ? "hidden" : "visible";
   fold.disabled = $("#mobileFold").disabled =
     y < 1 && !items.some((it) => it.entry > 0 || it.manual);
-  $("#end").style.visibility = y > items.at(-1).land - 2 ? "visible" : "hidden";
-  $("#activity").style.visibility =
-    y > items.at(-1).land - 2 ? "visible" : "hidden";
+  view.activityVisible = y > items.at(-1).land - 2;
+  $("#end").style.visibility = $("#activity").style.visibility =
+    view.activityVisible ? "visible" : "hidden";
+  paintActivity(top, edge, reversing);
   finale.update(top + view.activityH, y, visibleHeight);
   // A single visible section owns the animation budget, even in Keep open.
   let active = -1,
@@ -6663,6 +7490,7 @@ function reset(reveal = false) {
         delete it.override;
       }
       scenes.forEach((player) => player.stop(calm.checked ? 1 : 0));
+      tracker.copy.hidden = false;
       route();
       if (reveal) revealRoots();
       $(".intro").focus({ preventScroll: true });
@@ -6814,7 +7642,7 @@ document.body.classList.add("interactive");
 layout();
 motion();
 wake = startFluid($("#vine"), {
-  items,
+  items: [...items, tracker],
   calm,
   getView: () => view,
   scenes,
@@ -6835,6 +7663,7 @@ document.fonts.ready.then(() => {
 
 </script>
 </body></html>
+
 <!--
 Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)
 
