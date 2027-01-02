@@ -14,15 +14,14 @@ const { build } = requireSite("esbuild");
 const out = "dist/vine";
 const pageLink = (slug) => "../" + slug + "/index.html";
 
-// Case studies share cached assets. Refresh their URLs whenever the
-// theme or renderer changes, even for visitors with an older cached copy.
+// Keep the canonical files available, but refresh links when their bytes change.
+export function versioned(name, contents) {
+  return name + "?v=" + createHash("sha256").update(contents).digest("hex").slice(0, 12);
+}
+
 async function caseAsset(name, contents) {
   await writeFile(out + "/" + name, contents);
-  const version = createHash("sha256")
-    .update(contents)
-    .digest("hex")
-    .slice(0, 12);
-  return "../../" + name + "?v=" + version;
+  return "../../" + versioned(name, contents);
 }
 
 // Use the original renderer and theme variables only on the portfolio page.
@@ -58,6 +57,7 @@ async function buildSky(load) {
 
 export async function buildCases({
   home,
+  resume,
   projects,
   manifest,
   note,
@@ -68,6 +68,8 @@ export async function buildCases({
   licenses,
 }) {
   const sky = await buildSky(load);
+  const skyScript = versioned("sky.js", readFileSync(out + "/sky.js"));
+  const skyStyle = versioned("sky.css", readFileSync(out + "/sky.css"));
   const identity = home.match(/<div class="identity">([\s\S]*?)<\/div>/)[1];
   const names = new Map(manifest.map((p) => [p.slug, p.name]));
   const sources = new Map(
@@ -135,7 +137,10 @@ export async function buildCases({
           if (file.includes("..") || file.includes("\\"))
             throw Error("Bad media path");
           files.add(file);
-          return attr + '="../../media/' + file + '"';
+          const url = file.endsWith(".png")
+            ? versioned(file, readFileSync("../../media/" + file))
+            : file;
+          return attr + '="../../media/' + url + '"';
         },
       )
       .replaceAll('"../games/ossg/', '"../../games/ossg/')
@@ -155,7 +160,7 @@ export async function buildCases({
       .replaceAll("<img src=", '<img loading="lazy" src=')
       // Reserve the layout before lazy screenshots enter the viewport.
       .replace(
-        /<img [^>]*src="\.\.\/\.\.\/media\/([^"]+\.png)"[^>]*>/gi,
+        /<img [^>]*src="\.\.\/\.\.\/media\/([^"]+\.png)(?:\?v=[a-f0-9]+)?"[^>]*>/gi,
         (tag, file) => {
           if (/\bwidth=/.test(tag)) return tag;
           const image = readFileSync("../../media/" + file);
@@ -214,7 +219,7 @@ export async function buildCases({
 ${metadata(slug, title, summary)}
 <link rel="stylesheet" href="${stylesheet}">
 <script defer src="${script}"></script>
-${portfolio ? '<link rel="stylesheet" href="../../sky.css"><script defer src="../../sky.js"></script>' : ""}
+${portfolio ? `<link rel="stylesheet" href="../../${skyStyle}"><script defer src="../../${skyScript}"></script>` : ""}
 ${slug === "ossg" ? '<script defer src="../../player.js"></script>' : ""}
 </head>
 <body>
@@ -240,7 +245,7 @@ ${body}
 <div class="study-contact">
   <a class="compose" href="mailto:contact@jeremyb.dev?subject=${encodeURIComponent(name)}">Ask about ${escape(name)} ↗</a>
   <a href="mailto:contact@jeremyb.dev">contact@jeremyb.dev</a>
-  <a href="../../docs/JeremyB_Resume.pdf">Résumé (PDF)</a>
+  <a href="../../${resume}">Résumé (PDF)</a>
 </div>
 <footer>
 <a class="back" href="${back}">return <em>portfolio</em></a>

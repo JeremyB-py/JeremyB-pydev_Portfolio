@@ -32,6 +32,8 @@ try {
     page.setDefaultTimeout(5000);
     await page.context().setOffline(true);
     await page.goto(home);
+    const resume = await page.locator("a.resume").getAttribute("href");
+    assert.match(resume, /^docs\/JeremyB_Resume\.pdf\?v=[a-f0-9]{12}$/);
     const expectedPalette = await page.evaluate(palette);
     assert(expectedPalette.every(Boolean));
     const index = page.locator("#case-studies a");
@@ -147,9 +149,13 @@ try {
         const broken = refs.filter(
           (v) => v.startsWith("#") && !document.getElementById(v.slice(1)),
         );
-        for (const name of ["case.css", "case.js"]) {
+        for (const name of ["case.css", "case.js", "docs/JeremyB_Resume.pdf"]) {
           if (!refs.some((v) => v.startsWith("../../" + name + "?v=")))
             broken.push("Unversioned " + name);
+        }
+        for (const v of refs) {
+          if (/^\.\.\/\.\.\/(?:sky\.(?:js|css)|media\/.+\.png)$/.test(v))
+            broken.push("Unversioned " + v);
         }
         const files = refs
           .map((v) => new URL(v, location.href))

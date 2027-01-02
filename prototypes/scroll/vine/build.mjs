@@ -1,7 +1,7 @@
 import { metadata } from "./metadata.mjs";
 import { readFile, writeFile, mkdir, cp } from "node:fs/promises";
 import { stripTypeScriptTypes } from "node:module";
-import { buildCases } from "./cases.mjs";
+import { buildCases, versioned } from "./cases.mjs";
 import { studyIndex, studyList } from "./work.mjs";
 import { artwork } from "../art.mjs";
 
@@ -191,7 +191,12 @@ if (
 const publicDir = "../../site/public/";
 const mark = (await load(publicDir + "favicon.svg")).trim();
 const sentry = (await readFile("vine/sentry-wordmark.svg")).toString("base64");
-const home = (await load("vine/index.html")).replace("<!--MARK-->", () => mark);
+const resumeFile = "docs/JeremyB_Resume.pdf";
+const resumeBytes = await readFile("../../docs/JeremyB_Full-Stack_Engineer_Resume.pdf");
+const resume = versioned(resumeFile, resumeBytes);
+const home = (await load("vine/index.html"))
+  .replace("<!--MARK-->", () => mark)
+  .replace(resumeFile, resume);
 const page =
   home
     .replace("<!--METADATA-->", () => metadata())
@@ -214,6 +219,7 @@ await writeFile("dist/vine/index.html", page);
 
 await buildCases({
   home,
+  resume,
   projects,
   manifest: studies,
   note,
@@ -236,7 +242,5 @@ for (const path of [
 }
 // Give shared links a fresh image URL while preserving the original one.
 await cp(publicDir + "og-image.png", "dist/vine/og-vine.png");
-await cp(
-  "../../docs/JeremyB_Full-Stack_Engineer_Resume.pdf",
-  "dist/vine/docs/JeremyB_Resume.pdf",
-);
+await mkdir("dist/vine/docs", { recursive: true });
+await writeFile("dist/vine/" + resumeFile, resumeBytes);
