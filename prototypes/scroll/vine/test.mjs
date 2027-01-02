@@ -65,7 +65,7 @@ try {
     const initial = await status();
     console.log(width, initial.live ? "WebGL" : "fallback");
     assert.equal(initial.width, width);
-    assert.equal(initial.rows.length, 6);
+    assert.equal(initial.rows.length, 7);
     const stories = await page.evaluate(() =>
       items.map(({ pane }) => ({
         command: pane.querySelector("code").textContent,
@@ -227,7 +227,7 @@ try {
       assert.equal(await page.locator(".replay").count(), 0);
     }
     if (width === 390) {
-      for (let i = 1; i < 6; i++) {
+      for (let i = 1; i < initial.rows.length; i++) {
         await page.locator("nav button").nth(i).tap();
         await settled();
         await page.waitForFunction(
@@ -278,7 +278,7 @@ try {
           ]);
         }
         // Check each story at the pause and the payoff, then resume from
-        // that state. Only the final decision should withdraw its branch.
+        // that state. Only Likely Cause should withdraw its branch.
         const phases = await page.evaluate((i) => {
           const player = scenes[i],
             panel = items[i].pane;
@@ -303,6 +303,7 @@ try {
               "Tangled changes",
               "Wrong format",
               "Check the alternatives",
+              "Find the gap",
             ][i],
         );
         assert.equal(
@@ -315,6 +316,7 @@ try {
               "One growing vine",
               "Tools connected",
               "Project shelved",
+              "One continuous path",
             ][i],
         );
         assert.equal(phases[2], i === 5 ? 1 : 0);
@@ -333,7 +335,7 @@ try {
         );
       }
       await move(first.land + 1);
-      console.log("Five project jumps and automatic playback passed");
+      console.log("Project jumps and automatic playback passed");
     }
     await move(first.land + first.size * 0.52);
     const held = await status();
@@ -606,7 +608,7 @@ try {
         };
       });
     await page.goto(url);
-    assert.equal(await page.locator("article").count(), 6);
+    assert.equal(await page.locator("article").count(), 7);
     if (js) {
       await page.locator("#start").click();
       await page.waitForFunction(() => !moving);

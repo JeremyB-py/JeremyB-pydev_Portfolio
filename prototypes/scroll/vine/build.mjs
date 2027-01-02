@@ -14,8 +14,8 @@ const projects = [
     key: "trellan",
     thought: "look at the root",
     title: "Fix the root cause.",
-    text: "I traced several seemingly unrelated bugs to one piece of shared code.",
-    detail: "One change fixed them all.",
+    text: "Several bug reports looked like separate fixes.",
+    detail: "I traced them to the same code. One change fixed them all.",
     phases: ["Patch a symptom", "Trace the cause", "One shared fix"],
     alt: "A cursor keeps dragging pieces of a house made of code back down. A turquoise drop builds a roof that holds the whole house together.",
   },
@@ -78,6 +78,18 @@ const projects = [
     detail: "I shelved the app, but the debugging experience stayed with me.",
     phases: ["Health checks", "Check the alternatives", "Project shelved"],
     alt: "Web, API and database checks assemble one at a time. A drop lands and reveals Sentry’s free plan on the right. Likely Cause settles on the Experience shelf on the left.",
+  },
+  {
+    name: "CinderSpark",
+    desc: "Interactive studio site",
+    slug: "cinderspark",
+    key: "spark",
+    thought: "follow the spark",
+    title: "Follow the spark.",
+    text: "I mapped the whole flight, then lost sight of the spark at each planet.",
+    detail: "I joined the paths so you can follow it even in reverse.",
+    phases: ["Plot the flight", "Find the gap", "One continuous path"],
+    alt: "A spark flies from a campfire to a gap in a planet’s orbit. A drop joins the paths and the spark sweeps around the planet.",
   },
 ];
 const studies = studyList(
@@ -186,6 +198,7 @@ const page =
     .replace("/*STYLE*/", () => css + homeCSS)
     .replace("SENTRY_WORDMARK", () => "data:image/svg+xml;base64," + sentry)
     .replace("<!--LIST-->", () => list)
+    .replace("<!--TOTAL-->", String(projects.length).padStart(2, "0"))
     .replace("<!--ACTIVITY-->", () => activity)
     .replace("<!--CASE-STUDIES-->", () => studyIndex(studies))
     .replace("<!--NOTE-->", () => note.replace("{{project}}", ""))

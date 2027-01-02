@@ -15,7 +15,7 @@ Run from `prototypes/scroll` with Node 24 and the original study's dependencies 
 - `node vine/bloom.bench.mjs` counts three seconds of idle WebGL draws and samples frame intervals while a simulated cursor circles the open flower in a 390 × 844 Chrome viewport at 2× device scale. This measures the host machine, so check real phones separately.
 - The original study still builds separately with `npm run build`.
 
-The case-study index and summaries share the roles, outcomes and icons in `vine/work.mjs`. The six scenes set the featured order. Every other project from `site/public/projects.json` follows in manifest order. The shared note dialog creates a local email draft or copies the message. It has no submission endpoint.
+The case-study index and summaries share the roles, outcomes and icons in `vine/work.mjs`. The scenes set the featured order. Every other project from `site/public/projects.json` follows in manifest order. The shared note dialog creates a local email draft or copies the message. It has no submission endpoint.
 
 ## Comparing the modes
 
@@ -39,7 +39,7 @@ Use the settings icon to show frame rate, frame times and render scale. The fram
 
 The mobile WebGL canvas uses the large viewport height to avoid stretching when the address bar moves. Test the transition between Trellan and Darkstock on Android Firefox with the browser toolbar expanding and collapsing. Desktop viewport emulation cannot reproduce all compositor behavior.
 
-The shared player in `scene.js` handles layout, looping, timing, captions and the falling drop. The house and the five drawings in `illustrations.js` use decorative Python written for this prototype. Each project links to its local case study. The drawings are original illustrations of the ideas behind the projects.
+The shared player in `scene.js` handles layout, looping, timing, captions and the falling drop. The house and the drawings in `illustrations.js` use decorative Python written for this prototype. Each project links to its local case study. The drawings are original illustrations of the ideas behind the projects.
 
 Each animation should make a decision Jeremy faced during development visible. Show the problem, pause for the thought, then let the drop change the outcome. Keep the turquoise palette, Python calls, automatic loops and retracting panels.
 

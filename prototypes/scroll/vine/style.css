@@ -796,7 +796,7 @@ body:not(.live) h2:before {
   }
 }
 
-/* Comment out the last call in place. Its body remains readable and clickable. */
+/* Comment out a shelved project in place. Its body remains readable and clickable. */
 article[data-open][data-pruned] .call::before {
   content: "#";
   position: absolute;

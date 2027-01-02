@@ -253,7 +253,7 @@ function route() {
 }
 function layout(preserve = true) {
   const y = scrollY;
-  // A phone resize changes the height of all six project slots. Keep an
+  // A phone resize changes the height of all project slots. Keep an
   // already landed contact card in view without snapping a partial bloom.
   // The browser may already have clamped scrollY to the new bottom.
   const page = document.documentElement;

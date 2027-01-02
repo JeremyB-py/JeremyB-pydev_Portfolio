@@ -16,7 +16,7 @@ export function metadata(slug, title, summary) {
     : "Jeremy Brown · Full-stack engineer";
   const description = escape(
     summary ??
-      "Explore six software projects through the problems I solved building them, from a real estate platform to an Android game.",
+      "Explore the problems I solved building software, from a real estate platform to a 3D journey through my studio’s work.",
   );
   return `<title>${heading}</title>
 <link rel="canonical" href="${url}">

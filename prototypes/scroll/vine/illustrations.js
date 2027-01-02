@@ -115,7 +115,283 @@ function illustrate(index, tools) {
   }
   // Hold the resolved pose, then reset the movable pieces as the caption fades.
   const reset = (t, fade) => (fade < 0.5 ? 0 : t);
-  return [null, stock, clipboard, shop, terminal, diagnosis][index]();
+  return [null, stock, clipboard, shop, terminal, diagnosis, studio][index]();
+
+  function studio() {
+    // The spark arrives at the west edge of the tilted orbit. The last
+    // control point directly above the join gives both paths a vertical tangent.
+    const targetX = 13,
+      target = 24,
+      center = 103;
+    const orbit = (a) => [center + 90 * cos(a), 33 * sin(a) - 24 * cos(a)];
+    const sky = sprite(424, 260, (c) => {
+      for (let j = 0; j < 46; j++) {
+        const x = 199 * sin(j * 17.2),
+          y = 103 * cos(j * 8.67);
+        if (j % 7) disk(c, x, y, 0.6 + (j % 3) * 0.38, shadow);
+        else {
+          line(
+            c,
+            [
+              [x - 3, y],
+              [x + 3, y],
+            ],
+            deep,
+            1.4,
+          );
+          line(
+            c,
+            [
+              [x, y - 4],
+              [x, y + 4],
+            ],
+            deep,
+            1.4,
+          );
+        }
+      }
+      oval(c, -143, 84, 64, 10, stone, null);
+      // Layered silhouettes and two crossed logs, all edged in source code.
+      for (const [x, y, size] of [
+        [-86, 70, 0.8],
+        [-183, 67, 1.1],
+        [-59, 75, 0.48],
+      ]) {
+        pose(
+          c,
+          x,
+          y,
+          (c) => {
+            trim(c, 0, -18, 0, 5, 6);
+            for (let i = 0; i < 3; i++) {
+              const r = 18 - i * 3,
+                h = -9 - i * 15;
+              line(
+                c,
+                [
+                  [-r, h],
+                  [0, h - 31],
+                  [r, h],
+                ],
+                ink,
+                1.6,
+                i === 2 ? pale : stone,
+              );
+              trim(c, 0, h - 30, r, h, 3.5);
+            }
+          },
+          size,
+        );
+      }
+      for (const dir of [1, -1]) {
+        trim(c, -145 - dir * 30, 69, -145 + dir * 30, 86, 11);
+        disk(c, -145 + dir * 30, 86, 5.5, paper, ink, 1.8);
+        disk(c, -145 + dir * 30, 86, 2, deep);
+      }
+    });
+    const world = sprite(180, 180, (c) => {
+      disk(c, 0, 0, 65, pale, ink, 3.5);
+      c.save();
+      c.clip();
+      type(c, -68, -66, 136, 134, 2, "#85cedc", 4);
+      for (const land of [
+        [
+          [-71, -32],
+          [-31, -62],
+          [-18, -46],
+          [-21, -32],
+          [1, -25],
+          [-12, -5],
+          [-30, -9],
+          [-36, 6],
+          [-58, -3],
+        ],
+        [
+          [-40, 8],
+          [-18, 2],
+          [4, 14],
+          [-6, 32],
+          [-23, 53],
+          [-33, 31],
+        ],
+        [
+          [19, -68],
+          [39, -27],
+          [24, -18],
+          [12, -3],
+          [26, 16],
+          [44, 17],
+          [51, 40],
+          [72, 2],
+          [60, -54],
+        ],
+      ]) {
+        c.save();
+        line(c, land, ink, 2, ink);
+        c.clip();
+        type(c, -68, -66, 136, 134, 0, turquoise, 5);
+        c.restore();
+      }
+      c.restore();
+      // Buildings and firs follow the curvature of the miniature world.
+      for (const angle of [
+        -0.6, -0.27, 0.04, 0.34, 0.63, 2.65, 2.96, 3.24, 3.5,
+      ]) {
+        pose(
+          c,
+          0,
+          0,
+          (c) => {
+            if (angle < 0.2) {
+              const h = angle < -0.4 ? 12 : angle < 0 ? 21 : 16;
+              panel(c, -8, -64 - h, 16, h, paper, 3);
+              for (let y = 5; y < h - 2; y += 5)
+                box(c, -4, -64 - y, 8, 2.6, deep);
+            } else {
+              line(
+                c,
+                [
+                  [-8, -64],
+                  [0, -83],
+                  [8, -64],
+                ],
+                ink,
+                2,
+                turquoise,
+              );
+              trim(c, 0, -82, 0, -61, 3);
+            }
+          },
+          1,
+          angle,
+        );
+      }
+    });
+    function star(c) {
+      const points = [];
+      for (let i = 0; i < 16; i++) {
+        const r = i % 2 ? 4 : i === 12 ? 21 : i % 4 ? 9 : 14;
+        points.push([r * cos((i * PI) / 8), r * sin((i * PI) / 8)]);
+      }
+      c.shadowBlur = 12;
+      c.shadowColor = turquoise;
+      line(c, points, deep, 2, paper);
+      disk(c, 0, 0, 3, turquoise);
+    }
+    return {
+      targetX,
+      target,
+      duration: 8200,
+      hold: 1600,
+      paint(c, t, fade, seconds) {
+        t = reset(t, fade);
+        sky(c);
+        const join = ramp(t, 0.54, 0.72);
+        const end = [targetX - 38 * (1 - join), target - 23 * (1 - join)];
+        const path = (u) => {
+          const v = 1 - u;
+          return [
+            -145 * v ** 3 -
+              3 * 112 * v * v * u +
+              3 * end[0] * v * u * u +
+              end[0] * u ** 3,
+            40 * v ** 3 -
+              3 * 54 * v * v * u -
+              3 * 68 * v * u * u +
+              end[1] * u ** 3,
+          ];
+        };
+        const drawPath = (fn, a, b, n, color, size) =>
+          line(
+            c,
+            Array.from({ length: n + 1 }, (_, i) => fn(a + ((b - a) * i) / n)),
+            color,
+            size,
+          );
+        const fly = ramp(t, 0.025, 0.43);
+        const around = ramp(t, impact, 1);
+        const angle = PI - 2.55 * PI * around;
+        c.setLineDash([4, 5]);
+        drawPath(orbit, PI, 2 * PI, 56, gray, 2);
+        drawPath(path, 0, 1, 45, gray, 2);
+        c.setLineDash([]);
+        drawPath(path, 0, fly, 45, deep, 3);
+        if (angle < 0) drawPath(orbit, 0, Math.max(-PI, angle), 56, deep, 3);
+        // Draw the far side spark before the globe for natural occlusion.
+        const [sx, sy] = orbit(angle);
+        if (around && sin(angle) < 0) pose(c, sx, sy, star);
+        pose(c, center, 0, world);
+        // Orbit in front of the globe on the lower half, behind it on the upper.
+        drawPath(orbit, PI, 0, 56, paper, 7);
+        drawPath(orbit, PI, 0, 56, ink, 3);
+        if (around) drawPath(orbit, PI, Math.max(0, angle), 56, turquoise, 3);
+        const bob = 3 * sin(6 * seconds);
+        pose(c, -145, 69, (c) => {
+          c.beginPath();
+          c.moveTo(-5, 0);
+          c.bezierCurveTo(-30, -3, -15, -34, -15, -34);
+          c.quadraticCurveTo(-15, -24, -9, -24);
+          c.quadraticCurveTo(2, -34, -3 + bob, -54);
+          c.bezierCurveTo(18, -42, 9, -21, 18, -30);
+          c.quadraticCurveTo(28, -6, 6, 0);
+          c.fillStyle = turquoise;
+          c.fill();
+          c.strokeStyle = ink;
+          c.lineWidth = 2.8;
+          c.stroke();
+          line(
+            c,
+            [
+              [-8, -2],
+              [2, -25 + bob],
+              [9, -2],
+            ],
+            null,
+            0,
+            paper,
+          );
+        });
+        const edit = ramp(t, 0.42, 0.5) - ramp(t, 0.71, impact);
+        if (edit) {
+          pose(
+            c,
+            0,
+            0,
+            (c) => {
+              line(c, [[end[0], -68], end], gray, 1.5);
+              disk(c, end[0], -68, 4, paper, ink, 2);
+              disk(c, targetX, target, 7, paper, deep, 2);
+              box(c, end[0] - 5, end[1] - 5, 10, 10, turquoise, ink, 2);
+              pose(c, end[0] - 2, end[1] + 3, (c) =>
+                line(
+                  c,
+                  [
+                    [0, 0],
+                    [-3, 26],
+                    [5, 20],
+                    [10, 29],
+                    [15, 26],
+                    [10, 17],
+                    [19, 16],
+                  ],
+                  paper,
+                  2,
+                  ink,
+                ),
+              );
+            },
+            1,
+            0,
+            edit,
+          );
+        }
+        pulse(c, targetX, target, ramp(t, impact, 0.815), 32);
+        if (t < impact) {
+          pose(c, ...path(fly), star, 1 - 0.8 * edit);
+        } else if (sin(angle) >= 0) pose(c, sx, sy, star);
+      },
+    };
+  }
 
   function stock() {
     const wing = sprite(67, 83, (c) => {

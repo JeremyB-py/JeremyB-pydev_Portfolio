@@ -1,11 +1,11 @@
 import { escape } from "./metadata.mjs";
 
-// The first six names and their order come from the animated scenes.
+// The featured names and their order come from the animated scenes.
 const work = {
   trellan: {
     role: "Co-lead developer",
     status: "In production",
-    result: "Cut the slowest admin page load from 1.6s to 0.5s.",
+    result: "Most pages load 2–3× as fast, some up to 9×.",
     icon: "M2 11 12 3l10 8M5 9v12h14V9M9 21v-8h6v8",
   },
   darkstock: {
@@ -23,7 +23,7 @@ const work = {
   "wrinkle-website": {
     role: "Full-stack developer",
     status: "In production",
-    result: "Connected online booking to the studio’s Square calendar.",
+    result: "Built the booking site and the tools that run the studio.",
     icon: "M3 6h18v15H3zM7 3v6m10-6v6M3 11h18M9 16l2 2 4-4",
   },
   "zap-contributions": {
@@ -37,6 +37,12 @@ const work = {
     status: "Shelved",
     result: "Combined health checks and provider reports to trace outages.",
     icon: "M2 12h5l3-8 4 16 3-8h5",
+  },
+  cinderspark: {
+    role: "Founder",
+    status: "Live",
+    result: "One spark guides visitors through three 3D worlds.",
+    icon: "M12 2c1 5 6 6 6 12a6 6 0 0 1-12 0c0-3 1-5 2-6l1 3c2-2 3-5 3-9ZM12 12l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z",
   },
   "wrinkle-crm": {
     name: "Wrinkle Witch CRM",

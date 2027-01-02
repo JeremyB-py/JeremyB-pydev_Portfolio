@@ -29,13 +29,15 @@ body:not(.interactive) .calendar-panel {
   text-wrap: balance;
 }
 .study-links {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 12px 4px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 12px;
   max-width: 924px;
   margin: auto;
 }
 .study-links a {
+  width: 12.5%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -70,19 +72,10 @@ body:not(.interactive) .calendar-panel {
   box-shadow: 0 0 0 4px var(--wash);
 }
 @media (max-width: 920px) {
-  .study-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    column-gap: 0;
-  }
   .study-links a {
     width: 25%;
     font-size: 12px;
     overflow-wrap: anywhere;
-  }
-  .study-links a:nth-child(-n+6) {
-    width: 33.333%;
   }
 }
 .calendar {

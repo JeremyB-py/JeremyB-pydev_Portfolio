@@ -2,7 +2,7 @@
 
 The first version of my portfolio put my projects in orbit. You could pick a star and see the tools I used. This time I wanted to show what happened **when the first approach didn’t work**.
 
-On the [home page](../../index.html), six projects grow from one vine. Each scene pauses at a decision I had to make. A drop of liquid sets the outcome in motion.
+On the [home page](../../index.html), my projects grow from one vine. Each scene pauses at a decision I had to make. A drop of liquid sets the outcome in motion.
 
 ## A house made of Python
 

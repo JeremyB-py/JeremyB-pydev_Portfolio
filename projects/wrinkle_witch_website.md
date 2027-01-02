@@ -1,8 +1,8 @@
 # Wrinkle Witch Website & Full-Stack Business Platform
 
-A modular, multi-application platform built for **The Wrinkle Witch**, a local esthetician business. The project combines a static customer website with a backend API service and internal admin apps, all sharing a single set of core business logic and database models inside a monorepo.
+I built the website and the tools that **The Wrinkle Witch** uses to run her skincare studio. Clients can choose treatments, book several services together and use referral credits. On the studio side, she can manage clients, products and rewards and see when appointments last synced with Square.
 
-New tools (CRM features, product systems, booking workflows, analytics) can be added without duplicating authentication, database code, or integrations.
+As the tools grew, I kept needing the same sign-in, database and Square integration code in different places. I moved the website, FastAPI backend, Streamlit apps and scheduled jobs into one repository so I could make those changes once.
 
 ---
 

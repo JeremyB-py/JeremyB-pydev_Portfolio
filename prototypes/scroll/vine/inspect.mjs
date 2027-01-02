@@ -21,13 +21,13 @@ try {
         const sheet = await page.evaluate(() => {
           const canvas = document.createElement("canvas");
           canvas.width = 424 * 3;
-          canvas.height = 263 * 5;
+          canvas.height = 263 * (items.length - 1);
           const ctx = canvas.getContext("2d");
           ctx.fillStyle = getComputedStyle(
             items[0].pane.querySelector(".scene"),
           ).backgroundColor;
           ctx.fillRect(0, 0, canvas.width, canvas.height);
-          for (let i = 1; i <= 5; i++) {
+          for (let i = 1; i < items.length; i++) {
             const img = items[i].pane.querySelector("canvas");
             const w = Math.min(img.width, (img.height * 424) / 263);
             [i === 3 ? 0.12 : 0.21, 0.66, 1].forEach((t, j) => {
@@ -52,7 +52,8 @@ try {
           Buffer.from(sheet.split(",")[1], "base64"),
         );
       } else if (width <= 390) {
-        for (let i = 0; i <= 5; i++) {
+        const count = await page.locator("#blocks article").count();
+        for (let i = 0; i < count; i++) {
           await page.evaluate((i) => scrollTo(0, Math.ceil(items[i].land)), i);
           await page.waitForFunction((i) => scenes[i].playing, i);
           await page.evaluate((i) => scenes[i].stop(1), i);
@@ -102,7 +103,8 @@ try {
         if (name === "open") await page.waitForTimeout(9900);
         await shot(name);
       }
-      for (let i = 1; i < 6; i++) {
+      const count = await page.locator("#blocks article").count();
+      for (let i = 1; i < count; i++) {
         await page.evaluate((i) => scrollTo(0, Math.ceil(items[i].land)), i);
         await page.waitForFunction((i) => scenes[i].playing, i);
         for (const fraction of [0.32, 0.68, 1]) {

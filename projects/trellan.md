@@ -1,12 +1,10 @@
-# Trellan : Brokerage Platform for Adealia
+# Trellan: Brokerage software for Adealia
 
-**Trellan** is Adealia's platform for real estate brokerages. Brokers and office staff use it to track licenses and continuing education, move people through onboarding and offboarding, run events, and ask an assistant questions that it answers from the firm's own documents, with the source cited. I work on it remotely through my studio, [CinderSpark](https://www.cinderspark.dev/), as one of its two lead developers.
+**800+ real estate brokers** use Trellan daily. They track license renewals, sign up for events and ask questions about firm policies. The assistant cites the document and page behind each answer.
 
-**Status:** In production and used daily by 800+ brokers. Ongoing contract since November 2026.
+I joined through [CinderSpark](https://www.cinderspark.dev/) in November 2026 as one of two lead developers. I set priorities with the brokerage’s COO and handle most merges and releases.
 
-Brokerages use Trellan as a private internal system. To protect client data, I captured every screenshot in this case study using a demo version with fictional brokers and license records.
-
----
+The screenshots below come from a demo with fictional brokers and license records. The production system is private.
 
 ## A broker’s renewal
 
@@ -44,25 +42,21 @@ Bea has 58 days to renew her license. She’s submitted 12 hours of coursework, 
 
 Select any image to see it full size.
 
-## Overview
+## What I bring to a client meeting
 
-Trellan began as a knowledge hub with an AI assistant and grew into a multi-tenant operations platform:
+Before we meet, I break the work into steps and write down what I need to know for each one. Then I try to cross questions off the list. If I can find an answer in the code or work it out with the developers integrating another app, I do that first.
 
-- **Licensing and continuing education:** course approvals, a review queue, and a compliance console for licensing staff
-- **Onboarding and offboarding:** step-by-step journeys for new and departing brokers, with invitations and a people roster
-- **Events:** a calendar, a calendar feed, and reminders that escalate when nobody responds
-- **Assistant:** answers from the firm's own documents using hybrid keyword and vector search, with citations to the document and page
-- **Notifications:** email and web push, and an installable app for phones
+Take a broker with two licenses. I can work out how to store both records. What I need to ask the brokerage is **whether the same person supervises that broker in both states**. The answer changes what people see when they sign in.
 
-The other lead developer built the first version from August to October 2026. I joined in November, and since then I have worked across most of the app.
+I also start looking into work I think we’ll need soon. A few times, someone has suggested an audit or asked us to scope a feature and I’ve been able to bring findings from an investigation I started days earlier.
 
----
+## Designing for the next state
 
-## What I've built
+Trellan originally assumed everyone worked in one state. When we added Colorado, I wanted the next rollout to take less work. I redesigned licensing so that adding a state triggers the common setup automatically. The brokerage can still use different supervisors, document libraries and renewal rules in each state.
 
-### Compliance and a second state
+For brokers licensed in multiple states, that design comes down to one choice at sign-in. They pick the state they’re working in and see the right supervisor and documents.
 
-My largest area is continuing education and licensing: course approvals, the review queue, the compliance console, and the rules for each license cycle. I also added Colorado as a second state, which meant routing each person to the right supervising broker per state, letting people who work in both states choose one at sign-in, and splitting the document library by state.
+I also worked on course approvals, the staff review queue and the rules that decide which continuing education hours count toward a renewal. That’s why Bea can see the difference between hours she’s submitted and hours she can count.
 
 <figure>
   <a href="../media/trellan/licensing-view-phone.png">
@@ -74,40 +68,36 @@ My largest area is continuing education and licensing: course approvals, the rev
   <figcaption>When licensing staff open Bea’s record from the work queue, they see the same six approved hours and six pending hours she sees.</figcaption>
 </figure>
 
-### Speed
+## When something can’t wait
 
-I made the server answer about twice as fast on average, and the slowest admin page went from 1.6 s to 0.5 s. Static files are now requested at their version and cached for a year, so after a deploy a browser fetches only what changed, and the icon font went from 2.36 MB to 69 KB by keeping only the icons the app uses.
+When the COO flags an urgent bug or a missing feature, I usually respond within minutes. My first question is what someone is trying to get done and what’s stopping them. That tells me whether I can keep other work moving in parallel or need to put it down and focus on the issue.
 
-### Releases
+Sometimes several reports turn out to be the same problem. That’s the story behind the house on my homepage. I traced what looked like separate bugs to a shared piece of code. One change fixed them all.
 
-I introduced semantic versioning (the app's version shows in the footer) and a nightly release from staging to production that takes a backup first. Before a release restarts the app, a site admin posts a maintenance banner so nobody is caught mid-task.
+For everyday feedback, I built an API that connects reports from inside Trellan to Linear tickets. Coding agents can sort the reports and draft replies. A person reviews and sends each response, and the note stays open until someone answers the broker.
 
-### A feedback loop for AI agents
+## What has to pass before release
 
-Trellan has feedback built into every page. I added an API that lets my AI coding agents read that feedback, draft replies, and triage it, and that links each note to its Linear ticket. A person still sends every reply, and a note stays open until someone answers the person who wrote it.
+I often start a change on my phone. I dictate a plan, break the work into tasks and ask coding agents to investigate open questions. I use separate Claude Code profiles for investigation, implementation and review.
 
-### Security
+When I sit down at my desk, I can pick up where I left off. I keep design notes, screenshots and test results together so I can compare what changed with what I asked for. The other lead and I review each other’s merge requests in GitLab. I decide which changes I’m ready to ship.
 
-I worked through the findings of a security audit: form tokens tied to the sign-in and firm, limits on uploads and archives, location data stripped from uploaded photos, and fixes to what one firm's users can see or change at another firm.
+**Fast checks come first.** The full suite has more than 3,400 pytest tests, plus Playwright walkthroughs. When the pipeline slows down, I look for tests that cover the same behavior and remove redundant ones. I also maintain the Git worktrees and databases used for parallel development and testing.
 
-### Working with the client
+**Most changes go through the development branch first.** I automated the nightly release from staging. If the tests fail, the release stops. Before a deployment, the pipeline backs up the database and a site admin posts a maintenance notice so brokers know when the app will restart.
 
-I work directly with the client brokerage's COO, so the issues brokers run into reach me quickly and fixes go out in the next release.
+## Performance and security
 
----
+Most pages now load **2–3× as fast**, with speedups of **up to 9×** on some pages. For example, an admin page that took 1.6 seconds now loads in 0.5 seconds.
 
-## How I work on it
+I also looked at what brokers had to download after each release. I reduced the icon font from 2.36 MB to 69 KB by keeping only the icons we use. Versioning static files lets browsers reuse unchanged assets after a deployment.
 
-Most of my changes are written by a small crew of Claude Code sessions that I coordinate: one plans and reviews, others build features, fix bugs, and investigate. Every change gets a written plan, a review, and tests before it merges, and I decide what ships.
-
-The team is remote: the other lead developer and I review each other's merge requests in GitLab, track the work in Linear, and since November I've handled most of the merges and releases.
-
----
+I addressed security audit findings around access between firms, tied form tokens to the user’s session and firm, limited uploads and archives, and stripped location data from uploaded photos.
 
 ## Stack
 
 - **Backend:** Python 3.12, Flask, gunicorn
-- **Data:** PostgreSQL 16 with pgvector
+- **Data:** PostgreSQL 16
 - **Assistant:** OpenAI embeddings, hybrid keyword and vector search, Anthropic Claude
 - **Frontend:** server-rendered pages with JavaScript, installable as a phone app
 - **Delivery:** GitLab CI, Docker, Dokku on DigitalOcean, Cloudflare
@@ -116,18 +106,4 @@ The team is remote: the other lead developer and I review each other's merge req
 
 ---
 
-## Repository
-
-The codebase belongs to Adealia and is private. More about the studio: [cinderspark.dev](https://www.cinderspark.dev/).
-
----
-
-## Skills Demonstrated
-
-- Shipping features into a production app with real daily users
-- Multi-tenant data rules and per-state compliance logic
-- Performance work measured before and after
-- Release engineering: versioning, nightly releases, maintenance notices
-- Coordinating AI coding agents with plans, reviews, and tests
-- Remote teamwork: merge-request review, shared tickets, and releases
-- Working directly with a client's operations lead
+Adealia owns the private codebase. [See how I built the CinderSpark site](./cinderspark.md) or [visit the studio](https://www.cinderspark.dev/).
