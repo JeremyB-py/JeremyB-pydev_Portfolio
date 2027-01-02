@@ -8,24 +8,53 @@ New tools (CRM features, product systems, booking workflows, analytics) can be a
 
 ## Booking flow
 
-Clients can book a facial on their phone without calling the studio. They choose a service, pick an available time, then review their details before confirming through Square.
+A first-time client can describe what they want from a facial, choose a budget and review a recommendation. Here, a $100 limit leads to the regular Essential Facial. Upgrades stay optional.
 
-<div class="booking-gallery">
+<div class="demo-gallery">
   <figure>
-    <figcaption>Choose a service</figcaption>
-    <a href="../media/wrinkle_witch_website/booking-services.png"><img src="../media/wrinkle_witch_website/booking-services.png" alt="A custom facial selected with its price and duration" width="780" height="1536"></a>
+    <figcaption>Find a first facial</figcaption>
+    <a href="../media/wrinkle_witch_website/booking-guide.png">
+      <picture>
+        <source media="(min-width: 721px)" srcset="../media/wrinkle_witch_website/booking-guide-desktop.png" width="1250" height="814">
+        <img src="../media/wrinkle_witch_website/booking-guide.png" width="780" height="1688" alt="The guide matches a $100 budget to the 60-minute Essential Facial.">
+      </picture>
+    </a>
   </figure>
   <figure>
-    <figcaption>Pick a time</figcaption>
-    <a href="../media/wrinkle_witch_website/booking-times.png"><img src="../media/wrinkle_witch_website/booking-times.png" alt="Available appointments for January 14 with 10:30 AM selected" width="780" height="1536"></a>
-  </figure>
-  <figure>
-    <figcaption>Get confirmation</figcaption>
-    <a href="../media/wrinkle_witch_website/booking-confirmed.png"><img src="../media/wrinkle_witch_website/booking-confirmed.png" alt="Confirmation showing the facial, booking ID and January 14 appointment at 10:30 AM" width="780" height="1536"></a>
+    <figcaption>Review the options</figcaption>
+    <a href="../media/wrinkle_witch_website/booking-services.png">
+      <picture>
+        <source media="(min-width: 721px)" srcset="../media/wrinkle_witch_website/booking-services-desktop.png" width="1250" height="814">
+        <img src="../media/wrinkle_witch_website/booking-services.png" width="780" height="1688" alt="The $100 regular facial is selected, with prices and durations for three optional upgrades.">
+      </picture>
+    </a>
   </figure>
 </div>
 
-These screenshots use sample services, prices and appointment details. Select an image to see it full size.
+The calendar shows the next three dates with room for the whole visit. Clients can book as guests or sign in, then review their details before confirming through Square.
+
+<div class="demo-gallery">
+  <figure>
+    <figcaption>Choose a time</figcaption>
+    <a href="../media/wrinkle_witch_website/booking-times.png">
+      <picture>
+        <source media="(min-width: 721px)" srcset="../media/wrinkle_witch_website/booking-times-desktop.png" width="1250" height="814">
+        <img src="../media/wrinkle_witch_website/booking-times.png" width="780" height="1688" alt="The first three available dates and a 10:30 AM appointment selected for January 15.">
+      </picture>
+    </a>
+  </figure>
+  <figure>
+    <figcaption>Check the confirmation</figcaption>
+    <a href="../media/wrinkle_witch_website/booking-confirmed.png">
+      <picture>
+        <source media="(min-width: 721px)" srcset="../media/wrinkle_witch_website/booking-confirmed-desktop.png" width="1250" height="814">
+        <img src="../media/wrinkle_witch_website/booking-confirmed.png" width="780" height="1688" alt="A sample confirmation for the Essential Facial at 10:30 AM Central on January 15.">
+      </picture>
+    </a>
+  </figure>
+</div>
+
+The screenshots use the studio’s service menu with sample appointment and referral details. Select an image to see it full size.
 
 ## Overview
 
@@ -104,11 +133,26 @@ This keeps customer experiences fast and consistent while still supporting serve
 
 ## Media
 
-**Homepage**  
-![Homepage](../media/wrinkle_witch_website/Homepage.png)
-
-**Dark mode**  
-![Dark Mode](../media/wrinkle_witch_website/Darkmode.png)
+<div class="demo-gallery">
+  <figure>
+    <figcaption>Homepage</figcaption>
+    <a href="../media/wrinkle_witch_website/Homepage.png">
+      <picture>
+        <source media="(min-width: 721px)" srcset="../media/wrinkle_witch_website/Homepage-desktop.png" width="1250" height="814">
+        <img src="../media/wrinkle_witch_website/Homepage.png" width="780" height="1688" alt="The Kirkwood studio and shortcuts to the first facial guide and online booking.">
+      </picture>
+    </a>
+  </figure>
+  <figure>
+    <figcaption>Dark mode</figcaption>
+    <a href="../media/wrinkle_witch_website/Darkmode.png">
+      <picture>
+        <source media="(min-width: 721px)" srcset="../media/wrinkle_witch_website/Darkmode-desktop.png" width="1250" height="814">
+        <img src="../media/wrinkle_witch_website/Darkmode.png" width="780" height="1688" alt="The same studio homepage with the dark theme turned on.">
+      </picture>
+    </a>
+  </figure>
+</div>
 
 **FastAPI API Setup (CORS Middleware):** FastAPI initialization and `CORSMiddleware` setup for the production-facing service.  
 ![FastAPI API + CORS Middleware](../media/wrinkle_witch_website/api_main.png)
@@ -122,14 +166,35 @@ This keeps customer experiences fast and consistent while still supporting serve
 **Admin User Management:** Admin-only UI for user management, supporting role-based access and bcrypt-backed authentication.  
 ![Admin User Management](../media/wrinkle_witch_website/app_user_management.png)
 
-**Manual Referral Entry:** Customer-facing referral flow with manual code entry fallback when a QR code is unavailable.  
-![Manual Referral Entry](../media/wrinkle_witch_website/manual_referral_entry.png)
-
-**Referral Success State:** Confirmation/status messaging after a referral code is successfully processed.  
-![Manual Referral Success](../media/wrinkle_witch_website/manual_referral_success.png)
-
-**Referral Program Page:** Top section of the customer-facing `referral-program.html` page.  
-![Referral Program HTML](../media/wrinkle_witch_website/referral_html.png)
+<div class="demo-gallery">
+  <figure>
+    <figcaption>Share a referral</figcaption>
+    <a href="../media/wrinkle_witch_website/referral_html.png">
+      <picture>
+        <source media="(min-width: 721px)" srcset="../media/wrinkle_witch_website/referral_html-desktop.png" width="1250" height="814">
+        <img src="../media/wrinkle_witch_website/referral_html.png" width="780" height="1688" alt="The referral program explains how a client and a friend each get $20.">
+      </picture>
+    </a>
+  </figure>
+  <figure>
+    <figcaption>Enter a code without the QR card</figcaption>
+    <a href="../media/wrinkle_witch_website/manual_referral_entry.png">
+      <picture>
+        <source media="(min-width: 721px)" srcset="../media/wrinkle_witch_website/manual_referral_entry-desktop.png" width="1250" height="814">
+        <img src="../media/wrinkle_witch_website/manual_referral_entry.png" width="780" height="1688" alt="The referral form asks for a code, a name and either an email address or phone number.">
+      </picture>
+    </a>
+  </figure>
+  <figure>
+    <figcaption>Book with a referral</figcaption>
+    <a href="../media/wrinkle_witch_website/manual_referral_success.png">
+      <picture>
+        <source media="(min-width: 721px)" srcset="../media/wrinkle_witch_website/manual_referral_success-desktop.png" width="1250" height="814">
+        <img src="../media/wrinkle_witch_website/manual_referral_success.png" width="780" height="1688" alt="Sample activation message with a link to book a first visit.">
+      </picture>
+    </a>
+  </figure>
+</div>
 
 **Referral Management (Admin):** Streamlit admin interface for managing and tracking referrals (Clients listed are test clients, not actual clients).  
 ![Referral Management](../media/wrinkle_witch_website/referral_management.png)

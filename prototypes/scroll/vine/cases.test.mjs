@@ -175,9 +175,9 @@ try {
         if (!existsSync(fileURLToPath(file))) errors.push("missing " + file);
       if (info.broken.length || info.width > width || !info.webgl)
         errors.push({ slug, ...info, files: undefined });
-      if (slug === "trellan") {
+      if (slug === "trellan" || slug === "wrinkle-website") {
         const screenshots = page.locator("figure picture img");
-        assert.equal(await screenshots.count(), 4);
+        assert.equal(await screenshots.count(), slug === "trellan" ? 4 : 9);
         for (const w of [width, 720, 721, width]) {
           if (w !== page.viewportSize().width)
             await page.setViewportSize({ width: w, height });
