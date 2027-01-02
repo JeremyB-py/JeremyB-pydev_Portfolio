@@ -1,0 +1,118 @@
+html:has(#note[open]) {
+  overflow: hidden;
+}
+#note {
+  color: var(--ink);
+  background: linear-gradient(140deg, white, #eefcff);
+  border: 1px solid var(--rim);
+  border-radius: 24px;
+  width: min(480px, 90vw);
+  max-height: 92dvh;
+  padding: clamp(16px, 5vw, 32px);
+  box-shadow: 0 20px 64px #06394a44;
+  overscroll-behavior: contain;
+  font:
+    600 16px/1.5 Manrope,
+    sans-serif;
+}
+#note::backdrop {
+  background: #062c3626;
+  touch-action: none;
+}
+/* Shade the page under the fluid so the turquoise highlights are preserved. */
+body:has(#note[open])::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: #16383fd4;
+  z-index: 4;
+  pointer-events: none;
+}
+body.live:has(#note[open]) :is(#vine-track.anchored, #vine) {
+  z-index: 5;
+}
+@media (max-width: 380px) {
+  #note {
+    padding: 14px;
+  }
+  #note .note-actions button {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(#note[open])::after {
+    animation: shade-note 320ms ease-out;
+  }
+}
+@keyframes shade-note {
+  from {
+    background: transparent;
+  }
+}
+#note form,
+#note label {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+#note label {
+  font-size: 14px;
+  gap: 4px;
+}
+#note .note-top,
+#note .note-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#note h2 {
+  margin: 0;
+  font:
+    500 clamp(21px, 6vw, 28px) Plex,
+    monospace;
+  letter-spacing: -0.06em;
+}
+#note :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--control-rim);
+  border-radius: 10px;
+  padding: 9px;
+  font:
+    500 16px/1.45 Manrope,
+    sans-serif;
+  color: var(--ink);
+  background: white;
+}
+#note p,
+#note output {
+  margin: 0;
+  font-size: 14px;
+  color: var(--dim);
+}
+#note output:empty {
+  display: none;
+}
+#note a,
+#note button {
+  color: var(--foam);
+}
+#note button {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 15px;
+  font-weight: 700;
+}
+#note .dismiss {
+  border-radius: 50%;
+  background: var(--wash);
+  font-size: 24px;
+}
+#note [type="submit"] {
+  padding: 0 15px;
+  border-radius: 24px;
+  background: var(--foam);
+  color: white;
+}

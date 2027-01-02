@@ -34,10 +34,104 @@ try {
     await page.goto(home);
     const expectedPalette = await page.evaluate(palette);
     assert(expectedPalette.every(Boolean));
+    const index = page.locator("#case-studies a");
+    assert.deepEqual(
+      (await index.evaluateAll((links) => links.map((a) => a.href))).sort(),
+      manifest
+        .map(
+          ({ slug }) => new URL("projects/" + slug + "/index.html", home).href,
+        )
+        .sort(),
+    );
+    assert.equal(await page.locator("#note [name=project]").inputValue(), "");
+    assert.equal(await page.locator(".facts").count(), 6);
+    await page.evaluate(() =>
+      scrollTo(0, view.activityTop + view.activityH - innerHeight),
+    );
+    await index.first().waitFor({ state: "visible" });
+    assert(
+      await index.evaluateAll((links) =>
+        links.every(
+          (a) =>
+            a.textContent.trim() &&
+            a.offsetWidth >= 44 &&
+            a.offsetHeight >= 44 &&
+            a.getBoundingClientRect().right <= innerWidth,
+        ),
+      ),
+    );
+    await index.first().click();
+    await page.waitForURL("**/projects/trellan/index.html");
     for (const { slug } of manifest) {
       await page.goto(new URL("projects/" + slug + "/index.html", home).href);
       assert.deepEqual(await page.evaluate(palette), expectedPalette, slug);
       await page.evaluate(() => document.fonts.ready);
+      const compose = page.locator(".study-contact .compose");
+      const project = await page.locator(".title h1 span").innerText();
+      assert.equal(
+        await page.locator("#note [name=project]").inputValue(),
+        project.slice(1, -1),
+      );
+      if (slug === "trellan") {
+        await compose.scrollIntoViewIfNeeded();
+        const top = await page.evaluate(() => scrollY);
+        await compose.click();
+        if (width === 390) {
+          await page.waitForTimeout(820);
+          const client = await page.context().newCDPSession(page);
+          const box = await page.locator("#note").boundingBox();
+          const x = box.x - 3,
+            y = box.y + 100;
+          await client.send("Input.dispatchTouchEvent", {
+            type: "touchStart",
+            touchPoints: [{ x, y }],
+          });
+          await page.locator("body.magnetic").waitFor();
+          await client.send("Input.dispatchTouchEvent", {
+            type: "touchMove",
+            touchPoints: [{ x: x + 12, y: y + 70 }],
+          });
+          await client.send("Input.dispatchTouchEvent", {
+            type: "touchEnd",
+            touchPoints: [],
+          });
+          await page.locator("body.magnetic").waitFor({ state: "detached" });
+          assert(await page.locator("#note").isVisible());
+          await client.detach();
+        }
+        await page
+          .locator("#note select")
+          .selectOption({ label: "Collaboration" });
+        await page.locator("#note [name=project]").fill("A & B");
+        await page.locator("#note [name=message]").fill("One\nTwo");
+        await page.evaluate(() =>
+          Object.defineProperty(navigator, "clipboard", {
+            value: {
+              writeText: async (text) => {
+                window.copied = text;
+              },
+            },
+            configurable: true,
+          }),
+        );
+        await page.locator(".copy-note").click();
+        assert.equal(
+          await page.evaluate(() => window.copied),
+          "Collaboration — A & B\n\nOne\nTwo",
+        );
+        await page.evaluate(() =>
+          Object.defineProperty(navigator, "clipboard", { value: undefined }),
+        );
+        await page.locator(".copy-note").click();
+        assert.equal(
+          await page.locator(".manual-copy").inputValue(),
+          "Collaboration — A & B\n\nOne\nTwo",
+        );
+        await page.keyboard.press("Escape");
+        assert(await compose.evaluate((el) => el === document.activeElement));
+        assert(Math.abs(top - (await page.evaluate(() => scrollY))) < 2);
+        await page.evaluate(() => scrollTo(0, 0));
+      }
       const info = await page.evaluate(async () => {
         const refs = Array.from(
           document.querySelectorAll(

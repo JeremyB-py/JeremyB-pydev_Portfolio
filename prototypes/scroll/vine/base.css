@@ -133,6 +133,32 @@ button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+.edge-panel {
+  position: relative;
+}
+.edge-panel > h2 {
+  position: relative;
+  top: auto;
+  z-index: 1;
+  transform-origin: top;
+  transform: translateY(var(--heading, 0px)) scaleY(var(--turn, 1));
+}
+.edge-panel > .edge-face {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+.edge-panel[data-reverse] > h2:first-child,
+.edge-panel:not([data-reverse]) > .edge-face {
+  transform-origin: bottom;
+}
+.edge-panel[data-reverse] > h2:first-child button,
+.edge-panel:not([data-reverse]) > .edge-face button {
+  border-radius: 0 0 14px 14px;
+}
+.edge-panel[data-reverse] > :nth-child(2) {
+  border-radius: 14px 14px 0 0;
+}
 button:enabled:hover:not(.row, nav button, .game-player button) {
   color: var(--accent);
 }

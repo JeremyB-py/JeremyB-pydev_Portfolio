@@ -55,6 +55,37 @@ try {
     assert.equal(await btns.nth(pick - 7).getAttribute("aria-pressed"), "true");
     await page.locator("#day-next").click();
     assert.equal(await btns.nth(pick - 6).getAttribute("aria-pressed"), "true");
+    await page.evaluate(() => {
+      scrollTo(0, view.activityTop + tracker.offset - view.inset);
+      paint();
+    });
+    await page.evaluate(() => {
+      const edge = lowerEdge(0);
+      const start = Math.max(view.inset, edge - tracker.height - tracker.row);
+      scrollTo(
+        0,
+        view.activityTop + tracker.offset - start - tracker.row * 1.5,
+      );
+      paint();
+    });
+    const geometry = await page.evaluate(() => ({
+      reverse: tracker.reverse,
+      gap: lowerEdge(0) - tracker.button.getBoundingClientRect().bottom,
+      iconCount: view.studyRows.flatMap((row) => row.centers).length,
+      pressure: tracker.pressure,
+    }));
+    assert(
+      geometry.reverse && Math.abs(geometry.gap) < 2 && geometry.pressure < 0,
+    );
+    assert.equal(
+      geometry.iconCount,
+      await page.locator(".study-links a").count(),
+    );
+    await page.locator(".calendar-panel > h2:first-child button").click();
+    assert(await page.locator("#calendar").isHidden());
+    await page.locator(".calendar-panel > h2:first-child button").click();
+    await page.waitForFunction(() => !moving && tracker.expanded);
+    assert.equal(await btns.nth(pick - 6).getAttribute("aria-pressed"), "true");
     await page.evaluate(() => scrollTo(0, 0));
     await page.locator("#skip").click();
     await page.waitForFunction(() => !moving && finale.position.amount === 1);

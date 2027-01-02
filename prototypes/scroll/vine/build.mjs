@@ -2,6 +2,7 @@ import { metadata } from "./metadata.mjs";
 import { readFile, writeFile, mkdir, cp } from "node:fs/promises";
 import { stripTypeScriptTypes } from "node:module";
 import { buildCases } from "./cases.mjs";
+import { studyIndex, studyList } from "./work.mjs";
 import { artwork } from "../art.mjs";
 
 const load = (path) => readFile(path, "utf8");
@@ -13,8 +14,8 @@ const projects = [
     key: "trellan",
     thought: "look at the root",
     title: "Fix the root cause.",
-    text: "My coding agent kept patching one bug at a time. I asked it to find what they had in common.",
-    detail: "One fix cleared them all.",
+    text: "I traced several seemingly unrelated bugs to one piece of shared code.",
+    detail: "One change fixed them all.",
     phases: ["Patch a symptom", "Trace the cause", "One shared fix"],
     alt: "A cursor keeps dragging pieces of a house made of code back down. A turquoise drop builds a roof that holds the whole house together.",
   },
@@ -25,7 +26,7 @@ const projects = [
     key: "darkstock",
     thought: "follow the fun",
     title: "Follow the fun.",
-    text: "Darkstock felt like a reskin of the game that inspired it. The one part I still wanted to build was a side mode.",
+    text: "My favorite part of Darkstock was a side mode. The rest felt too familiar.",
     detail: "I rebuilt the game around sending a crew out to explore the map.",
     phases: ["The loop fades", "One mode stands out", "A new core"],
     alt: "Game modes fade around the original loop. A map stays bright as dots move between its nodes. The map replaces the loop and the other modes light up.",
@@ -37,8 +38,8 @@ const projects = [
     key: "clipspan",
     thought: "avoid the wall early",
     title: "Avoid the wall early.",
-    text: "I wanted to copy on one device and paste on another. I knew Android would block a background app from reading the clipboard.",
-    detail: "I took the longer route and built a keyboard.",
+    text: "Android blocks background apps from reading the clipboard.",
+    detail: "I built a keyboard so people could paste across devices.",
     phases: ["The easy route", "See the wall", "Take the detour"],
     alt: "A clip stops short of Android's clipboard restriction. A winding route through a custom keyboard delivers the clip to the phone.",
   },
@@ -49,9 +50,8 @@ const projects = [
     key: "witch",
     thought: "bring it together",
     title: "Bring the pieces together.",
-    text: "I started my first business site with the website and back end in separate repositories. As the tools grew, they shared more code.",
-    detail:
-      "I moved them into one repository. I still maintain the site today.",
+    text: "The website and its admin tools shared more code with every release.",
+    detail: "I brought them together in one repository.",
     phases: ["Separate repos", "Tangled changes", "One growing vine"],
     alt: "Three vines tangle as separate projects reach across each other. They braid into one trunk that sprouts new leaves around the shop.",
   },
@@ -62,9 +62,8 @@ const projects = [
     key: "zap",
     thought: "investigate the unfamiliar",
     title: "Investigate the unfamiliar.",
-    text: "I was new to Zap’s codebase, so I had my agents trace a tool call that Zap printed instead of running.",
-    detail:
-      "The trace led straight to the parser. I quickly added support for tool calls in plain text.",
+    text: "New to Zap’s codebase, I traced a tool call it printed instead of running.",
+    detail: "I taught the parser to recognize calls in plain text.",
     phases: ["All talk", "Wrong format", "Tools connected"],
     alt: "Mismatched plugs spark as Zap talks. One plug changes shape and clicks into its socket. Search, edit and run connect in sequence.",
   },
@@ -81,13 +80,18 @@ const projects = [
     alt: "Web, API and database checks assemble one at a time. A drop lands and reveals Sentry’s free plan on the right. Likely Cause settles on the Experience shelf on the left.",
   },
 ];
+const studies = studyList(
+  projects,
+  JSON.parse(await load("../../site/public/projects.json")),
+);
 const template = await load("vine/scene.html");
 const list = projects
   .map((project, i) => {
     const { name, desc, phases } = project;
     const id = String(i + 1).padStart(2, "0");
+    const study = studies.find((s) => s.slug === project.slug);
     const panel = template
-      .replace(/\{\{(\w+)\}\}/g, (_, key) => project[key])
+      .replace(/\{\{(\w+)\}\}/g, (_, key) => project[key] ?? study[key])
       .replace(
         /id="(\w+)"/g,
         (_, key) =>
@@ -101,7 +105,10 @@ const list = projects
  <div class="slot"><div class="pane" id="p${id}">${panel}</div></div></article>`;
   })
   .join("\n");
-let css = await load("vine/base.css");
+const note = await load("vine/note.html");
+const noteScript = await load("vine/note.js");
+const edges = await load("vine/edges.js");
+let css = (await load("vine/base.css")) + (await load("vine/note.css"));
 const licenses = [];
 for (const [key, dir, file] of [
   ["MANROPE", "@fontsource-variable/manrope", "manrope-latin-wght-normal"],
@@ -180,7 +187,11 @@ const page =
     .replace("SENTRY_WORDMARK", () => "data:image/svg+xml;base64," + sentry)
     .replace("<!--LIST-->", () => list)
     .replace("<!--ACTIVITY-->", () => activity)
-    .replace("/*SCRIPT*/", () => [meter, shared, ...scripts].join("\n"))
+    .replace("<!--CASE-STUDIES-->", () => studyIndex(studies))
+    .replace("<!--NOTE-->", () => note.replace("{{project}}", ""))
+    .replace("/*SCRIPT*/", () =>
+      [noteScript, edges, meter, shared, ...scripts].join("\n"),
+    )
     .replace("/*COUNTS*/", () => JSON.stringify({ start, days })) +
   "\n<!--\n" +
   licenses.join("\n") +
@@ -188,7 +199,17 @@ const page =
 await mkdir("dist/vine", { recursive: true });
 await writeFile("dist/vine/index.html", page);
 
-await buildCases({ home, projects, css, load, fluid: scripts[0], licenses });
+await buildCases({
+  home,
+  projects,
+  manifest: studies,
+  note,
+  noteScript,
+  css,
+  load,
+  fluid: edges + "\n" + scripts[0],
+  licenses,
+});
 
 for (const path of [
   "CNAME",

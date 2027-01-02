@@ -471,6 +471,27 @@ try {
     await move(0);
     if (width === 390) {
       const client = await page.context().newCDPSession(page);
+      const amounts = await page.evaluate(() => {
+        const sample = (r, layers) => {
+          const segments = Array.from({ length: layers }, (_, i) => [
+            -36,
+            i,
+            36,
+            i,
+            r,
+            r,
+            0,
+            0,
+          ]);
+          return attractSurface(
+            new Float32Array(segments.flat()),
+            { x: 0, y: 0, touch: true },
+            1,
+          ).density;
+        };
+        return [sample(1, 1), sample(8, 1), sample(8, 6)];
+      });
+      assert(amounts[0] < amounts[1] && amounts[1] < amounts[2]);
       const gesture = (type, y, x = 170) =>
         client.send("Input.dispatchTouchEvent", {
           type,

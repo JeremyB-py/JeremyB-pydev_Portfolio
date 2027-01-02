@@ -10,10 +10,12 @@ Run from `prototypes/scroll` with Node 24 and the original study's dependencies 
 - `node vine/inspect.mjs` saves viewport samples to the ignored `dist` directory for visual review.
 - `node vine/inspect.mjs --stories` captures the opening, pause and outcome of each revised story in `dist/decisions.png`, plus phone-sized screenshots.
 - `node vine/finale.test.mjs` checks the shortcut, reversible bloom, petal attraction, archive targets and mirror at four viewport sizes. It saves captures under `dist/finale-*` and includes a reduced motion run.
-- `node vine/cases.test.mjs` checks all project pages at three widths, including table of contents links, local media and game selection.
+- `node vine/cases.test.mjs` checks the case-study index, project-specific drafts, copy fallback, table of contents links, local media and game selection at three widths.
 - `node vine/folding.test.mjs` checks project section stacking, scroll reversal, manual folds and reduced motion. It samples frame intervals and checks scroll position and document height throughout a round trip.
 - `node vine/bloom.bench.mjs` counts three seconds of idle WebGL draws and samples frame intervals while a simulated cursor circles the open flower in a 390 × 844 Chrome viewport at 2× device scale. This measures the host machine, so check real phones separately.
 - The original study still builds separately with `npm run build`.
+
+The case-study index and summaries share the roles, outcomes and icons in `vine/work.mjs`. The six scenes set the featured order. Every other project from `site/public/projects.json` follows in manifest order. The shared note dialog creates a local email draft or copies the message. It has no submission endpoint.
 
 ## Comparing the modes
 

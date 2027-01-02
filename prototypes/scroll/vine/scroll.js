@@ -51,6 +51,86 @@ const items = [...document.querySelectorAll("article")].map((el, i) => {
   return item;
 });
 calendar(/*COUNTS*/);
+const tracker = {
+  y: 0,
+  p: 0,
+  el: $(".calendar-panel"),
+  title: $(".activity-title"),
+  button: $(".activity-title button"),
+  copy: $("#calendar"),
+  index: $("#case-studies"),
+};
+function measureActivity() {
+  const { el, title, button, copy, index } = tracker;
+  const label = button.firstElementChild;
+  tracker.row = parseFloat(getComputedStyle(title).height);
+  tracker.left = view.left;
+  tracker.width = view.width;
+  tracker.slide = Math.max(
+    0,
+    (button.clientWidth - label.offsetWidth) / 2 - label.offsetLeft,
+  );
+  tracker.height = copy.getBoundingClientRect().height;
+  tracker.offset = el.offsetTop;
+  tracker.indexOffset = index.offsetTop;
+  tracker.pose = null;
+  const origin = index.getBoundingClientRect().top;
+  view.studyRows = [];
+  for (const icon of index.querySelectorAll("svg")) {
+    const rect = icon.getBoundingClientRect();
+    const y = rect.top + rect.height / 2 - origin;
+    if (Math.abs(y - (view.studyRows.at(-1)?.y ?? -100)) > 2)
+      view.studyRows.push({ y, centers: [] });
+    view.studyRows.at(-1).centers.push(rect.left + rect.width / 2);
+  }
+}
+function paintActivity(top, edge, reversing) {
+  tracker.offstage = !view.activityVisible;
+  if (tracker.offstage) {
+    tracker.caught = tracker.returning = false;
+    if (tracker.pose !== 0) {
+      tracker.el.style.setProperty("--shift", "0px");
+      tracker.pose = 0;
+    }
+    tracker.y = tracker.p = 0;
+    return;
+  }
+  const dock = view.inset;
+  const heading = top + tracker.offset;
+  const enabled = !calm.checked && !persistent;
+  const entry = tracker.copy.hidden
+    ? 0
+    : !enabled
+      ? 1
+      : ease(
+          (edge - tracker.row - heading) /
+            Math.max(1, (edge - dock - tracker.row) * 0.65),
+        );
+  const cut = foldGlass(
+    tracker,
+    heading,
+    dock,
+    edge,
+    entry,
+    enabled && !tracker.copy.hidden,
+    reversing,
+  );
+  if (tracker.lastCut !== cut) {
+    tracker.index.style.translate = cut ? "0 " + -cut + "px" : "";
+    tracker.lastCut = cut;
+  }
+  view.indexTop = top + tracker.indexOffset - cut;
+}
+tracker.button.onclick = () => {
+  stop();
+  const target = view.activityTop + tracker.offset - view.inset;
+  tracker.copy.hidden = tracker.expanded;
+  route();
+  if (tracker.copy.hidden) {
+    scrollTo(0, Math.min(scrollY, target));
+    paint();
+  } else travel(target);
+};
 const finale = createFinale();
 const scenes = items.map(createScene);
 const scene = scenes[0];
@@ -116,7 +196,9 @@ function measure() {
     const css = $("#blocks").style;
     css.setProperty("--panel", available + "px");
     const heights = items.map(
-      (it) => it.pane.querySelector(".story").offsetHeight,
+      (it) =>
+        it.pane.querySelector(".story").offsetHeight +
+        it.pane.querySelector(".facts").offsetHeight,
     );
     items.forEach((it, i) =>
       it.pane.style.setProperty("--copy", heights[i] + "px"),
@@ -127,7 +209,9 @@ function measure() {
     // Leave the navigation strip outside the glass, including at landings.
     it.paneH = it.pane.getBoundingClientRect().height;
     it.size = it.paneH + 14 + rail;
-    it.row = it.button.offsetHeight;
+    // Keep fractional svh heights. Rounding each row separately shifts
+    // the calendar and its vine by several pixels on a short screen.
+    it.row = parseFloat(getComputedStyle(it.button).height);
     it.offset = it.call.offsetLeft;
     it.center = it.offset + it.call.offsetWidth / 2;
   }
@@ -156,6 +240,7 @@ function route() {
   }
   view.activityTop = top;
   view.activityH = $("#activity").getBoundingClientRect().height;
+  measureActivity();
   top += view.activityH;
   $("#end").style.minHeight = "";
   const tail = finale.measure();
@@ -193,10 +278,6 @@ function layout(preserve = true) {
         : fraction * items[0].land,
     );
   paint();
-}
-// Round off the transition between free travel and an edge constraint.
-function contact(gap, band) {
-  return gap >= band ? gap : Math.max(0, gap + band) ** 2 / (4 * band);
 }
 // Size the cards with svh, but follow the actual fixed rail as the
 // toolbar moves. Read its position only once, before writing any heights.
@@ -333,17 +414,10 @@ function paint() {
       it.pushUp !== push
     ) {
       const style = it.el.style;
-      style.setProperty("--heading", heading + "px");
-      const turn = reverse ? transfer : 1 - transfer;
-      style.setProperty("--turn", turn);
-      if (turn < 1) {
-        if (!it.face.isConnected) it.el.append(it.face);
-        it.face.style.transform = `translateY(${reverse ? upper : lower}px) scaleY(${1 - turn})`;
-      } else if (it.face.isConnected) it.face.remove();
+      turnHeading(it, upper, lower, transfer);
       style.setProperty("--rise", rise + push + "px");
       style.setProperty("--cut", cut + "px");
-      it.el.toggleAttribute("data-reverse", reverse);
-      Object.assign(it, { heading, transfer, cut, pushUp: push });
+      Object.assign(it, { cut, pushUp: push });
     }
     // Release the previous pane behind the fading title. Its border
     // must move with its clip, including when the artwork exceeds 100vh.
@@ -402,9 +476,10 @@ function paint() {
   $("#bar").style.visibility = y >= items[0].land - 10 ? "hidden" : "visible";
   fold.disabled = $("#mobileFold").disabled =
     y < 1 && !items.some((it) => it.entry > 0 || it.manual);
-  $("#end").style.visibility = y > items.at(-1).land - 2 ? "visible" : "hidden";
-  $("#activity").style.visibility =
-    y > items.at(-1).land - 2 ? "visible" : "hidden";
+  view.activityVisible = y > items.at(-1).land - 2;
+  $("#end").style.visibility = $("#activity").style.visibility =
+    view.activityVisible ? "visible" : "hidden";
+  paintActivity(top, edge, reversing);
   finale.update(top + view.activityH, y, visibleHeight);
   // A single visible section owns the animation budget, even in Keep open.
   let active = -1,
@@ -521,6 +596,7 @@ function reset(reveal = false) {
         delete it.override;
       }
       scenes.forEach((player) => player.stop(calm.checked ? 1 : 0));
+      tracker.copy.hidden = false;
       route();
       if (reveal) revealRoots();
       $(".intro").focus({ preventScroll: true });
@@ -672,7 +748,7 @@ document.body.classList.add("interactive");
 layout();
 motion();
 wake = startFluid($("#vine"), {
-  items,
+  items: [...items, tracker],
   calm,
   getView: () => view,
   scenes,

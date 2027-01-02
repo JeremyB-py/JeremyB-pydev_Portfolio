@@ -31,8 +31,10 @@ function calendar({ start, days }) {
       fmt(i) + ", " + (g + l) + " combined, GitHub " + g + ", GitLab " + l,
     );
     el.tabIndex = -1;
-    el.onpointerenter = (e) => {
-      if (e.pointerType === "mouse") select(i);
+    // Moving the entire calendar past a stationary cursor during a fold
+    // must not change the day the visitor selected.
+    el.onpointermove = (e) => {
+      if (e.pointerType === "mouse" && i !== selected) select(i);
     };
     el.onfocus = el.onclick = () => select(i);
     el.onkeydown = (e) => {

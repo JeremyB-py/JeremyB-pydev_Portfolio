@@ -1,0 +1,42 @@
+<dialog id="note" aria-labelledby="note-heading">
+  <form>
+    <div class="note-top">
+      <h2 id="note-heading">write(<em>Jeremy</em>)</h2>
+      <button type="button" class="dismiss" aria-label="Close message">
+        ×
+      </button>
+    </div>
+    <label
+      >What’s on your mind?
+      <select name="topic">
+        <option>General inquiry</option>
+        <option>Job opportunity</option>
+        <option>Freelance project</option>
+        <option>Collaboration</option>
+      </select>
+    </label>
+    <label
+      >Related project (optional)
+      <input name="project" value="{{project}}" maxlength="100" />
+    </label>
+    <label
+      >Message
+      <textarea name="message" rows="4" maxlength="1500" required></textarea>
+    </label>
+    <p>
+      Review and send from your email app, or copy your note to
+      <a href="mailto:contact@jeremyb.dev">contact@jeremyb.dev</a>.
+    </p>
+    <div class="note-actions">
+      <button type="submit">Open email app ↗</button>
+      <button type="button" class="copy-note">Copy note</button>
+    </div>
+    <output aria-live="polite"></output>
+    <textarea
+      class="manual-copy"
+      aria-label="Note to copy"
+      readonly
+      hidden
+    ></textarea>
+  </form>
+</dialog>

@@ -78,6 +78,23 @@ try {
     assert(started.open && started.p > 0 && started.p < 1);
     await move(long.start + long.height * 0.5);
     assert.equal((await state())[1].p, 1);
+    // Catch a tall chapter on the way back. The live button and vine must
+    // both follow the lower edge without moving the document underneath it.
+    await move(long.start - height * 0.46);
+    const reverse = await page.evaluate(() => {
+      const it = items[1];
+      return {
+        reverse: it.reverse,
+        wrap: it.wrap,
+        bottom: it.button.getBoundingClientRect().bottom,
+        target: view.h - 8,
+        rim: it.wrapY,
+        pressure: it.pressure,
+      };
+    });
+    assert(reverse.reverse && reverse.wrap > 0.9 && reverse.pressure < 0);
+    assert(Math.abs(reverse.bottom - reverse.target) < 2);
+    assert(Math.abs(reverse.rim - reverse.bottom - 4) < 2);
     await move(edge + 54);
     assert(Math.abs((await state())[1].p - started.p) < 0.02);
     await move(middle);

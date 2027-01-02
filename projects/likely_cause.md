@@ -6,7 +6,7 @@
 
 It combines your own health checks with official third-party status data to infer the likely failure layer, with evidence and suggested next steps.
 
-**Status:** v0.12.x. Native home-screen widgets (Android + iOS scaffold), rule-based diagnosis engine, offline sync. Next: team accounts.
+**Status:** Shelved at v0.12.x. I built home-screen widgets, a rule-based diagnosis engine and offline sync. I stopped before adding team accounts when I found that Sentry’s free plan covered what I needed.
 
 ---
 
@@ -131,8 +131,10 @@ Portfolio case study: [jeremyb.dev/projects/likely-cause/](https://jeremyb.dev/p
 
 ## Next Steps
 
-- Phase 11 : Team accounts and RBAC
+These were still on my list when I shelved the project.
+
+- Team accounts and role-based access
 - Railway production deployment
-- Phase 12 : AI-assisted diagnosis (summarization layer on top of rules)
+- AI summaries of the rule-based diagnosis
 
 ---

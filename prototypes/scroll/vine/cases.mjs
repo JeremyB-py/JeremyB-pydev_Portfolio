@@ -12,16 +12,6 @@ const requireSite = createRequire(
 const { marked } = requireSite("marked");
 const { build } = requireSite("esbuild");
 const out = "dist/vine";
-const extra = {
-  "wrinkle-crm": "Wrinkle Witch CRM",
-  "referral-tracker": "Referral Tracker",
-  portfolio: "jeremyb.dev",
-  ossg: "OSSG",
-  claip: "Learning AI",
-  blockchain: "Toy Blockchain",
-  agricultural: "Crop forecasts",
-  powerbi: "Power BI",
-};
 const pageLink = (slug) => "../" + slug + "/index.html";
 
 // Case studies share cached assets. Refresh their URLs whenever the
@@ -69,16 +59,17 @@ async function buildSky(load) {
 export async function buildCases({
   home,
   projects,
+  manifest,
+  note,
+  noteScript,
   css,
   load,
   fluid,
   licenses,
 }) {
   const sky = await buildSky(load);
-  const manifest = JSON.parse(await load("../../site/public/projects.json"));
   const identity = home.match(/<div class="identity">([\s\S]*?)<\/div>/)[1];
-  const names = new Map(projects.map((p) => [p.slug, p.name]));
-  for (const [slug, name] of Object.entries(extra)) names.set(slug, name);
+  const names = new Map(manifest.map((p) => [p.slug, p.name]));
   const sources = new Map(
     manifest.map((p) => [p.sourceMarkdown.split("/").pop(), p.slug]),
   );
@@ -105,16 +96,31 @@ export async function buildCases({
   );
   const script = await caseAsset(
     "case.js",
-    '"use strict";\n' + fluid + "\n" + (await load("vine/case.js")),
+    '"use strict";\n' +
+      noteScript +
+      "\n" +
+      fluid +
+      "\n" +
+      (await load("vine/case.js")),
   );
   await writeFile(out + "/player.js", game + "\ninitGamePlayers();\n");
 
-  for (const { slug, sourceMarkdown, tech, title, summary } of manifest) {
+  for (const {
+    slug,
+    sourceMarkdown,
+    tech,
+    title,
+    summary,
+    name,
+    role,
+    result,
+    stack,
+    status,
+  } of manifest) {
     const portfolio = slug === "portfolio";
     const md = await load(
       portfolio ? "vine/portfolio.md" : "../../" + sourceMarkdown,
     );
-    const name = names.get(slug) || title;
     const heading = md.match(/^# (.+)/m)[1].trim();
     const subtitle =
       heading.toLowerCase().startsWith(name.toLowerCase()) &&
@@ -222,16 +228,28 @@ ${subtitle ? "<p>" + escape(subtitle) + "</p>" : ""}</div>
 <aside><details open><summary>On this page</summary><div>${toc.join("")}</div></details></aside>
 <article>
 <div class="lead">
+<div class="study-summary">
+  <span>${escape(role)} · ${escape(stack)}</span>
+  <span>${escape(status)}</span>
+  <strong>${escape(result)}</strong>
+</div>
 ${lead}
 <div class="tech"><span>stack =</span> [${(portfolio ? ["WebGL 2", "Canvas 2D", "JavaScript", "TypeScript", "Node.js"] : tech).map((t) => '<span>"' + escape(t) + '"</span>').join(", ")}]</div>
 </div>
 ${body}
+<div class="study-contact">
+  <a class="compose" href="mailto:contact@jeremyb.dev?subject=${encodeURIComponent(name)}">Ask about ${escape(name)} ↗</a>
+  <a href="mailto:contact@jeremyb.dev">contact@jeremyb.dev</a>
+  <a href="../../docs/JeremyB_Resume.pdf">Résumé (PDF)</a>
+</div>
 <footer>
 <a class="back" href="${back}">return <em>portfolio</em></a>
 <details><summary>More projects</summary><div>${related.map(([id, n]) => '<a href="' + pageLink(id) + '">' + escape(n) + "</a>").join("")}</div></details>
 </footer>
 </article></div>
-</main></body></html>`,
+</main>
+${note.replace("{{project}}", escape(name))}
+</body></html>`,
     );
   }
   for (const file of files) {
